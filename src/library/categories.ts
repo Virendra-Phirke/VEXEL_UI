@@ -181,4 +181,52 @@ export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
     shortName: "Layouts",
     description: "Split panes, bento grids, tab bars, pull quotes, and headers.",
   },
+  {
+    id: "doodle-arrows",
+    name: "Doodle Arrows",
+    shortName: "Arrows",
+    description: "Hand-drawn curves, loops, spirals, forks, arcs, and directional sketches.",
+  },
+  {
+    id: "doodle-shapes",
+    name: "Doodle Stars & Marks",
+    shortName: "Marks",
+    description: "Sketchy stars, bursts, crowns, hearts, clouds, knots, and stamps.",
+  },
+  {
+    id: "doodle-annotations",
+    name: "Doodle Annotations",
+    shortName: "Notes",
+    description: "Underlines, highlights, brackets, speech bubbles, tapes, and checks.",
+  },
+  {
+    id: "doodle-icons",
+    name: "Doodle Objects",
+    shortName: "Objects",
+    description: "Hand-sketched everyday objects from mugs and cameras to keys and planes.",
+  },
+  {
+    id: "doodle-nature",
+    name: "Doodle Nature",
+    shortName: "Nature",
+    description: "Botanicals, clouds, planets, waves, insects, and outdoor sketches.",
+  },
+  {
+    id: "doodle-expressions",
+    name: "Doodle Faces & Pals",
+    shortName: "Faces",
+    description: "Expressive faces, hand gestures, tiny critters, and whimsical characters.",
+  },
+  {
+    id: "doodle-tech",
+    name: "Doodle Tech & Dev",
+    shortName: "Dev Art",
+    description: "Hand-drawn screens, branches, bugs, servers, circuits, and gadgets.",
+  },
+  {
+    id: "doodle-dividers",
+    name: "Doodle Dividers",
+    shortName: "Rules",
+    description: "Sketchy wave lines, garlands, borders, stitching, and editorial flourishes.",
+  },
 ];

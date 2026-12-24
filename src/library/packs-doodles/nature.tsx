@@ -1,0 +1,48 @@
+"use client";
+
+import { buildDoodleMap, type DoodleSpec } from "@/library/packs-doodles/doodle-shared";
+
+export const DOODLE_NATURE_SPECS: readonly DoodleSpec[] = [
+  { slug: "doodle-nat-pine-tree", name: "Nordic Pine Tree", body: [["pf", "M40 12 L24 34 L34 34 L20 54 L60 54 L46 34 L56 34 Z"], ["r", 35, 54, 10, 14, 1]] },
+  { slug: "doodle-nat-oak-tree", name: "Fluffy Oak Tree", body: [["pf", "M24 44 C12 44, 12 24, 26 22 C30 10, 50 10, 54 22 C68 24, 68 44, 56 44 Z"], ["l", 40, 44, 40, 68], ["l", 40, 54, 30, 44], ["l", 40, 50, 50, 42]] },
+  { slug: "doodle-nat-palm-tree", name: "Island Palm Tree", body: [["p", "M38 68 C40 52, 34 38, 38 24"], ["p", "M38 24 C24 14, 14 20, 12 28"], ["p", "M38 24 C24 28, 16 36, 16 42"], ["p", "M38 24 C52 14, 64 18, 68 28"], ["p", "M38 24 C54 28, 62 34, 64 42"], ["l", 24, 68, 56, 68]] },
+  { slug: "doodle-nat-cactus", name: "Desert Saguaro Cactus", body: [["pf", "M34 66 L34 22 C34 12, 46 12, 46 22 L46 66 Z"], ["p", "M34 44 L22 44 C18 44, 18 28, 26 28"], ["p", "M46 38 L58 38 C62 38, 62 24, 54 24"], ["l", 22, 66, 58, 66]] },
+  { slug: "doodle-nat-potted-plant", name: "Terracotta Desk Plant", body: [["pf", "M24 44 L56 44 L50 66 L30 66 Z"], ["pf", "M40 44 C26 36, 18 22, 24 14 C32 18, 38 28, 40 44 Z"], ["pf", "M40 44 C54 36, 62 22, 56 14 C48 18, 42 28, 40 44 Z"], ["l", 20, 44, 60, 44]] },
+  { slug: "doodle-nat-monstera-leaf", name: "Split Monstera Leaf", body: [["pf", "M40 62 C18 56, 14 28, 36 14 C48 8, 66 20, 62 42 C60 54, 50 60, 40 62 Z"], ["l", 40, 14, 40, 70], ["l", 40, 30, 26, 24], ["l", 40, 42, 56, 36]] },
+  { slug: "doodle-nat-maple-leaf", name: "Autumn Maple Leaf", body: [["pf", "M40 10 L46 28 L58 22 L52 38 L66 42 L50 50 L54 58 L40 54 L26 58 L30 50 L14 42 L28 38 L22 22 L34 28 Z"], ["l", 40, 54, 40, 70]] },
+  { slug: "doodle-nat-four-clover", name: "Four-Leaf Clover", body: [["c", 28, 28, 12], ["c", 52, 28, 12], ["c", 28, 50, 12], ["c", 52, 50, 12], ["p", "M40 48 C40 60, 48 66, 54 70"]] },
+  { slug: "doodle-nat-tulip", name: "Spring Tulip Stem", body: [["pf", "M26 22 C26 42, 54 42, 54 22 L46 28 L40 14 L34 28 Z"], ["l", 40, 42, 40, 68], ["p", "M40 60 C26 56, 24 46, 30 44"], ["p", "M40 58 C54 54, 56 44, 50 42"]] },
+  { slug: "doodle-nat-daisy", name: "Meadow Daisy Flower", body: [["e", 40, 16, 6, 10], ["e", 40, 52, 6, 10], ["e", 22, 34, 10, 6], ["e", 58, 34, 10, 6], ["c", 40, 34, 8], ["l", 40, 62, 40, 72]] },
+  { slug: "doodle-nat-sunflower", name: "Bright Sunflower", body: [["c", 40, 34, 12], ["c", 40, 34, 22], ["l", 40, 56, 40, 72], ["p", "M40 64 C28 60, 26 54, 30 52"], ["cf", 36, 32, 1.5], ["cf", 44, 36, 1.5], ["cf", 42, 29, 1.5]] },
+  { slug: "doodle-nat-rosebud", name: "Spiral Rose Bloom", body: [["pf", "M40 16 C56 16, 60 36, 40 44 C20 36, 24 16, 40 16 Z"], ["p", "M34 26 C36 20, 46 20, 46 28 C46 34, 36 36, 34 30"], ["l", 40, 44, 40, 68], ["p", "M40 56 C52 52, 56 46, 54 44"]] },
+  { slug: "doodle-nat-mushroom", name: "Spotted Forest Toadstool", body: [["pf", "M16 40 C18 14, 62 14, 64 40 Z"], ["pf", "M32 40 L48 40 L46 66 L34 66 Z"], ["cf", 30, 28, 3], ["cf", 48, 26, 3.5], ["cf", 40, 19, 2.5]] },
+  { slug: "doodle-nat-acorn", name: "Oak Acorn Nut", body: [["pf", "M22 32 C22 18, 58 18, 58 32 Z"], ["pf", "M24 32 C24 56, 36 64, 40 66 C44 64, 56 56, 56 32 Z"], ["p", "M40 20 C40 12, 46 12, 48 10"], ["l", 30, 26, 50, 26]] },
+  { slug: "doodle-nat-pinecone", name: "Scales Pinecone", body: [["e", 40, 40, 18, 26], ["p", "M24 32 Q40 42 56 32"], ["p", "M22 44 Q40 54 58 44"], ["p", "M28 22 Q40 30 52 22"], ["l", 40, 10, 40, 16]] },
+  { slug: "doodle-nat-sprout", name: "Fresh Seedling Sprout", body: [["l", 40, 66, 40, 34], ["pf", "M40 34 C22 32, 16 18, 22 14 C32 14, 38 22, 40 34 Z"], ["pf", "M40 34 C58 32, 64 18, 58 14 C48 14, 42 22, 40 34 Z"], ["p", "M24 66 Q40 60 56 66"]] },
+  { slug: "doodle-nat-wave-crest", name: "Rolling Ocean Wave", body: [["pf", "M10 54 C24 20, 52 14, 56 32 C58 40, 46 42, 44 34 C40 42, 54 52, 70 46 L70 62 L10 62 Z"], ["p", "M14 68 Q28 62 42 68 Q56 62 68 68"]] },
+  { slug: "doodle-nat-rain-cloud", name: "Drizzle Rain Cloud", body: [["pf", "M20 42 L58 42 C66 42, 68 32, 60 28 C58 16, 40 12, 32 22 C20 20, 12 30, 16 40 C16 42, 18 42, 20 42 Z"], ["l", 26, 50, 22, 62], ["l", 40, 50, 36, 62], ["l", 54, 50, 50, 62]] },
+  { slug: "doodle-nat-storm-cloud", name: "Thunderstorm Cloud", body: [["pf", "M18 40 L58 40 C66 40, 68 30, 60 26 C58 14, 38 12, 30 22 C18 20, 10 30, 14 38 C14 40, 16 40, 18 40 Z"], ["pf", "M44 40 L34 54 L42 54 L36 68 L52 50 L44 50 Z"]] },
+  { slug: "doodle-nat-rainbow", name: "Arching Sketch Rainbow", body: [["p", "M12 56 A28 28 0 0 1 68 56"], ["p", "M20 56 A20 20 0 0 1 60 56"], ["p", "M28 56 A12 12 0 0 1 52 56"], ["l", 8, 56, 72, 56]] },
+  { slug: "doodle-nat-snowflake", name: "Winter Snowflake", body: [["l", 40, 10, 40, 70], ["l", 14, 25, 66, 55], ["l", 66, 25, 14, 55], ["p", "M32 18 L40 24 L48 18"], ["p", "M32 62 L40 56 L48 62"]] },
+  { slug: "doodle-nat-wind-swirl", name: "Gusty Wind Curls", body: [["p", "M12 30 L48 30 C56 30, 58 20, 50 18"], ["p", "M10 42 L60 42 C68 42, 68 54, 60 54"], ["p", "M18 54 L42 54 C48 54, 48 62, 42 62"]] },
+  { slug: "doodle-nat-flame", name: "Cozy Candle Flame", body: [["pf", "M40 12 C56 30, 62 46, 54 58 C48 66, 32 66, 26 58 C18 46, 24 30, 40 12 Z"], ["pf", "M40 34 C46 42, 48 50, 44 56 C42 60, 38 60, 36 56 C32 50, 34 42, 40 34 Z"]] },
+  { slug: "doodle-nat-campfire", name: "Wilderness Campfire", body: [["l", 20, 62, 60, 52], ["l", 20, 52, 60, 62], ["pf", "M40 14 C54 28, 56 42, 46 50 L34 50 C24 42, 26 28, 40 14 Z"], ["cf", 22, 22, 1.5], ["cf", 58, 26, 2]] },
+  { slug: "doodle-nat-mountains", name: "Alpine Mountain Peaks", body: [["pf", "M10 62 L32 22 L46 46 L54 32 L70 62 Z"], ["p", "M26 32 L32 22 L38 32 L32 30 Z"], ["cf", 60, 18, 5]] },
+  { slug: "doodle-nat-volcano", name: "Puffing Volcano Peak", body: [["pf", "M14 64 L32 30 L48 30 L66 64 Z"], ["p", "M32 30 C26 20, 38 14, 42 20 C50 12, 60 18, 52 26"], ["p", "M36 30 L40 42 L44 30"]] },
+  { slug: "doodle-nat-island", name: "Tiny Sea Atoll", body: [["pf", "M12 58 Q40 42 68 58 Z"], ["p", "M40 46 C42 36, 36 28, 38 22"], ["p", "M38 22 C28 16, 22 22, 22 28"], ["p", "M38 22 C48 16, 56 20, 56 28"], ["p", "M10 66 Q26 60 40 66 Q54 60 70 66"]] },
+  { slug: "doodle-nat-sunrise", name: "Horizon Sunrise", body: [["pf", "M22 48 A18 18 0 0 1 58 48"], ["l", 10, 48, 70, 48], ["l", 40, 14, 40, 24], ["l", 16, 24, 24, 32], ["l", 64, 24, 56, 32], ["l", 20, 58, 60, 58]] },
+  { slug: "doodle-nat-saturn", name: "Ringed Planet Saturn", body: [["c", 40, 40, 16], ["p", "M12 48 C18 32, 62 24, 68 34 C72 44, 18 58, 12 48 Z"]] },
+  { slug: "doodle-nat-comet", name: "Streaking Star Comet", body: [["c", 54, 26, 10], ["l", 12, 64, 42, 34], ["l", 20, 68, 46, 42], ["l", 12, 50, 38, 24], ["cf", 54, 26, 3]] },
+  { slug: "doodle-nat-seashell", name: "Scallop Beach Shell", body: [["pf", "M40 64 L16 38 C16 14, 64 14, 64 38 Z"], ["l", 40, 64, 28, 22], ["l", 40, 64, 40, 18], ["l", 40, 64, 52, 22]] },
+  { slug: "doodle-nat-feather", name: "Quill Bird Feather", body: [["pf", "M22 64 C20 34, 42 12, 62 14 C64 36, 44 56, 22 64 Z"], ["p", "M14 70 L56 22"], ["l", 32, 38, 44, 38]] },
+  { slug: "doodle-nat-bee", name: "Busy Honey Bee", body: [["e", 40, 44, 16, 11], ["e", 34, 26, 8, 10], ["e", 48, 26, 8, 10], ["l", 36, 34, 36, 54], ["l", 44, 34, 44, 54], ["cf", 28, 42, 2]] },
+  { slug: "doodle-nat-butterfly", name: "Sketch Butterfly", body: [["pf", "M40 38 C24 14, 10 22, 16 40 C10 54, 24 66, 40 46 Z"], ["pf", "M40 38 C56 14, 70 22, 64 40 C70 54, 56 66, 40 46 Z"], ["l", 40, 22, 40, 58], ["p", "M38 22 L32 14"], ["p", "M42 22 L48 14"]] },
+  { slug: "doodle-nat-snail", name: "Spiral Garden Snail", body: [["c", 34, 42, 14], ["p", "M34 42 C34 38, 40 38, 40 42 C40 48, 28 48, 28 40"], ["p", "M16 56 L62 56 C66 56, 66 42, 56 42 L50 50"], ["l", 60, 42, 64, 30], ["l", 56, 42, 58, 30]] },
+  { slug: "doodle-nat-whale", name: "Spouting Tiny Whale", body: [["pf", "M14 48 C14 26, 48 26, 54 44 L66 34 L64 52 L54 50 C48 60, 14 60, 14 48 Z"], ["cf", 26, 46, 2], ["p", "M34 26 C30 16, 24 16, 24 22"], ["p", "M34 26 C38 16, 44 16, 44 22"]] },
+  { slug: "doodle-nat-bird-flight", name: "Soaring Swallow Bird", body: [["p", "M10 38 C24 22, 34 28, 40 40 C46 28, 56 22, 70 38"], ["p", "M28 50 C34 44, 46 44, 52 50"]] },
+  { slug: "doodle-nat-droplet", name: "Clean Water Drop", body: [["pf", "M40 12 C56 34, 62 46, 54 58 C46 68, 34 68, 26 58 C18 46, 24 34, 40 12 Z"], ["p", "M30 48 C30 54, 34 58, 40 58"]] },
+  { slug: "doodle-nat-mountain-moon", name: "Night Ridge Landscape", body: [["c", 40, 40, 26], ["p", "M18 50 L32 32 L44 48 L52 38 L62 50"], ["cf", 50, 26, 3.5]] },
+  { slug: "doodle-nat-constellation", name: "Dipper Star Map", body: [["cf", 14, 24, 3], ["cf", 28, 28, 2.5], ["cf", 40, 38, 3], ["cf", 50, 50, 2.5], ["cf", 66, 50, 3], ["cf", 64, 34, 2.5], ["cf", 50, 34, 2.5], ["p", "M14 24 L28 28 L40 38 L50 50 L66 50 L64 34 L50 34 L50 50"]] },
+];
+
+export const DOODLE_NATURE_PREVIEWS = buildDoodleMap(DOODLE_NATURE_SPECS);

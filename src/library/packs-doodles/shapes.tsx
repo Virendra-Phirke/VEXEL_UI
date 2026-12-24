@@ -1,0 +1,48 @@
+"use client";
+
+import { buildDoodleMap, type DoodleSpec } from "@/library/packs-doodles/doodle-shared";
+
+export const DOODLE_SHAPES_SPECS: readonly DoodleSpec[] = [
+  { slug: "doodle-star-five-point", name: "Sketch Five-Point Star", body: [["pf", "M40 12 L48 31 L68 33 L52 46 L57 66 L40 55 L23 66 L28 46 L12 33 L32 31 Z"]] },
+  { slug: "doodle-sparkle-four", name: "Twinkle Four-Point Sparkle", body: [["pf", "M40 10 C42 32, 48 38, 70 40 C48 42, 42 48, 40 70 C38 48, 32 42, 10 40 C32 38, 38 32, 40 10 Z"]] },
+  { slug: "doodle-sparkle-cluster", name: "Trio Sparkle Cluster", body: [["pf", "M30 16 C31 28, 35 31, 46 32 C35 33, 31 37, 30 48 C29 37, 25 33, 14 32 C25 31, 29 28, 30 16 Z"], ["pf", "M56 38 C57 44, 59 46, 66 47 C59 48, 57 50, 56 56 C55 50, 53 48, 46 47 C53 46, 55 44, 56 38 Z"], ["cf", 54, 22, 3]] },
+  { slug: "doodle-burst-comic", name: "Pop Comic Burst", body: [["pf", "M40 8 L46 24 L62 14 L56 30 L72 34 L56 42 L68 56 L50 52 L48 70 L38 56 L22 66 L28 48 L10 44 L26 36 L14 20 L32 26 Z"]] },
+  { slug: "doodle-sun-rays", name: "Sunny Ray Doodle", body: [["c", 40, 40, 14], ["l", 40, 10, 40, 20], ["l", 40, 60, 40, 70], ["l", 10, 40, 20, 40], ["l", 60, 40, 70, 40], ["l", 19, 19, 26, 26], ["l", 54, 54, 61, 61], ["l", 61, 19, 54, 26], ["l", 26, 54, 19, 61]] },
+  { slug: "doodle-moon-crescent", name: "Sleepy Crescent Moon", body: [["pf", "M52 14 C30 18, 22 42, 36 58 C46 68, 62 64, 66 56 C48 60, 34 46, 40 28 C42 22, 46 18, 52 14 Z"], ["cf", 60, 24, 2], ["cf", 66, 36, 1.5]] },
+  { slug: "doodle-heart-sketch", name: "Hand-Drawn Heart", body: [["pf", "M40 66 C18 52, 10 34, 22 20 C30 12, 38 20, 40 28 C42 20, 50 12, 58 20 C70 34, 62 52, 40 66 Z"], ["p", "M24 28 C22 33, 24 39, 28 42"]] },
+  { slug: "doodle-heart-double", name: "Overlapping Twin Hearts", body: [["pf", "M32 58 C18 48, 12 36, 20 26 C26 20, 32 26, 32 30 C32 26, 38 20, 44 26 C52 36, 46 48, 32 58 Z"], ["p", "M50 48 C40 42, 36 33, 42 26 C46 22, 50 26, 50 29 C50 26, 54 22, 58 26 C64 33, 60 42, 50 48 Z"]] },
+  { slug: "doodle-crown-royal", name: "Three-Peak Crown", body: [["pf", "M12 56 L16 24 L30 40 L40 16 L50 40 L64 24 L68 56 Z"], ["cf", 16, 20, 3], ["cf", 40, 12, 3], ["cf", 64, 20, 3], ["l", 14, 48, 66, 48]] },
+  { slug: "doodle-diamond-gem", name: "Faceted Gem Doodle", body: [["pf", "M24 18 L56 18 L68 34 L40 66 L12 34 Z"], ["l", 12, 34, 68, 34], ["l", 24, 18, 30, 34], ["l", 56, 18, 50, 34], ["l", 30, 34, 40, 66], ["l", 50, 34, 40, 66]] },
+  { slug: "doodle-infinity-loop", name: "Sketch Infinity Knot", body: [["p", "M40 40 C28 20, 10 24, 10 40 C10 56, 28 60, 40 40 C52 20, 70 24, 70 40 C70 56, 52 60, 40 40 Z"]] },
+  { slug: "doodle-swirl-coil", name: "Whirlpool Swirl", body: [["p", "M40 40 C40 34, 48 34, 48 40 C48 50, 32 50, 32 38 C32 24, 56 24, 56 42 C56 60, 22 60, 22 36 C22 14, 68 14, 68 42"]] },
+  { slug: "doodle-bolt-sharp", name: "Double-Ink Bolt", body: [["pf", "M44 10 L18 42 L38 42 L32 70 L62 34 L42 34 Z"]] },
+  { slug: "doodle-cloud-fluff", name: "Puffy Sketch Cloud", body: [["pf", "M20 54 L58 54 C66 54, 70 46, 66 38 C64 34, 58 32, 56 32 C54 20, 38 16, 30 26 C20 24, 12 32, 14 42 C10 48, 14 54, 20 54 Z"]] },
+  { slug: "doodle-ribbon-bow", name: "Gift Ribbon Bow", body: [["pf", "M40 38 C24 20, 10 24, 14 38 C16 48, 30 46, 40 38 Z"], ["pf", "M40 38 C56 20, 70 24, 66 38 C64 48, 50 46, 40 38 Z"], ["p", "M38 42 L26 64"], ["p", "M42 42 L54 64"], ["c", 40, 38, 5]] },
+  { slug: "doodle-starburst-badge", name: "Scallop Seal Badge", body: [["pf", "M40 10 L48 16 L58 14 L60 24 L70 28 L66 38 L70 48 L60 52 L58 62 L48 60 L40 68 L32 60 L22 62 L20 52 L10 48 L14 38 L10 28 L20 24 L22 14 L32 16 Z"], ["p", "M30 40 L37 47 L52 32"]] },
+  { slug: "doodle-ribbon-banner", name: "Banner Scroll Tag", body: [["pf", "M16 24 L64 24 L64 46 L16 46 Z"], ["p", "M16 30 L8 30 L12 41 L8 52 L22 52 L22 46"], ["p", "M64 30 L72 30 L68 41 L72 52 L58 52 L58 46"]] },
+  { slug: "doodle-shield-crest", name: "Hand-Drawn Shield", body: [["pf", "M40 12 L64 20 L62 42 C60 56, 48 64, 40 68 C32 64, 20 56, 18 42 L16 20 Z"], ["l", 40, 18, 40, 62], ["l", 24, 38, 56, 38]] },
+  { slug: "doodle-hex-nut", name: "Sketch Hexagon Ring", body: [["pf", "M40 12 L64 26 L64 54 L40 68 L16 54 L16 26 Z"], ["c", 40, 40, 10]] },
+  { slug: "doodle-cube-iso", name: "Isometric Sketch Cube", body: [["pf", "M40 12 L66 26 L40 40 L14 26 Z"], ["p", "M14 26 L14 54 L40 68 L66 54 L66 26"], ["l", 40, 40, 40, 68]] },
+  { slug: "doodle-pyramid-wire", name: "Wireframe Pyramid", body: [["pf", "M40 12 L66 58 L40 66 L14 58 Z"], ["l", 40, 12, 40, 66]] },
+  { slug: "doodle-asterisk-six", name: "Thick Six-Ray Asterisk", body: [["l", 40, 12, 40, 68], ["l", 16, 26, 64, 54], ["l", 64, 26, 16, 54], ["cf", 40, 40, 4]] },
+  { slug: "doodle-petal-mandala", name: "Four-Petal Knot", body: [["e", 40, 26, 10, 14], ["e", 40, 54, 10, 14], ["e", 26, 40, 14, 10], ["e", 54, 40, 14, 10], ["cf", 40, 40, 5]] },
+  { slug: "doodle-origami-star", name: "Ninja Shuriken Star", body: [["pf", "M40 10 L46 32 L70 40 L46 46 L40 70 L32 46 L10 40 L32 32 Z"], ["c", 40, 40, 6]] },
+  { slug: "doodle-clover-knot", name: "Trefoil Lucky Loop", body: [["c", 40, 25, 13], ["c", 27, 46, 13], ["c", 53, 46, 13], ["p", "M40 50 C40 62, 44 66, 50 68"]] },
+  { slug: "doodle-peace-circle", name: "Sketch Peace Emblem", body: [["c", 40, 40, 26], ["l", 40, 14, 40, 66], ["l", 40, 40, 22, 58], ["l", 40, 40, 58, 58]] },
+  { slug: "doodle-yin-yang", name: "Playful Balance Circle", body: [["c", 40, 40, 26], ["p", "M40 14 C26 14, 26 40, 40 40 C54 40, 54 66, 40 66"], ["cf", 40, 27, 3.5], ["c", 40, 53, 3.5]] },
+  { slug: "doodle-target-bullseye", name: "Concentric Sketch Rings", body: [["c", 40, 40, 26], ["c", 40, 40, 17], ["c", 40, 40, 8], ["cf", 40, 40, 2.5]] },
+  { slug: "doodle-spiral-galaxy", name: "Starry Spiral Disc", body: [["p", "M40 40 C48 28, 66 32, 62 48 C56 66, 26 68, 18 48 C10 28, 30 12, 52 16"], ["cf", 22, 22, 2], ["cf", 62, 62, 2], ["cf", 68, 22, 1.5]] },
+  { slug: "doodle-crescent-stars", name: "Night Charm Trio", body: [["pf", "M38 18 C22 22, 18 42, 30 56 C40 66, 54 60, 56 54 C42 56, 32 46, 36 30 C37 24, 38 20, 38 18 Z"], ["p", "M56 20 L58 26 L64 28 L58 30 L56 36 L54 30 L48 28 L54 26 Z"], ["cf", 58, 44, 2]] },
+  { slug: "doodle-flag-pennant", name: "Festival Pennant Flag", body: [["l", 18, 14, 18, 68], ["pf", "M18 16 L66 30 L18 44 Z"], ["l", 18, 30, 42, 30]] },
+  { slug: "doodle-ribbon-award", name: "Rosette Award Medal", body: [["c", 40, 30, 16], ["c", 40, 30, 10], ["pf", "M32 44 L26 68 L36 62 L40 68 L40 46"], ["pf", "M48 44 L54 68 L44 62 L40 68"]] },
+  { slug: "doodle-knot-pretzel", name: "Celtic Cross Knot", body: [["r", 22, 22, 36, 36, 12], ["r", 14, 30, 52, 20, 10], ["r", 30, 14, 20, 52, 10]] },
+  { slug: "doodle-scribble-ball", name: "Energy Yarn Ball", body: [["p", "M16 40 C16 14, 62 12, 62 42 C62 66, 18 68, 22 36 C26 16, 66 24, 52 54 C38 72, 12 52, 30 28 C44 12, 70 36, 46 58"]] },
+  { slug: "doodle-confetti-pop", name: "Party Popper Burst", body: [["pf", "M14 64 L30 28 L50 48 Z"], ["p", "M44 22 Q54 14 58 24"], ["p", "M54 36 Q66 34 64 46"], ["cf", 38, 14, 2.5], ["cf", 62, 16, 2], ["cf", 68, 28, 2.5]] },
+  { slug: "doodle-spark-rays", name: "Emphasis Action Lines", body: [["p", "M14 40 L28 32"], ["p", "M18 22 L30 26"], ["p", "M28 12 L34 22"], ["p", "M66 40 L52 32"], ["p", "M62 22 L50 26"], ["p", "M52 12 L46 22"], ["cf", 40, 44, 6]] },
+  { slug: "doodle-wobble-egg", name: "Organic Pebble Shape", body: [["pf", "M42 12 C60 12, 68 32, 64 48 C60 64, 38 70, 22 58 C10 48, 12 24, 26 16 C32 12, 38 12, 42 12 Z"], ["p", "M26 26 C32 22, 40 22, 46 24"]] },
+  { slug: "doodle-star-double", name: "Layered Offset Star", body: [["p", "M40 12 L47 32 L68 32 L51 44 L57 64 L40 52 L23 64 L29 44 L12 32 L33 32 Z"], ["p", "M40 20 L45 34 L60 34 L48 43 L52 57 L40 49 L28 57 L32 43 L20 34 L35 34 Z"]] },
+  { slug: "doodle-atom-orbit", name: "Atomic Orbit Mark", body: [["e", 40, 40, 28, 11], ["p", "M24 18 C36 10, 56 32, 56 62 C44 70, 24 48, 24 18 Z"], ["p", "M56 18 C68 28, 44 68, 24 62 C12 52, 36 12, 56 18 Z"], ["cf", 40, 40, 4]] },
+  { slug: "doodle-hourglass-gem", name: "Magic Sparkle Hourglass", body: [["pf", "M22 14 L58 14 L40 40 L58 66 L22 66 L40 40 Z"], ["cf", 40, 56, 2], ["cf", 34, 60, 1.5], ["cf", 46, 60, 1.5]] },
+];
+
+export const DOODLE_SHAPE_PREVIEWS = buildDoodleMap(DOODLE_SHAPES_SPECS);

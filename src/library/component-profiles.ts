@@ -64,6 +64,18 @@ function pickPaletteForComponent(slug: string, category: CategoryId, hash: numbe
   if (/prism|foil|holo|morph|blob|graphql|hue|sat|gradient|blend|conic|iris|helix|origami|ribbon|sparkle|welcome|aurora|chroma|glitch/.test(s)) {
     return PALETTES.iris[hash % PALETTES.iris.length]!;
   }
+  if (category === "doodle-nature" || category === "doodle-dividers") {
+    return PALETTES.emerald[hash % PALETTES.emerald.length]!;
+  }
+  if (category === "doodle-shapes" || category === "doodle-expressions") {
+    return PALETTES.amber[hash % PALETTES.amber.length]!;
+  }
+  if (category === "doodle-annotations" || category === "doodle-icons") {
+    return PALETTES.coral[hash % PALETTES.coral.length]!;
+  }
+  if (category === "doodle-arrows" || category === "doodle-tech") {
+    return PALETTES.iris[hash % PALETTES.iris.length]!;
+  }
   if (category === "charts" || category === "metrics" || category === "dashboards" || category === "code") {
     return PALETTES.cobalt[hash % PALETTES.cobalt.length]!;
   }
@@ -142,17 +154,20 @@ function getCategoryExtraProfile(
   hash: number,
 ): { controls: ConfigField[]; defaults: ConfigValues } {
   const s = item.slug.toLowerCase();
-  const baseRadius = [0, 4, 6, 8, 10, 12, 14, 16, 999][hash % 9]!;
+  // Deterministic per-slug independent mixing so every field varies freely without lockstep cycles
+  const h2 = hashSlug(`${item.slug}:motion`);
+  const h3 = hashSlug(`${item.slug}:shape`);
+  const baseRadius = [0, 4, 6, 8, 10, 12, 14, 16, 999][h3 % 9]!;
   const pillOk = ["buttons", "badges", "marquees"].includes(item.category) || /pill|badge|dot|chip|knob|dial|vinyl|shutter|volume/.test(s);
   const tunedRadius = baseRadius === 999 && !pillOk ? 10 : baseRadius;
 
   // Deterministic per-slug step so all 656 items receive genuinely distinct cadences
-  const baseDuration = 120 + (hash % 39) * 10; // 120ms – 500ms in crisp 10ms steps
-  const longDuration = 800 + (hash % 60) * 20; // 800ms – 1980ms for loops/ambient fx
+  const baseDuration = 110 + (h2 % 40) * 10; // 110ms – 500ms in crisp 10ms steps
+  const longDuration = 800 + (h2 % 60) * 20; // 800ms – 1980ms for loops/ambient fx
   const baseEasing =
     item.category === "motion-fx"
-      ? (["ease-in-out", "linear", "spring", "ease-out"] as const)[hash % 4]!
-      : EASING_CYCLE[hash % EASING_CYCLE.length]!;
+      ? (["ease-in-out", "linear", "spring", "ease-out"] as const)[(h2 >>> 3) % 4]!
+      : EASING_CYCLE[(h2 >>> 3) % EASING_CYCLE.length]!;
 
   switch (item.category) {
     case "buttons":
@@ -504,7 +519,7 @@ function getCategoryExtraProfile(
           fontVariant: "mono",
           glowStrength: /dial|knob|led|compass/.test(s) ? 12 : 0,
           radius: /pill/.test(s) ? 999 : tunedRadius,
-          duration: 120 + (hash % 8) * 30,
+          duration: baseDuration,
           easing: /dial|wheel|damping|stiffness/.test(s) ? "spring" : baseEasing,
           disabled: false,
         },
@@ -533,7 +548,7 @@ function getCategoryExtraProfile(
           showHex: hash % 2 === 0,
           borderWidth: 1,
           radius: /swatch|dot|toggle|unit/.test(s) ? 999 : Math.max(4, Math.min(16, tunedRadius)),
-          duration: 140 + (hash % 7) * 25,
+          duration: baseDuration,
           easing: /clock|anchor|hotkey|easing/.test(s) ? "spring" : baseEasing,
           disabled: false,
         },
@@ -564,8 +579,8 @@ function getCategoryExtraProfile(
           showValues: hash % 2 === 0,
           borderWidth: 1,
           elevation: hash % 2 === 0 ? "flat" : "soft",
-          radius: 6 + (hash % 5) * 2,
-          duration: 240 + (hash % 9) * 40,
+          radius: 4 + (h3 % 6) * 2,
+          duration: baseDuration,
           easing: baseEasing,
         },
       };
@@ -590,9 +605,9 @@ function getCategoryExtraProfile(
           showHeader: /header|sort|pin|pricing|sticky/.test(s) || hash % 2 === 0,
           zebraRows: hash % 3 === 0,
           elevation: hash % 2 === 0 ? "flat" : "soft",
-          radius: 4 + (hash % 5) * 2,
-          duration: 140 + (hash % 6) * 20,
-          easing: "ease-out",
+          radius: 4 + (h3 % 6) * 2,
+          duration: baseDuration,
+          easing: baseEasing,
           disabled: false,
         },
       };
@@ -610,17 +625,19 @@ function getCategoryExtraProfile(
           makeSelect("elevation", "Block Depth", ELEVATION_OPTIONS),
         ],
         defaults: {
-          syntaxTheme: (["theme", "midnight", "archival", "emerald"] as const)[hash % 4]!,
-          fontSize: 11 + (hash % 4),
+          syntaxTheme: /terminal|console|cli|build/.test(s)
+            ? "emerald"
+            : (["theme", "midnight", "archival", "emerald"] as const)[hash % 4]!,
+          fontSize: /chip|timer|badge/.test(s) ? 11 : 11 + (hash % 4),
           lineHeight: Number((1.4 + (hash % 4) * 0.12).toFixed(2)),
           showLineNumbers: /diff|line|fold|stack|snippet|gutter/.test(s),
-          wrapLines: hash % 3 === 0,
+          wrapLines: /log|output|console/.test(s) || hash % 3 === 0,
           padding: (hash % 3) * 2,
           borderWidth: 1,
           elevation: hash % 2 === 0 ? "flat" : "soft",
-          radius: 6 + (hash % 4) * 2,
-          duration: 160 + (hash % 6) * 20,
-          easing: "ease-out",
+          radius: /chip|pill/.test(s) ? 999 : 4 + (h3 % 6) * 2,
+          duration: baseDuration,
+          easing: baseEasing,
         },
       };
 
@@ -643,8 +660,8 @@ function getCategoryExtraProfile(
           autoLoop: /vinyl|cassette|loop|eq/.test(s),
           muted: false,
           elevation: hash % 2 === 0 ? "soft" : "deep",
-          radius: /vinyl|shutter|volume|knob/.test(s) ? 999 : 8 + (hash % 4) * 2,
-          duration: 200 + (hash % 7) * 40,
+          radius: /vinyl|shutter|volume|knob/.test(s) ? 999 : 6 + (h3 % 6) * 2,
+          duration: baseDuration,
           easing: baseEasing,
           paused: false,
           disabled: false,
@@ -680,8 +697,8 @@ function getCategoryExtraProfile(
           padding: (hash % 3) * 4,
           borderWidth: 1,
           elevation: hash % 2 === 0 ? "soft" : "flat",
-          radius: 6 + (hash % 5) * 2,
-          duration: 160 + (hash % 7) * 25,
+          radius: 4 + (h3 % 6) * 2,
+          duration: baseDuration,
           easing: /cart|heart|qty|bid/.test(s) ? "spring" : baseEasing,
           disabled: false,
         },
@@ -707,9 +724,9 @@ function getCategoryExtraProfile(
           showShortcuts: hash % 2 === 0,
           borderWidth: 1,
           elevation: hash % 2 === 0 ? "flat" : "soft",
-          radius: 4 + (hash % 4) * 2,
-          duration: 140 + (hash % 6) * 20,
-          easing: "ease-out",
+          radius: 4 + (h3 % 6) * 2,
+          duration: baseDuration,
+          easing: baseEasing,
           disabled: false,
         },
       };
@@ -734,8 +751,8 @@ function getCategoryExtraProfile(
           showStatusDot: true,
           borderWidth: 1,
           elevation: hash % 2 === 0 ? "flat" : "soft",
-          radius: 6 + (hash % 5) * 2,
-          duration: 180 + (hash % 7) * 25,
+          radius: 4 + (h3 % 6) * 2,
+          duration: baseDuration,
           easing: baseEasing,
           disabled: false,
         },
@@ -766,8 +783,8 @@ function getCategoryExtraProfile(
           padding: (hash % 3) * 4,
           elevation: hash % 2 === 0 ? "soft" : "flat",
           borderWidth: 1,
-          radius: 8 + (hash % 5) * 2,
-          duration: 200 + (hash % 7) * 35,
+          radius: 6 + (h3 % 6) * 2,
+          duration: baseDuration,
           easing: /beacon|seal|confetti|progress/.test(s) ? "spring" : baseEasing,
           disabled: false,
         },
@@ -822,11 +839,89 @@ function getCategoryExtraProfile(
           density: (["compact", "normal", "roomy"] as const)[hash % 3]!,
           fontVariant: /quote|masthead|drop-cap|footnote/.test(s) ? "serif" : "sans",
           showDivider: /divider|header|footer|subheader|breadcrumb/.test(s),
-          radius: 4 + (hash % 6) * 3,
-          duration: 160 + (hash % 7) * 25,
+          radius: 4 + (h3 % 7) * 2,
+          duration: baseDuration,
           easing: baseEasing,
         },
       };
+
+    case "doodle-arrows":
+    case "doodle-shapes":
+    case "doodle-annotations":
+    case "doodle-icons":
+    case "doodle-nature":
+    case "doodle-expressions":
+    case "doodle-tech":
+    case "doodle-dividers": {
+      const h4 = hashSlug(`${item.slug}:doodle`);
+      const strokeChoices = [1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25] as const;
+      const styleChoices = ["solid", "sketchy", "dashed", "dotted"] as const;
+      const fillChoices = ["soft", "none", "solid"] as const;
+      const motionChoices =
+        item.category === "doodle-dividers"
+          ? (["draw", "pulse", "float", "none"] as const)
+          : item.category === "doodle-arrows"
+            ? (["draw", "wiggle", "float", "bounce"] as const)
+            : (["wiggle", "float", "bounce", "pulse", "tilt", "draw"] as const);
+      const secPool = [
+        ...PALETTES.cobalt,
+        ...PALETTES.emerald,
+        ...PALETTES.amber,
+        ...PALETTES.coral,
+        ...PALETTES.iris,
+      ];
+      return {
+        controls: [
+          makeColor("secondaryColor", "Wash Tint"),
+          makeRange("strokeWidth", "Ink Thickness", 1, 4, 0.25, "px"),
+          makeSelect("strokeStyle", "Stroke Style", [
+            { label: "Solid Ink", value: "solid" },
+            { label: "Sketchy Pen", value: "sketchy" },
+            { label: "Dashed", value: "dashed" },
+            { label: "Dotted", value: "dotted" },
+          ]),
+          makeSelect("fillMode", "Fill Wash", [
+            { label: "Soft Wash", value: "soft" },
+            { label: "Outline Only", value: "none" },
+            { label: "Solid Tint", value: "solid" },
+          ]),
+          makeSelect("doodleMotion", "Doodle Motion", [
+            { label: "Wiggle", value: "wiggle" },
+            { label: "Float", value: "float" },
+            { label: "Bounce", value: "bounce" },
+            { label: "Pulse", value: "pulse" },
+            { label: "Tilt", value: "tilt" },
+            { label: "Draw Loop", value: "draw" },
+            { label: "Spin", value: "spin" },
+            { label: "Still", value: "none" },
+          ]),
+          SPEED_FIELD,
+          makeRange("rotation", "Tilt Angle", -25, 25, 1, "°"),
+          makeBool("flipX", "Mirror Horizontal"),
+          makeRange("glowStrength", "Ink Glow", 0, 28, 4, "px"),
+          makeBool("showLabel", "Show Caption"),
+          makeText("caption", "Caption Text"),
+          PAUSED_FIELD,
+        ],
+        defaults: {
+          secondaryColor: secPool[h4 % secPool.length]!,
+          strokeWidth: strokeChoices[h3 % strokeChoices.length]!,
+          strokeStyle: styleChoices[(h4 >>> 2) % styleChoices.length]!,
+          fillMode: item.category === "doodle-arrows" || item.category === "doodle-dividers" ? "none" : fillChoices[(h4 >>> 4) % fillChoices.length]!,
+          doodleMotion: motionChoices[(h2 >>> 2) % motionChoices.length]!,
+          speed: Number((0.7 + (h4 % 8) * 0.15).toFixed(2)),
+          rotation: item.category === "doodle-dividers" ? 0 : ((h3 % 13) - 6) * 2,
+          flipX: false,
+          glowStrength: (h4 % 4) === 0 ? 8 : 0,
+          showLabel: false,
+          caption: item.name,
+          radius: 8,
+          duration: 900 + (h2 % 70) * 25,
+          easing: baseEasing,
+          paused: false,
+        },
+      };
+    }
   }
 }
 
@@ -841,21 +936,36 @@ export function enrichComponentConfig(item: RawComponentMeta): RawComponentMeta 
 
   const semanticAccent = pickPaletteForComponent(item.slug, item.category, hash);
 
-  // Merge defaults cleanly: original component defaults preserved where meaningful,
-  // enriched with unique semantic accent (when default was generic #8fa2ff), plus tailored fields.
+  // Detect uniform boilerplate defaults emitted by packs-ext-meta.ts / doodles-meta.ts
+  // so every extended & doodle component receives its tailored per-slug timing, easing, radius, and accent.
+  const isUniformExtBoilerplate =
+    (item.controls.length === 4 || item.controls.length === 0) &&
+    item.defaults.accent === "#8fa2ff" &&
+    (item.defaults.duration === 220 || item.defaults.duration === 1400) &&
+    item.defaults.easing === "ease-out" &&
+    item.defaults.radius === 8;
+
   const origAccent = typeof item.defaults.accent === "string" ? item.defaults.accent : undefined;
   const accent =
     !origAccent || origAccent.toLowerCase() === "#8fa2ff"
       ? semanticAccent
       : origAccent;
 
-  const mergedDefaults: ConfigValues = {
-    ...extra.defaults,
-    ...item.defaults,
-    accent,
-    scale: 1,
-    opacity: 1,
-  };
+  const mergedDefaults: ConfigValues = isUniformExtBoilerplate
+    ? {
+        ...item.defaults,
+        ...extra.defaults,
+        accent,
+        scale: 1,
+        opacity: 1,
+      }
+    : {
+        ...extra.defaults,
+        ...item.defaults,
+        accent,
+        scale: 1,
+        opacity: 1,
+      };
 
   // Deduplicate controls, keeping original bespoke fields first, then theme colors,
   // motion/geometry controls, and category/component-specific options.

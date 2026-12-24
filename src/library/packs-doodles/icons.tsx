@@ -1,0 +1,48 @@
+"use client";
+
+import { buildDoodleMap, type DoodleSpec } from "@/library/packs-doodles/doodle-shared";
+
+export const DOODLE_ICONS_SPECS: readonly DoodleSpec[] = [
+  { slug: "doodle-obj-coffee-mug", name: "Steaming Coffee Mug", body: [["pf", "M16 32 L54 32 L50 62 C50 66, 20 66, 20 62 Z"], ["p", "M54 36 C68 36, 68 54, 52 54"], ["p", "M28 24 C24 18, 32 16, 28 10"], ["p", "M40 24 C36 18, 44 16, 40 10"]] },
+  { slug: "doodle-obj-teacup", name: "Saucer Teacup", body: [["pf", "M20 34 L56 34 C56 54, 20 54, 20 34 Z"], ["p", "M56 38 C66 38, 66 48, 55 48"], ["p", "M12 58 Q38 66 66 58"], ["l", 42, 34, 42, 42], ["r", 38, 42, 8, 8, 1]] },
+  { slug: "doodle-obj-lightbulb", name: "Idea Light Bulb", body: [["pf", "M40 14 C24 14, 18 32, 28 44 L30 52 L50 52 L52 44 C62 32, 56 14, 40 14 Z"], ["l", 30, 58, 50, 58], ["l", 34, 64, 46, 64], ["l", 40, 4, 40, 9], ["l", 12, 26, 18, 28], ["l", 68, 26, 62, 28]] },
+  { slug: "doodle-obj-paper-plane", name: "Origami Paper Plane", body: [["pf", "M10 38 L68 14 L50 64 L36 46 Z"], ["p", "M36 46 L68 14"], ["p", "M36 46 L34 62 L44 54"]] },
+  { slug: "doodle-obj-rocket", name: "Sketch Rocket Ship", body: [["pf", "M40 10 C52 22, 54 42, 50 54 L30 54 C26 42, 28 22, 40 10 Z"], ["c", 40, 32, 6], ["p", "M30 44 L18 56 L28 54"], ["p", "M50 44 L62 56 L52 54"], ["p", "M34 56 L40 70 L46 56"]] },
+  { slug: "doodle-obj-compass", name: "Pocket Compass", body: [["c", 40, 42, 24], ["pf", "M40 24 L46 42 L40 60 L34 42 Z"], ["r", 34, 12, 12, 6, 2], ["cf", 40, 42, 2]] },
+  { slug: "doodle-obj-camera", name: "Retro Film Camera", body: [["r", 12, 24, 56, 40, 6], ["pf", "M28 24 L32 14 L48 14 L52 24"], ["c", 40, 44, 12], ["c", 40, 44, 5], ["cf", 58, 32, 2.5]] },
+  { slug: "doodle-obj-polaroid", name: "Instant Polaroid Frame", body: [["r", 18, 12, 44, 56, 3], ["pf", "M24 18 L56 18 L56 48 L24 48 Z"], ["p", "M24 42 L34 32 L42 40 L48 34 L56 42"], ["cf", 30, 26, 3]] },
+  { slug: "doodle-obj-vinyl", name: "Groove Vinyl Record", body: [["c", 40, 40, 28], ["c", 40, 40, 20], ["c", 40, 40, 11], ["cf", 40, 40, 3], ["l", 58, 18, 52, 34]] },
+  { slug: "doodle-obj-cassette", name: "Mixtape Cassette", body: [["r", 10, 22, 60, 38, 4], ["c", 28, 40, 7], ["c", 52, 40, 7], ["l", 20, 54, 60, 54], ["l", 18, 28, 62, 28]] },
+  { slug: "doodle-obj-headphones", name: "Studio Headphones", body: [["p", "M16 46 C16 14, 64 14, 64 46"], ["r", 10, 42, 12, 22, 5], ["r", 58, 42, 12, 22, 5]] },
+  { slug: "doodle-obj-megaphone", name: "Bullhorn Megaphone", body: [["pf", "M14 34 L54 16 L54 60 L14 44 Z"], ["p", "M24 48 L28 66 L36 64 L32 50"], ["l", 62, 28, 68, 24], ["l", 62, 38, 70, 38], ["l", 62, 48, 68, 52]] },
+  { slug: "doodle-obj-pencil", name: "Sharp Wood Pencil", body: [["pf", "M18 58 L54 14 L66 24 L30 68 L14 70 Z"], ["l", 46, 24, 58, 34], ["l", 18, 58, 30, 68], ["cf", 16, 68, 2]] },
+  { slug: "doodle-obj-fountain-pen", name: "Calligraphy Nib Pen", body: [["pf", "M40 12 L58 46 L46 66 L34 66 L22 46 Z"], ["l", 40, 12, 40, 42], ["cf", 40, 44, 3], ["l", 26, 66, 54, 66]] },
+  { slug: "doodle-obj-paintbrush", name: "Artist Paint Brush", body: [["pf", "M24 54 C14 58, 12 66, 16 68 C26 68, 36 62, 36 54 Z"], ["p", "M32 50 L62 12 L68 18 L38 56 Z"], ["l", 28, 52, 38, 58]] },
+  { slug: "doodle-obj-scissors", name: "Craft Scissors", body: [["c", 24, 56, 9], ["c", 54, 56, 9], ["l", 30, 50, 58, 14], ["l", 48, 50, 22, 14], ["cf", 40, 36, 2]] },
+  { slug: "doodle-obj-paper-clip", name: "Jumbo Binder Clip", body: [["pf", "M20 34 L60 34 L56 64 L24 64 Z"], ["p", "M30 34 C30 14, 40 14, 40 24"], ["p", "M50 34 C50 14, 40 14, 40 24"], ["l", 24, 46, 56, 46]] },
+  { slug: "doodle-obj-key", name: "Vintage Skeleton Key", body: [["c", 26, 40, 13], ["c", 26, 40, 5], ["l", 39, 40, 68, 40], ["l", 56, 40, 56, 52], ["l", 64, 40, 64, 48]] },
+  { slug: "doodle-obj-padlock", name: "Chunky Padlock", body: [["pf", "M20 36 L60 36 L60 66 L20 66 Z"], ["p", "M28 36 L28 24 C28 12, 52 12, 52 24 L52 36"], ["c", 40, 49, 4], ["l", 40, 53, 40, 59]] },
+  { slug: "doodle-obj-envelope", name: "Sealed Love Letter", body: [["r", 12, 22, 56, 38, 3], ["p", "M12 22 L40 44 L68 22"], ["l", 12, 60, 30, 42], ["l", 68, 60, 50, 42]] },
+  { slug: "doodle-obj-open-book", name: "Open Sketchbook", body: [["pf", "M12 20 C24 14, 34 18, 40 24 C46 18, 56 14, 68 20 L68 58 C56 52, 46 56, 40 62 C34 56, 24 52, 12 58 Z"], ["l", 40, 24, 40, 62], ["l", 18, 32, 32, 30], ["l", 48, 30, 62, 32]] },
+  { slug: "doodle-obj-notebook", name: "Spiral Notebook", body: [["r", 20, 12, 46, 56, 4], ["c", 20, 24, 3], ["c", 20, 36, 3], ["c", 20, 48, 3], ["c", 20, 60, 3], ["l", 30, 28, 56, 28], ["l", 30, 40, 56, 40], ["l", 30, 52, 48, 52]] },
+  { slug: "doodle-obj-clock", name: "Alarm Desk Clock", body: [["c", 40, 42, 22], ["p", "M16 24 C12 16, 22 10, 28 18"], ["p", "M64 24 C68 16, 58 10, 52 18"], ["l", 40, 42, 40, 28], ["l", 40, 42, 50, 48], ["l", 22, 60, 16, 68], ["l", 58, 60, 64, 68]] },
+  { slug: "doodle-obj-hourglass", name: "Sand Timer Glass", body: [["l", 20, 14, 60, 14], ["l", 20, 66, 60, 66], ["pf", "M24 14 L56 14 L40 40 L56 66 L24 66 L40 40 Z"], ["l", 30, 58, 50, 58]] },
+  { slug: "doodle-obj-calendar", name: "Tear-Off Calendar", body: [["r", 14, 18, 52, 48, 4], ["l", 14, 32, 66, 32], ["l", 28, 12, 28, 22], ["l", 52, 12, 52, 22], ["cf", 28, 44, 2.5], ["cf", 40, 44, 2.5], ["cf", 52, 44, 2.5], ["cf", 28, 54, 2.5], ["cf", 40, 54, 2.5]] },
+  { slug: "doodle-obj-magnifier", name: "Magnifying Loupe", body: [["c", 34, 34, 18], ["l", 48, 48, 66, 66], ["p", "M26 26 C28 22, 32 22, 36 22"]] },
+  { slug: "doodle-obj-telescope", name: "Stargazer Telescope", body: [["pf", "M16 42 L60 16 L66 28 L22 50 Z"], ["l", 40, 38, 26, 68], ["l", 40, 38, 54, 68], ["l", 40, 38, 40, 68]] },
+  { slug: "doodle-obj-umbrella", name: "Rain Umbrella", body: [["pf", "M12 40 C14 14, 66 14, 68 40 Q58 34 50 40 Q40 34 30 40 Q20 34 12 40 Z"], ["p", "M40 40 L40 60 C40 68, 30 68, 30 60"], ["l", 40, 14, 40, 20]] },
+  { slug: "doodle-obj-bicycle", name: "Cruiser Bicycle", body: [["c", 20, 52, 12], ["c", 60, 52, 12], ["p", "M20 52 L34 32 L54 32 L60 52"], ["l", 34, 32, 40, 52], ["l", 40, 52, 20, 52], ["l", 28, 28, 38, 28], ["l", 52, 24, 58, 24]] },
+  { slug: "doodle-obj-anchor", name: "Sailor Anchor", body: [["c", 40, 18, 6], ["l", 40, 24, 40, 64], ["l", 24, 32, 56, 32], ["p", "M16 48 C18 68, 62 68, 64 48"], ["p", "M12 52 L16 44 L24 50"], ["p", "M56 50 L64 44 L68 52"]] },
+  { slug: "doodle-obj-sailboat", name: "Breezy Sailboat", body: [["pf", "M40 12 L40 48 L62 48 Z"], ["pf", "M36 20 L36 48 L18 48 Z"], ["pf", "M12 52 L68 52 L58 64 L22 64 Z"]] },
+  { slug: "doodle-obj-balloon", name: "Floating Balloon", body: [["pf", "M40 12 C22 12, 18 32, 34 46 L46 46 C62 32, 58 12, 40 12 Z"], ["p", "M40 46 C34 54, 46 60, 38 70"], ["p", "M30 22 C28 28, 30 32, 34 36"]] },
+  { slug: "doodle-obj-kite", name: "Diamond Sky Kite", body: [["pf", "M40 10 L62 32 L40 54 L18 32 Z"], ["l", 40, 10, 40, 54], ["l", 18, 32, 62, 32], ["p", "M40 54 C30 60, 48 64, 36 72"]] },
+  { slug: "doodle-obj-trophy", name: "Winner Cup Trophy", body: [["pf", "M22 16 L58 16 L54 40 C50 48, 30 48, 26 40 Z"], ["p", "M22 22 C10 22, 10 38, 26 38"], ["p", "M58 22 C70 22, 70 38, 54 38"], ["l", 40, 46, 40, 60], ["r", 26, 60, 28, 8, 2]] },
+  { slug: "doodle-obj-bell", name: "Ring Alert Bell", body: [["pf", "M40 14 C24 14, 20 34, 18 52 L62 52 C60 34, 56 14, 40 14 Z"], ["l", 14, 52, 66, 52], ["p", "M34 56 C34 64, 46 64, 46 56"], ["l", 40, 10, 40, 14]] },
+  { slug: "doodle-obj-magnet", name: "Horseshoe Magnet", body: [["pf", "M18 16 L32 16 L32 42 C32 50, 48 50, 48 42 L48 16 L62 16 L62 42 C62 66, 18 66, 18 42 Z"], ["l", 18, 28, 32, 28], ["l", 48, 28, 62, 28]] },
+  { slug: "doodle-obj-wrench", name: "Workshop Wrench", body: [["pf", "M52 14 C44 12, 36 20, 38 30 L14 54 L26 66 L50 42 C60 44, 68 36, 66 28 L56 36 L44 24 Z"]] },
+  { slug: "doodle-obj-dice", name: "Lucky Play Dice", body: [["r", 16, 16, 48, 48, 10], ["cf", 29, 29, 3.5], ["cf", 51, 29, 3.5], ["cf", 40, 40, 3.5], ["cf", 29, 51, 3.5], ["cf", 51, 51, 3.5]] },
+  { slug: "doodle-obj-glasses", name: "Round Nerd Glasses", body: [["c", 24, 42, 13], ["c", 56, 42, 13], ["p", "M37 42 C39 38, 41 38, 43 42"], ["l", 11, 38, 14, 24], ["l", 69, 38, 66, 24]] },
+  { slug: "doodle-obj-candle", name: "Cozy Melt Candle", body: [["r", 26, 36, 28, 32, 3], ["p", "M40 36 L40 28"], ["pf", "M40 12 C48 22, 48 30, 40 30 C32 30, 32 22, 40 12 Z"], ["p", "M32 36 Q36 46 40 36"]] },
+];
+
+export const DOODLE_ICON_PREVIEWS = buildDoodleMap(DOODLE_ICONS_SPECS);

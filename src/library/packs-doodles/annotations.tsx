@@ -1,0 +1,48 @@
+"use client";
+
+import { buildDoodleMap, type DoodleSpec } from "@/library/packs-doodles/doodle-shared";
+
+export const DOODLE_ANNOTATIONS_SPECS: readonly DoodleSpec[] = [
+  { slug: "doodle-note-speech-round", name: "Round Speech Bubble", body: [["pf", "M16 20 C16 14, 64 14, 64 26 L64 46 C64 56, 46 56, 36 56 L22 66 L26 54 C16 54, 16 44, 16 38 Z"], ["l", 26, 30, 54, 30], ["l", 26, 40, 46, 40]] },
+  { slug: "doodle-note-thought-cloud", name: "Thought Puff Cloud", body: [["pf", "M22 46 C12 46, 10 34, 18 28 C18 16, 34 12, 42 20 C52 14, 66 20, 64 32 C72 38, 66 48, 56 48 L22 48 Z"], ["c", 28, 58, 4.5], ["c", 20, 66, 2.5]] },
+  { slug: "doodle-note-sticky-curl", name: "Sticky Note Curl", body: [["pf", "M14 14 L66 14 L66 52 L52 66 L14 66 Z"], ["p", "M52 66 L52 52 L66 52"], ["l", 24, 28, 54, 28], ["l", 24, 38, 50, 38], ["l", 24, 48, 42, 48]] },
+  { slug: "doodle-note-tape-strip", name: "Washi Tape Strip", body: [["pf", "M10 30 L14 38 L10 46 L70 46 L66 38 L70 30 Z"], ["l", 22, 30, 26, 46], ["l", 38, 30, 42, 46], ["l", 54, 30, 58, 46]] },
+  { slug: "doodle-note-check-circle", name: "Circled Check Mark", body: [["c", 40, 40, 24], ["p", "M26 42 L36 52 L58 26"]] },
+  { slug: "doodle-note-cross-x", name: "Hand-Drawn Cross X", body: [["p", "M18 18 C32 34, 48 46, 62 62"], ["p", "M62 18 C48 34, 32 46, 18 62"]] },
+  { slug: "doodle-note-question-mark", name: "Sketch Question Mark", body: [["p", "M26 26 C26 12, 54 12, 54 28 C54 38, 40 38, 40 50"], ["cf", 40, 62, 3.5]] },
+  { slug: "doodle-note-exclaim-bang", name: "Emphatic Exclamation", body: [["pf", "M36 12 L44 12 L42 46 L38 46 Z"], ["cf", 40, 60, 4], ["l", 24, 16, 28, 26], ["l", 56, 16, 52, 26]] },
+  { slug: "doodle-note-double-bang", name: "Double Exclaim Pop", body: [["pf", "M28 14 L35 14 L33 46 L30 46 Z"], ["cf", 31.5, 58, 3.5], ["pf", "M45 14 L52 14 L50 46 L47 46 Z"], ["cf", 48.5, 58, 3.5]] },
+  { slug: "doodle-note-highlight-oval", name: "Messy Circle Highlight", body: [["p", "M16 40 C12 20, 64 14, 68 38 C72 60, 18 64, 14 42 C12 28, 42 16, 62 24"], ["l", 26, 40, 54, 40]] },
+  { slug: "doodle-note-underline-wave", name: "Wavy Text Underline", body: [["p", "M10 38 C20 26, 30 50, 40 38 C50 26, 60 50, 70 38"], ["p", "M14 50 C24 44, 34 56, 44 50 C54 44, 62 54, 68 50"]] },
+  { slug: "doodle-note-underline-double", name: "Marker Double Rule", body: [["p", "M10 36 Q40 28 70 34"], ["p", "M16 48 Q42 42 66 46"]] },
+  { slug: "doodle-note-curly-left", name: "Left Curly Bracket", body: [["p", "M54 12 C38 12, 42 36, 24 40 C42 44, 38 68, 54 68"]] },
+  { slug: "doodle-note-curly-right", name: "Right Curly Bracket", body: [["p", "M26 12 C42 12, 38 36, 56 40 C38 44, 42 68, 26 68"]] },
+  { slug: "doodle-note-quote-marks", name: "Editorial Quote Marks", body: [["pf", "M22 24 C16 24, 14 34, 20 38 C20 46, 16 52, 12 56 C24 54, 32 42, 32 32 C32 26, 28 24, 22 24 Z"], ["pf", "M54 24 C48 24, 46 34, 52 38 C52 46, 48 52, 44 56 C56 54, 64 42, 64 32 C64 26, 60 24, 54 24 Z"]] },
+  { slug: "doodle-note-stamp-box", name: "Approved Rubber Stamp", body: [["r", 10, 26, 60, 28, 4], ["r", 15, 31, 50, 18, 2], ["l", 22, 40, 58, 40]] },
+  { slug: "doodle-note-price-tag", name: "Hang String Tag", body: [["pf", "M16 32 L36 16 L66 16 L66 46 L46 66 L16 32 Z"], ["c", 54, 28, 4], ["p", "M56 26 C64 16, 72 18, 70 8"]] },
+  { slug: "doodle-note-bookmark", name: "Ribbon Bookmark Tab", body: [["pf", "M24 12 L56 12 L56 68 L40 54 L24 68 Z"], ["l", 32, 24, 48, 24], ["l", 32, 34, 48, 34]] },
+  { slug: "doodle-note-pin-tack", name: "Notice Thumbtack", body: [["pf", "M28 14 L52 14 L48 24 L56 38 L24 38 L32 24 Z"], ["l", 40, 38, 40, 68], ["cf", 40, 68, 2]] },
+  { slug: "doodle-note-paperclip", name: "Wire Paperclip", body: [["p", "M48 20 L48 52 C48 64, 28 64, 28 52 L28 24 C28 14, 44 14, 44 24 L44 48 C44 54, 34 54, 34 48 L34 28"]] },
+  { slug: "doodle-note-scribble-strike", name: "Messy Strikethrough", body: [["p", "M10 38 L22 28 L26 48 L38 26 L44 50 L54 28 L60 48 L70 36"]] },
+  { slug: "doodle-note-focus-corners", name: "Corner Crop Brackets", body: [["p", "M12 28 L12 12 L28 12"], ["p", "M52 12 L68 12 L68 28"], ["p", "M68 52 L68 68 L52 68"], ["p", "M28 68 L12 68 L12 52"]] },
+  { slug: "doodle-note-exclamation-bubble", name: "Alert Callout Bubble", body: [["pf", "M14 16 L66 16 L66 50 L44 50 L36 66 L32 50 L14 50 Z"], ["l", 40, 24, 40, 38], ["cf", 40, 44, 2]] },
+  { slug: "doodle-note-asterisk-note", name: "Footnote Star Callout", body: [["l", 26, 20, 26, 44], ["l", 14, 32, 38, 32], ["l", 17, 23, 35, 41], ["l", 35, 23, 17, 41], ["l", 44, 48, 68, 48], ["l", 44, 58, 62, 58]] },
+  { slug: "doodle-note-checklist-card", name: "Mini Todo Pad", body: [["r", 16, 12, 48, 56, 4], ["r", 24, 24, 8, 8, 1], ["p", "M25 28 L28 31 L34 22"], ["l", 38, 28, 56, 28], ["r", 24, 40, 8, 8, 1], ["l", 38, 44, 56, 44], ["r", 24, 54, 8, 8, 1], ["l", 38, 58, 50, 58]] },
+  { slug: "doodle-note-postit-pin", name: "Pinned Memo Square", body: [["pf", "M16 20 L64 20 L64 64 L16 64 Z"], ["c", 40, 18, 5], ["l", 26, 36, 54, 36], ["l", 26, 46, 54, 46], ["l", 26, 56, 44, 56]] },
+  { slug: "doodle-note-marker-swipe", name: "Highlighter Marker Swipe", body: [["pf", "M12 32 L68 28 L66 48 L10 50 Z"], ["l", 18, 40, 60, 38]] },
+  { slug: "doodle-note-shout-bubble", name: "Spiky Shout Bubble", body: [["pf", "M18 20 L28 24 L38 12 L44 24 L62 18 L56 32 L70 40 L54 46 L58 60 L42 52 L32 68 L28 52 L12 52 L22 40 L10 28 Z"]] },
+  { slug: "doodle-note-chat-dots", name: "Typing Dots Bubble", body: [["pf", "M14 22 L66 22 L66 50 L36 50 L22 62 L24 50 L14 50 Z"], ["cf", 28, 36, 3], ["cf", 40, 36, 3], ["cf", 52, 36, 3]] },
+  { slug: "doodle-note-minus-circle", name: "Circled Dash Mark", body: [["c", 40, 40, 24], ["l", 24, 40, 56, 40]] },
+  { slug: "doodle-note-plus-circle", name: "Circled Plus Mark", body: [["c", 40, 40, 24], ["l", 40, 24, 40, 56], ["l", 24, 40, 56, 40]] },
+  { slug: "doodle-note-info-i", name: "Info Circle Sketch", body: [["c", 40, 40, 24], ["cf", 40, 26, 3], ["l", 40, 36, 40, 56], ["l", 34, 56, 46, 56]] },
+  { slug: "doodle-note-warning-tri", name: "Alert Triangle Sketch", body: [["pf", "M40 12 L68 62 L12 62 Z"], ["l", 40, 30, 40, 46], ["cf", 40, 54, 2.5]] },
+  { slug: "doodle-note-hashtag-mark", name: "Hand-Drawn Hashtag", body: [["l", 32, 16, 26, 64], ["l", 54, 16, 48, 64], ["l", 14, 32, 66, 28], ["l", 14, 52, 66, 48]] },
+  { slug: "doodle-note-at-symbol", name: "Swirly At Symbol", body: [["c", 40, 40, 11], ["p", "M51 30 L50 48 C50 56, 64 56, 66 40 C66 20, 46 12, 30 18 C12 24, 12 56, 32 64 C44 68, 56 64, 62 58"]] },
+  { slug: "doodle-note-ampersand", name: "Sketchy Ampersand", body: [["p", "M58 60 L26 28 C16 18, 30 10, 38 16 C46 22, 40 32, 26 42 C14 50, 20 66, 38 64 C50 62, 56 50, 62 40"]] },
+  { slug: "doodle-note-percent-mark", name: "Skew Percent Mark", body: [["c", 24, 26, 9], ["c", 56, 54, 9], ["l", 62, 18, 18, 62]] },
+  { slug: "doodle-note-star-bullet", name: "Starred Margin Bullet", body: [["pf", "M22 28 L25 36 L34 36 L27 42 L30 50 L22 45 L14 50 L17 42 L10 36 L19 36 Z"], ["l", 42, 34, 68, 34], ["l", 42, 44, 60, 44]] },
+  { slug: "doodle-note-flag-review", name: "Bookmark Flag Pin", body: [["l", 22, 14, 22, 66], ["pf", "M22 16 L60 20 L50 32 L60 44 L22 44 Z"]] },
+  { slug: "doodle-note-number-one", name: "Circled First Step", body: [["c", 40, 40, 24], ["p", "M32 32 L40 24 L40 54"], ["l", 32, 54, 48, 54]] },
+];
+
+export const DOODLE_ANNOTATION_PREVIEWS = buildDoodleMap(DOODLE_ANNOTATIONS_SPECS);

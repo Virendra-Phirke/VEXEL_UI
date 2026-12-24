@@ -5,12 +5,12 @@
 <h1 align="center">Vexel UI</h1>
 
 <p align="center">
-  <strong>656 distinct, GPU-composited animated UI components across 30 categories — paired with a live docs workbench, global Theme Studio, and deterministic Canvas 2D background studio.</strong>
+  <strong>976 distinct, GPU-composited animated UI components and hand-drawn SVG doodles across 38 categories — paired with a live docs workbench, global Theme Studio, and deterministic Canvas 2D background studio.</strong>
 </p>
 
 <p align="center">
-  <img alt="Components" src="https://img.shields.io/badge/components-656%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
-  <img alt="Categories" src="https://img.shields.io/badge/categories-30-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Components" src="https://img.shields.io/badge/components-976%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Categories" src="https://img.shields.io/badge/categories-38-8fa2ff?style=flat-square&labelColor=0e0f14" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="React" src="https://img.shields.io/badge/React-19.3-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-52c48c?style=flat-square&labelColor=0e0f14" />
@@ -21,11 +21,11 @@
 
 ## Overview
 
-**Vexel UI** is a darkroom editorial UI component library and creative toolkit built for smooth, zero-bloat web interfaces. Unlike catalogs that pad their numbers with color-swapped duplicates, **every single one of the 656 entries has its own distinct structure, layout, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
+**Vexel UI** is a darkroom editorial UI component library and creative toolkit built for smooth, zero-bloat web interfaces. Unlike catalogs that pad their numbers with color-swapped duplicates, **every single one of the 976 entries (including 320 hand-drawn SVG doodles) has its own distinct structure, vector artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
 
 ### Highlights
 
-- **656 structurally distinct components** spanning 30 curated categories.
+- **976 structurally distinct components** spanning 38 curated categories (including **320 bespoke SVG doodles** across 8 doodle packs).
 - **Docs Workbench (`/components` & `/components/[slug]`)** featuring a persistent category sidebar, live obsidian preview stage, replay/configure/fullscreen controls, XSS-safe syntax-highlighted code panel, props & motion tables, `Copy page` dropdown, and `←` / `→` keyboard navigation.
 - **Paginated Grid Catalog (`/components?view=grid`)** with instant search (`/` shortcut), trigger filters, and shared `IntersectionObserver` off-screen animation pausing.
 - **Global Theme Studio** accessible from the header on every page — 8 dark/light presets, custom accent/surface pickers, radius scale, motion speed scale (`0×` instant pause), heading font switcher, and copyable `:root` CSS variables.
@@ -45,7 +45,7 @@
 
 ---
 
-## Component Catalog (656 Unique Across 30 Categories)
+## Component Catalog (976 Unique Across 38 Categories)
 
 | Category | Count | Highlights |
 | --- | ---: | --- |
@@ -79,7 +79,15 @@
 | **Onboarding & Flows** | 40 | Setup Checklist, Tour Beacon, OAuth Row, NPS Scale, Backup Codes, Changelog Card |
 | **Kinetic Motion FX** | 50 | Newton Cradle, Double Helix, Domino Cascade, ECG Stroke, Isometric Cube, Morph Blob |
 | **Layouts & Shells** | 50 | Split Pane, Bento 2+1, Masonry Frame, Mobile 4-Up Tabs, Pull Quote Rail, Masthead |
-| **Total** | **656** | **30 categories · 0 color clones** |
+| **Doodle Arrows** | 40 | Swoop, Loop-de-Loop, Corkscrew, Fork Split, Paper Dart, Crossroad Signpost |
+| **Doodle Stars & Marks** | 40 | Five-Point Star, Four-Point Sparkle, Crown, Gem, Atom Orbit, Scallop Seal |
+| **Doodle Annotations** | 40 | Speech Bubbles, Sticky Notes, Washi Tape, Brackets, Stamps, Highlights |
+| **Doodle Objects** | 40 | Coffee Mug, Rocket, Polaroid, Vinyl, Cassette, Compass, Trophy, Bicycle |
+| **Doodle Nature** | 40 | Pine & Oak Trees, Cactus, Monstera, Clouds, Rainbow, Saturn, Bee, Whale |
+| **Doodle Faces & Pals** | 40 | Wink & Starry Faces, Hand Gestures, Cat, Fox, Owl, Octopus, Ghost, Robot |
+| **Doodle Tech & Dev** | 40 | CRT Monitor, Laptop, Git Branch, Bug, Chip, Server Rack, Drone, VR Visor |
+| **Doodle Dividers** | 40 | Sine Wave, Vine Rule, Star Garland, Filmstrip, ECG Pulse, Fairy Lights |
+| **Total** | **976** | **38 categories · 0 color clones** |
 
 ---
 
@@ -117,7 +125,8 @@
 │   ├── library/
 │   │   ├── packs/          # 18 core component preview packs (156 components)
 │   │   ├── packs-ext/      # 12 extended component preview packs (500 components)
-│   │   ├── catalog-meta.ts # Combined server-safe metadata (656 entries)
+│   │   ├── packs-doodles/  # 8 hand-drawn SVG doodle packs (320 unique doodles)
+│   │   ├── catalog-meta.ts # Combined server-safe metadata (976 entries)
 │   │   ├── codegen.ts      # Parameterized TSX + CSS snippet generator
 │   │   ├── registry.ts     # Client preview lookup registry
 │   │   └── runtime.css     # Composite-only keyframe & reduced-motion runtime
@@ -157,7 +166,7 @@ npm run db:check     # Validate Drizzle schema config
 
 ### Environment Variables
 
-No environment variables are required to run Vexel UI, browse all 656 components, customize themes, or use the Canvas 2D BG Studio locally. If configuring optional database or auth services later, copy `.env.example` to `.env.local` and supply server-only credentials (never commit `.env.local`).
+No environment variables are required to run Vexel UI, browse all 976 components and doodles, customize themes, or use the Canvas 2D BG Studio locally. If configuring optional database or auth services later, copy `.env.example` to `.env.local` and supply server-only credentials (never commit `.env.local`).
 
 ---
 

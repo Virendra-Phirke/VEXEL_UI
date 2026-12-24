@@ -38,6 +38,14 @@ import { DASHBOARD_PREVIEWS } from "@/library/packs-ext/dashboards";
 import { ONBOARDING_PREVIEWS } from "@/library/packs-ext/onboarding";
 import { MOTION_FX_PREVIEWS } from "@/library/packs-ext/motion-fx";
 import { LAYOUT_SHELL_PREVIEWS } from "@/library/packs-ext/layout-shells";
+import { DOODLE_ARROW_PREVIEWS } from "@/library/packs-doodles/arrows";
+import { DOODLE_SHAPE_PREVIEWS } from "@/library/packs-doodles/shapes";
+import { DOODLE_ANNOTATION_PREVIEWS } from "@/library/packs-doodles/annotations";
+import { DOODLE_ICON_PREVIEWS } from "@/library/packs-doodles/icons";
+import { DOODLE_NATURE_PREVIEWS } from "@/library/packs-doodles/nature";
+import { DOODLE_EXPRESSION_PREVIEWS } from "@/library/packs-doodles/expressions";
+import { DOODLE_TECH_PREVIEWS } from "@/library/packs-doodles/tech";
+import { DOODLE_DIVIDER_PREVIEWS } from "@/library/packs-doodles/dividers";
 
 const ALL_PREVIEWS: Record<string, ComponentType<ComponentPreviewProps>> = {
   ...BUTTON_PREVIEWS,
@@ -70,6 +78,14 @@ const ALL_PREVIEWS: Record<string, ComponentType<ComponentPreviewProps>> = {
   ...ONBOARDING_PREVIEWS,
   ...MOTION_FX_PREVIEWS,
   ...LAYOUT_SHELL_PREVIEWS,
+  ...DOODLE_ARROW_PREVIEWS,
+  ...DOODLE_SHAPE_PREVIEWS,
+  ...DOODLE_ANNOTATION_PREVIEWS,
+  ...DOODLE_ICON_PREVIEWS,
+  ...DOODLE_NATURE_PREVIEWS,
+  ...DOODLE_EXPRESSION_PREVIEWS,
+  ...DOODLE_TECH_PREVIEWS,
+  ...DOODLE_DIVIDER_PREVIEWS,
 };
 
 export const ALL_LIBRARY_COMPONENTS: readonly LibraryComponentDef[] =

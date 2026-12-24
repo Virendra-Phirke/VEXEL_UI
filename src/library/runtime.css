@@ -668,3 +668,88 @@ html[data-motion="reduced"] *::after {
     animation: none !important;
   }
 }
+
+/* Hand-drawn SVG doodle animations (composite-only transform/opacity + stroke-dashoffset) */
+@keyframes vx-doodle-wiggle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes vx-doodle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes vx-doodle-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-5px) scale(1.04); }
+}
+
+@keyframes vx-doodle-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.86; }
+}
+
+@keyframes vx-doodle-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vx-doodle-tilt {
+  0%, 100% { transform: rotate(-5deg) scale(1); }
+  50% { transform: rotate(5deg) scale(1.03); }
+}
+
+@keyframes vx-doodle-draw {
+  0% { stroke-dashoffset: 1; opacity: 0.45; }
+  65%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.vx-doodle-svg {
+  overflow: visible;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.vx-doodle-btn {
+  transition-property: transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vx-doodle-btn:hover .vx-doodle-svg {
+    transform: scale(1.08) rotate(-2deg);
+  }
+}
+
+.vx-doodle-btn:active .vx-doodle-svg {
+  transform: scale(0.95);
+}
+
+.vx-doodle-anim-wiggle .vx-doodle-svg { animation: vx-doodle-wiggle var(--fx-dur, 1400ms) ease-in-out infinite; }
+.vx-doodle-anim-float .vx-doodle-svg { animation: vx-doodle-float var(--fx-dur, 2200ms) ease-in-out infinite; }
+.vx-doodle-anim-bounce .vx-doodle-svg { animation: vx-doodle-bounce var(--fx-dur, 1200ms) cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+.vx-doodle-anim-pulse .vx-doodle-svg { animation: vx-doodle-pulse var(--fx-dur, 1800ms) ease-in-out infinite; }
+.vx-doodle-anim-spin .vx-doodle-svg { animation: vx-doodle-spin var(--fx-dur, 6000ms) linear infinite; }
+.vx-doodle-anim-tilt .vx-doodle-svg { animation: vx-doodle-tilt var(--fx-dur, 1800ms) ease-in-out infinite; }
+
+.vx-doodle-draw-once .vx-doodle-ink,
+.vx-doodle-anim-draw .vx-doodle-ink {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: vx-doodle-draw var(--fx-dur, 1100ms) cubic-bezier(0.23, 1, 0.32, 1) 1 both;
+}
+
+.vx-doodle-anim-draw .vx-doodle-ink {
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-doodle-svg,
+  .vx-doodle-ink {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

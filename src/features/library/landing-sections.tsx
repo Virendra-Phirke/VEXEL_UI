@@ -20,7 +20,7 @@ const WORKFLOW_STEPS = [
   {
     step: "01",
     title: "Pick a real primitive",
-    body: "Browse by category inside the persistent docs rail or search all 656 unique components with zero duplicate color clones.",
+    body: "Browse by category inside the persistent docs rail or search all 976 unique UI components and hand-drawn SVG doodles with zero duplicate color clones.",
   },
   {
     step: "02",
@@ -37,7 +37,7 @@ const WORKFLOW_STEPS = [
 const FAQS = [
   {
     q: "Are there repeated color clones inflating the component count?",
-    a: "No. Every single one of the 656 components has its own distinct structure, layout, or interaction. Colors, radii, speeds, and easing live inside the live Configurator and global Theme Studio.",
+    a: "No. Every single one of the 976 components (including 320 hand-drawn SVG doodles) has its own distinct structure, artwork, or interaction. Colors, radii, speeds, and easing live inside the live Configurator and global Theme Studio.",
   },
   {
     q: "Do I need to install a Vexel UI npm package?",

@@ -1,0 +1,48 @@
+"use client";
+
+import { buildDoodleMap, type DoodleSpec } from "@/library/packs-doodles/doodle-shared";
+
+export const DOODLE_ARROWS_SPECS: readonly DoodleSpec[] = [
+  { slug: "doodle-arrow-swoop-right", name: "Swoop Arrow Right", body: [["p", "M12 48 C26 24, 48 22, 66 36"], ["p", "M54 24 L68 37 L52 44"]] },
+  { slug: "doodle-arrow-loop-de-loop", name: "Loop de Loop Arrow", body: [["p", "M10 52 C24 54, 40 38, 36 24 C32 12, 20 20, 26 32 C32 44, 52 42, 68 28"], ["p", "M58 24 L69 27 L64 38"]] },
+  { slug: "doodle-arrow-arc-down", name: "Arc Drop Arrow", body: [["p", "M18 18 C46 14, 62 32, 54 62"], ["p", "M44 52 L54 64 L64 52"]] },
+  { slug: "doodle-arrow-double-bend", name: "Double Bend Arrow", body: [["p", "M12 58 L28 40 L44 50 L66 20"], ["p", "M55 21 L67 19 L67 31"]] },
+  { slug: "doodle-arrow-zigzag-up", name: "Zigzag Climb Arrow", body: [["p", "M12 62 L24 44 L34 52 L46 30 L56 38 L68 16"], ["p", "M58 17 L69 15 L69 26"]] },
+  { slug: "doodle-arrow-spiral-in", name: "Spiral In Arrow", body: [["p", "M14 40 C14 14, 66 14, 66 40 C66 60, 28 60, 28 40 C28 28, 50 28, 50 40 C50 46, 42 48, 38 42"], ["p", "M35 49 L37 40 L45 43"]] },
+  { slug: "doodle-arrow-u-turn", name: "U-Turn Return Arrow", body: [["p", "M22 64 L22 30 C22 14, 58 14, 58 30 L58 58"], ["p", "M48 48 L58 60 L68 48"]] },
+  { slug: "doodle-arrow-fork-split", name: "Fork Split Arrow", body: [["p", "M12 40 L34 40"], ["p", "M34 40 C46 40, 50 22, 66 22"], ["p", "M34 40 C46 40, 50 58, 66 58"], ["p", "M58 16 L67 22 L58 29"], ["p", "M58 51 L67 58 L58 64"]] },
+  { slug: "doodle-arrow-sketch-pointer", name: "Sketch Finger Arrow", body: [["p", "M14 42 C24 38, 34 38, 44 38 L66 38"], ["p", "M56 30 L68 38 L56 46"], ["p", "M44 32 C42 26, 36 26, 34 32"], ["p", "M32 45 C36 52, 46 52, 50 44"]] },
+  { slug: "doodle-arrow-bounce-hop", name: "Hop Arc Arrow", body: [["p", "M10 56 Q22 24 34 50 Q46 24 58 46 Q64 38 69 44"], ["p", "M60 44 L70 46 L68 36"]] },
+  { slug: "doodle-arrow-bold-block", name: "Blocky Sketch Arrow", body: [["pf", "M12 32 L44 32 L44 18 L68 40 L44 62 L44 48 L12 48 Z"]] },
+  { slug: "doodle-arrow-ribbon-curl", name: "Ribbon Curl Arrow", body: [["pf", "M12 52 Q36 28 54 34 L50 22 L68 36 L48 48 L50 39 Q34 35 16 58 Z"]] },
+  { slug: "doodle-arrow-check-turn", name: "Corner Turn Arrow", body: [["p", "M18 18 L18 54 L62 54"], ["p", "M52 44 L64 54 L52 64"]] },
+  { slug: "doodle-arrow-triple-chevron", name: "Triple Chevron Sketch", body: [["p", "M14 22 L30 40 L14 58"], ["p", "M32 22 L48 40 L32 58"], ["p", "M50 22 L66 40 L50 58"]] },
+  { slug: "doodle-arrow-dashed-swoosh", name: "Flight Trail Arrow", body: [["p", "M10 58 C18 46, 22 44, 28 40"], ["p", "M34 36 C42 30, 48 28, 54 26"], ["p", "M58 24 L68 22"], ["p", "M59 16 L69 22 L62 32"]] },
+  { slug: "doodle-arrow-swirl-up", name: "Corkscrew Up Arrow", body: [["p", "M40 68 C22 64, 58 50, 38 44 C20 38, 58 26, 40 16"], ["p", "M30 24 L40 14 L50 24"]] },
+  { slug: "doodle-arrow-opposite-pair", name: "Swap Pair Arrows", body: [["p", "M16 30 L62 30"], ["p", "M52 20 L64 30 L52 40"], ["p", "M64 52 L18 52"], ["p", "M28 42 L16 52 L28 62"]] },
+  { slug: "doodle-arrow-compass-ne", name: "Northeast Vector Arrow", body: [["p", "M18 62 L60 20"], ["p", "M44 19 L62 18 L61 36"], ["c", 18, 62, 4]] },
+  { slug: "doodle-arrow-dotted-arc", name: "Breadcrumbs Arc Arrow", body: [["cf", 14, 56, 2.5], ["cf", 24, 44, 2.5], ["cf", 36, 36, 2.5], ["cf", 50, 34, 2.5], ["p", "M58 26 L68 36 L58 46"]] },
+  { slug: "doodle-arrow-fishhook", name: "Fishhook Curve Arrow", body: [["p", "M52 14 L52 46 C52 64, 22 64, 22 44 L22 36"], ["p", "M14 44 L22 34 L30 44"]] },
+  { slug: "doodle-arrow-double-head", name: "Two-Way Span Arrow", body: [["p", "M14 40 Q40 28 66 40"], ["p", "M24 30 L12 40 L24 50"], ["p", "M56 30 L68 40 L56 50"]] },
+  { slug: "doodle-arrow-pinwheel", name: "Cycle Tri-Arrows", body: [["p", "M22 28 C28 16, 52 16, 58 28"], ["p", "M56 20 L59 30 L49 29"], ["p", "M60 44 C56 58, 34 66, 22 56"], ["p", "M31 58 L20 55 L24 65"], ["p", "M16 42 C16 36, 18 32, 20 28"]] },
+  { slug: "doodle-arrow-target-hit", name: "Arrow Into Target", body: [["c", 52, 42, 16], ["c", 52, 42, 8], ["p", "M12 16 L50 40"], ["p", "M12 16 L18 14"], ["p", "M12 16 L14 24"]] },
+  { slug: "doodle-arrow-paper-dart", name: "Paper Dart Arrow", body: [["pf", "M12 40 L68 20 L48 64 L40 44 Z"], ["p", "M40 44 L68 20"]] },
+  { slug: "doodle-arrow-heart-cupid", name: "Heart Pierced Arrow", body: [["pf", "M40 58 C24 46, 18 32, 28 24 C34 18, 40 26, 40 26 C40 26, 46 18, 52 24 C62 32, 56 46, 40 58 Z"], ["p", "M12 62 L66 18"], ["p", "M56 17 L67 17 L66 28"]] },
+  { slug: "doodle-arrow-scribble-down", name: "Scribble Dive Arrow", body: [["p", "M36 12 C24 22, 52 28, 34 38 C20 46, 50 50, 40 64"], ["p", "M30 56 L40 66 L50 55"]] },
+  { slug: "doodle-arrow-bow-curved", name: "Bowstring Left Arrow", body: [["p", "M66 56 C42 22, 24 24, 14 48"], ["p", "M12 36 L14 50 L26 45"]] },
+  { slug: "doodle-arrow-wave-glide", name: "Wave Glide Arrow", body: [["p", "M10 42 C22 24, 34 60, 46 38 C52 28, 58 32, 66 36"], ["p", "M58 28 L68 37 L57 45"]] },
+  { slug: "doodle-arrow-step-ladder", name: "Stair Step Arrow", body: [["p", "M12 60 L26 60 L26 46 L40 46 L40 32 L54 32 L54 18 L66 18"], ["p", "M58 11 L68 18 L58 25"]] },
+  { slug: "doodle-arrow-taper-swash", name: "Calligraphy Swash Arrow", body: [["pa", "M12 48 C28 24, 48 26, 58 34 L54 22 L70 38 L50 48 L55 39 C44 33, 28 34, 12 48 Z"]] },
+  { slug: "doodle-arrow-north-star", name: "Double-Shaft Up Arrow", body: [["p", "M35 66 L35 26"], ["p", "M45 66 L45 26"], ["p", "M22 36 L40 14 L58 36"], ["p", "M28 66 L52 66"]] },
+  { slug: "doodle-arrow-merge-in", name: "Merge Join Arrow", body: [["p", "M12 22 C28 22, 34 40, 48 40 L66 40"], ["p", "M12 58 C28 58, 34 40, 48 40"], ["p", "M56 30 L67 40 L56 50"]] },
+  { slug: "doodle-arrow-roundabout", name: "Orbit Exit Arrow", body: [["c", 34, 44, 16], ["p", "M50 44 L68 24"], ["p", "M58 22 L69 22 L68 34"]] },
+  { slug: "doodle-arrow-lightning-dir", name: "Lightning Bolt Arrow", body: [["pf", "M48 10 L22 44 L38 44 L32 68 L60 34 L44 34 Z"]] },
+  { slug: "doodle-arrow-scroll-note", name: "Margin Scroll Cue", body: [["p", "M40 14 L40 58"], ["p", "M26 46 L40 62 L54 46"], ["p", "M28 18 L52 18"], ["p", "M32 24 L48 24"]] },
+  { slug: "doodle-arrow-bracket-guide", name: "Brace Pointer Arrow", body: [["p", "M20 14 C28 14, 28 38, 40 40 C28 42, 28 66, 20 66"], ["p", "M40 40 L66 40"], ["p", "M56 32 L67 40 L56 48"]] },
+  { slug: "doodle-arrow-undo-curl", name: "Undo Back Curl", body: [["p", "M20 34 L50 34 C66 34, 66 60, 48 60 L30 60"], ["p", "M30 22 L18 34 L30 46"]] },
+  { slug: "doodle-arrow-redo-curl", name: "Redo Forward Curl", body: [["p", "M60 34 L30 34 C14 34, 14 60, 32 60 L50 60"], ["p", "M50 22 L62 34 L50 46"]] },
+  { slug: "doodle-arrow-fan-burst", name: "Three-Way Fan Out", body: [["p", "M16 58 L28 20"], ["p", "M16 58 L54 22"], ["p", "M16 58 L64 52"], ["p", "M22 25 L28 18 L34 26"], ["p", "M46 21 L55 21 L54 31"], ["p", "M56 46 L65 53 L55 59"]] },
+  { slug: "doodle-arrow-signpost", name: "Crossroad Signpost", body: [["l", 40, 14, 40, 68], ["pf", "M40 20 L62 20 L70 26 L62 32 L40 32 Z"], ["pf", "M40 38 L18 38 L10 44 L18 50 L40 50 Z"], ["l", 28, 68, 52, 68]] },
+];
+
+export const DOODLE_ARROW_PREVIEWS = buildDoodleMap(DOODLE_ARROWS_SPECS);

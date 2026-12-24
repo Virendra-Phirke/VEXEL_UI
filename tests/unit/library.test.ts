@@ -8,6 +8,7 @@ import { contrastInk } from "@/library/packs/shared";
 import {
   ALL_COMPONENT_META,
   CORE_COMPONENT_META,
+  DOODLES_COMPONENT_META,
   EXTENDED_COMPONENT_META,
   PACKS_EXT_META,
   getCategoryCount,
@@ -28,13 +29,14 @@ function getSyntaxDiagnostics(source: string, fileName: string): ts.Diagnostic[]
   );
 }
 
-describe("Vexel UI unique component library (656 bespoke components)", () => {
-  it("contains 656 unique, distinct components across all 30 categories with zero duplicates", () => {
-    expect(LIBRARY_CATEGORIES.length).toBe(30);
+describe("Vexel UI unique component library (976 bespoke components incl. 320 doodles)", () => {
+  it("contains 976 unique, distinct components across all 38 categories with zero duplicates", () => {
+    expect(LIBRARY_CATEGORIES.length).toBe(38);
     expect(CORE_COMPONENT_META.length).toBe(108);
     expect(EXTENDED_COMPONENT_META.length).toBe(48);
     expect(PACKS_EXT_META.length).toBe(500);
-    expect(ALL_COMPONENT_META.length).toBe(656);
+    expect(DOODLES_COMPONENT_META.length).toBe(320);
+    expect(ALL_COMPONENT_META.length).toBe(976);
 
     const slugs = new Set<string>();
     const names = new Set<string>();
@@ -64,12 +66,16 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
 
     // Verify all 656 components receive diverse, valid, tailored config profiles
     const accents = new Set<string>();
-    const signatures = new Set<string>();
+    const signatures = new Map<string, string>();
+    const collisions: string[] = [];
     const controlCounts: number[] = [];
     for (const item of ALL_COMPONENT_META) {
       controlCounts.push(item.controls.length);
       if (typeof item.defaults.accent === "string") accents.add(item.defaults.accent.toLowerCase());
-      signatures.add(`${item.category}:${JSON.stringify(item.defaults)}`);
+      const sig = `${item.category}:${JSON.stringify(item.defaults)}`;
+      const prev = signatures.get(sig);
+      if (prev) collisions.push(`${prev} == ${item.slug} (${sig})`);
+      else signatures.set(sig, item.slug);
       for (const field of item.controls) {
         const val = item.defaults[field.key];
         if (val === undefined) continue;
@@ -88,7 +94,8 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
       }
     }
     expect(accents.size).toBeGreaterThanOrEqual(30);
-    expect(signatures.size).toBeGreaterThanOrEqual(620);
+    expect(collisions).toEqual([]);
+    expect(signatures.size).toBe(ALL_COMPONENT_META.length);
     expect(Math.min(...controlCounts)).toBeGreaterThanOrEqual(10);
 
     for (const category of LIBRARY_CATEGORIES) {
@@ -96,7 +103,31 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
     }
   });
 
-  it("generates syntactically valid, reduced-motion-safe TSX and CSS for all 656 components", () => {
+  it("contains zero duplicate SVG artwork bodies across all 320 doodle components", () => {
+    const doodlesDir = path.resolve(process.cwd(), "src/library/packs-doodles");
+    const bodySigs = new Map<string, string>();
+    const dupes: string[] = [];
+    let count = 0;
+
+    for (const file of fs.readdirSync(doodlesDir)) {
+      if (!file.endsWith(".tsx") || file === "doodle-shared.tsx") continue;
+      const src = fs.readFileSync(path.join(doodlesDir, file), "utf8");
+      const matches = [...src.matchAll(/slug:\s*"([^"]+)",\s*name:\s*"[^"]+",(?:\s*wide:\s*true,)?\s*body:\s*(\[[\s\S]*?\])\s*\},/g)];
+      for (const m of matches) {
+        count++;
+        const slug = m[1]!;
+        const bodyNorm = m[2]!.replace(/\s+/g, "");
+        const prev = bodySigs.get(bodyNorm);
+        if (prev) dupes.push(`${prev} == ${slug}`);
+        else bodySigs.set(bodyNorm, slug);
+      }
+    }
+
+    expect(count).toBe(320);
+    expect(dupes).toEqual([]);
+  });
+
+  it("generates syntactically valid, reduced-motion-safe TSX and CSS for all 976 components", () => {
     for (const item of ALL_COMPONENT_META) {
       const snippet = generateComponentSnippet(item, item.defaults);
       expect(getSyntaxDiagnostics(snippet.tsx, snippet.filename)).toEqual([]);
@@ -107,10 +138,11 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
     }
   });
 
-  it("contains zero invalid block elements (div/p/h*) nested inside <button> across all 30 packs", () => {
+  it("contains zero invalid block elements (div/p/h*) nested inside <button> across all 38 packs", () => {
     const dirs = [
       path.resolve(process.cwd(), "src/library/packs"),
       path.resolve(process.cwd(), "src/library/packs-ext"),
+      path.resolve(process.cwd(), "src/library/packs-doodles"),
     ];
     const blockTags = new Set(["div", "p", "h1", "h2", "h3", "ul", "section", "article"]);
 
@@ -143,16 +175,18 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
     }
   });
 
-  it("forbids transition-all inside extended component packs", () => {
-    const extDir = path.resolve(process.cwd(), "src/library/packs-ext");
-    for (const file of fs.readdirSync(extDir)) {
-      if (!file.endsWith(".tsx")) continue;
-      const src = fs.readFileSync(path.join(extDir, file), "utf8");
-      expect(src).not.toMatch(/\btransition-all\b|transition:\s*["'`]all\b/i);
+  it("forbids transition-all inside extended and doodle component packs", () => {
+    for (const rel of ["src/library/packs-ext", "src/library/packs-doodles"]) {
+      const dir = path.resolve(process.cwd(), rel);
+      for (const file of fs.readdirSync(dir)) {
+        if (!file.endsWith(".tsx")) continue;
+        const src = fs.readFileSync(path.join(dir, file), "utf8");
+        expect(src).not.toMatch(/\btransition-all\b|transition:\s*["'`]all\b/i);
+      }
     }
   });
 
-  it("computes WCAG-safe ink colors and avoids hardcoded dark-only traps across all 30 packs", () => {
+  it("computes WCAG-safe ink colors and avoids hardcoded dark-only traps across all 38 packs", () => {
     expect(contrastInk("#f2f0ec")).toBe("#0a0b0e");
     expect(contrastInk("#8fa2ff")).toBe("#0a0b0e");
     expect(contrastInk("#fff")).toBe("#0a0b0e");
@@ -163,6 +197,7 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
     const dirs = [
       path.resolve(process.cwd(), "src/library/packs"),
       path.resolve(process.cwd(), "src/library/packs-ext"),
+      path.resolve(process.cwd(), "src/library/packs-doodles"),
     ];
     for (const dir of dirs) {
       for (const file of fs.readdirSync(dir)) {

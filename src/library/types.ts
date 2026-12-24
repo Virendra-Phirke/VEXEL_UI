@@ -30,7 +30,15 @@ export type CategoryId =
   | "dashboards"
   | "onboarding"
   | "motion-fx"
-  | "layout-shells";
+  | "layout-shells"
+  | "doodle-arrows"
+  | "doodle-shapes"
+  | "doodle-annotations"
+  | "doodle-icons"
+  | "doodle-nature"
+  | "doodle-expressions"
+  | "doodle-tech"
+  | "doodle-dividers";
 
 export type EasingId = "ease-out" | "spring" | "ease-in-out" | "linear";
 

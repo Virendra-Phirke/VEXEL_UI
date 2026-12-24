@@ -1,0 +1,48 @@
+"use client";
+
+import { buildDoodleMap, type DoodleSpec } from "@/library/packs-doodles/doodle-shared";
+
+export const DOODLE_EXPRESSIONS_SPECS: readonly DoodleSpec[] = [
+  { slug: "doodle-face-happy-wink", name: "Happy Wink Face", body: [["c", 40, 40, 26], ["cf", 30, 34, 3], ["p", "M44 34 Q50 28 56 34"], ["p", "M28 48 Q40 60 52 48"]] },
+  { slug: "doodle-face-starry-eyes", name: "Starry Eyed Joy", body: [["c", 40, 40, 26], ["p", "M24 34 L34 34 M29 29 L29 39"], ["p", "M46 34 L56 34 M51 29 L51 39"], ["pf", "M28 46 Q40 60 52 46 Z"]] },
+  { slug: "doodle-face-laugh-cry", name: "Laughing Tears Face", body: [["c", 40, 40, 26], ["p", "M24 34 L34 30"], ["p", "M56 34 L46 30"], ["p", "M26 48 Q40 60 54 48"], ["pf", "M16 40 C12 48, 22 50, 18 42"], ["pf", "M64 40 C68 48, 58 50, 62 42"]] },
+  { slug: "doodle-face-mind-blown", name: "Mind Blown Sketch", body: [["c", 40, 44, 22], ["cf", 32, 42, 2.5], ["cf", 48, 42, 2.5], ["c", 40, 54, 4], ["p", "M24 22 C20 12, 34 8, 40 16 C46 8, 60 12, 56 22"]] },
+  { slug: "doodle-face-sleepy-zzz", name: "Sleepy Snooze Face", body: [["c", 40, 42, 24], ["p", "M26 40 Q31 44 36 40"], ["p", "M44 40 Q49 44 54 40"], ["c", 40, 52, 3], ["p", "M54 14 L64 14 L54 24 L64 24"]] },
+  { slug: "doodle-face-cool-shades", name: "Cool Sunglasses Face", body: [["c", 40, 40, 26], ["pf", "M18 32 L36 32 L34 42 L20 42 Z"], ["pf", "M44 32 L62 32 L60 42 L46 42 Z"], ["l", 36, 35, 44, 35], ["p", "M32 52 Q42 56 50 48"]] },
+  { slug: "doodle-face-surprised", name: "Oh Surprised Face", body: [["c", 40, 40, 26], ["cf", 30, 32, 3], ["cf", 50, 32, 3], ["e", 40, 50, 6, 8], ["p", "M26 22 L34 24"], ["p", "M54 22 L46 24"]] },
+  { slug: "doodle-face-shy-blush", name: "Shy Blush Smile", body: [["c", 40, 40, 26], ["cf", 30, 36, 2.5], ["cf", 50, 36, 2.5], ["p", "M32 48 Q40 54 48 48"], ["l", 20, 44, 26, 42], ["l", 54, 42, 60, 44]] },
+  { slug: "doodle-face-confused", name: "Spiral Confused Face", body: [["c", 40, 40, 26], ["c", 30, 34, 4], ["c", 50, 34, 4], ["p", "M28 50 Q34 46 40 50 Q46 54 52 50"]] },
+  { slug: "doodle-hand-wave", name: "Friendly Wave Hand", body: [["pf", "M28 66 L24 40 C22 34, 28 32, 30 38 L30 22 C30 16, 36 16, 36 22 L36 34 L38 18 C38 12, 44 12, 44 18 L44 34 L48 22 C48 16, 54 18, 52 24 L50 42 L56 36 C60 32, 64 38, 58 44 L48 66 Z"], ["p", "M16 24 Q12 32 16 40"], ["p", "M64 20 Q68 28 64 36"]] },
+  { slug: "doodle-hand-thumbs-up", name: "Thumbs Up Approval", body: [["pf", "M26 38 L36 18 C38 12, 46 14, 44 24 L42 32 L58 32 C64 32, 64 40, 58 42 L56 58 C56 64, 50 66, 42 66 L26 66 Z"], ["r", 14, 38, 12, 28, 3]] },
+  { slug: "doodle-hand-peace", name: "Peace Sign Fingers", body: [["pf", "M26 42 L26 16 C26 10, 34 10, 34 16 L36 38 L44 16 C46 10, 54 12, 52 18 L46 42 L56 42 C60 42, 60 56, 54 62 L28 62 C22 62, 22 46, 26 42 Z"]] },
+  { slug: "doodle-hand-ok", name: "Okay Circle Hand", body: [["c", 30, 36, 9], ["p", "M38 30 L44 14"], ["p", "M46 32 L56 18"], ["p", "M50 40 L64 28"], ["p", "M24 44 L24 64 L52 64 L52 44"]] },
+  { slug: "doodle-hand-clap", name: "Clapping Cheers Hands", body: [["pf", "M22 62 L18 32 L32 22 L42 46 L34 64 Z"], ["pf", "M58 62 L62 32 L48 22 L38 46 L46 64 Z"], ["l", 40, 8, 40, 16], ["l", 24, 12, 28, 18], ["l", 56, 12, 52, 18]] },
+  { slug: "doodle-hand-point-right", name: "Pointing Sketch Hand", body: [["pf", "M16 36 L62 36 C68 36, 68 44, 62 44 L44 44 L44 58 C44 64, 16 64, 16 56 Z"], ["p", "M44 44 L44 36"], ["l", 26, 48, 38, 48]] },
+  { slug: "doodle-hand-rock-on", name: "Rock Horns Hand", body: [["pf", "M24 66 L22 18 C22 12, 30 12, 30 18 L32 40 L48 40 L50 18 C50 12, 58 12, 58 18 L56 66 Z"], ["r", 30, 42, 20, 12, 4]] },
+  { slug: "doodle-pal-tiny-cat", name: "Tiny Whisker Cat", body: [["pf", "M22 30 L18 14 L34 24 L46 24 L62 14 L58 30 C64 46, 56 64, 40 64 C24 64, 16 46, 22 30 Z"], ["cf", 31, 40, 2.5], ["cf", 49, 40, 2.5], ["p", "M36 48 L40 52 L44 48"], ["l", 12, 44, 24, 46], ["l", 56, 46, 68, 44]] },
+  { slug: "doodle-pal-sleepy-fox", name: "Sleepy Pointy Fox", body: [["pf", "M18 16 L36 30 L44 30 L62 16 L60 44 L40 64 L20 44 Z"], ["p", "M26 42 Q32 46 36 42"], ["p", "M44 42 Q48 46 54 42"], ["cf", 40, 56, 3.5]] },
+  { slug: "doodle-pal-happy-dog", name: "Floppy Ear Pup", body: [["c", 40, 40, 20], ["pf", "M20 30 C10 34, 10 56, 20 56 Z"], ["pf", "M60 30 C70 34, 70 56, 60 56 Z"], ["cf", 32, 36, 2.5], ["cf", 48, 36, 2.5], ["cf", 40, 46, 4], ["p", "M34 52 Q40 58 46 52"]] },
+  { slug: "doodle-pal-frog-smile", name: "Chubby Smiling Frog", body: [["e", 40, 48, 24, 16], ["c", 26, 28, 9], ["c", 54, 28, 9], ["cf", 26, 28, 3], ["cf", 54, 28, 3], ["p", "M26 50 Q40 58 54 50"]] },
+  { slug: "doodle-pal-duckling", name: "Quack Pond Duck", body: [["pf", "M22 50 C14 50, 14 36, 26 36 C26 20, 48 20, 48 36 C60 36, 66 48, 56 58 C46 66, 26 64, 22 50 Z"], ["cf", 34, 30, 2.5], ["pf", "M16 32 L10 36 L18 40"]] },
+  { slug: "doodle-pal-owl", name: "Perching Wise Owl", body: [["e", 40, 42, 20, 24], ["c", 31, 34, 7], ["c", 49, 34, 7], ["cf", 31, 34, 2.5], ["cf", 49, 34, 2.5], ["pf", "M36 42 L40 50 L44 42 Z"], ["l", 20, 16, 28, 22], ["l", 60, 16, 52, 22]] },
+  { slug: "doodle-pal-penguin", name: "Waddle Penguin", body: [["pf", "M40 14 C56 14, 60 38, 60 56 C60 64, 20 64, 20 56 C20 38, 24 14, 40 14 Z"], ["e", 40, 46, 12, 14], ["cf", 32, 26, 2.5], ["cf", 48, 26, 2.5], ["pf", "M35 32 L40 38 L45 32 Z"]] },
+  { slug: "doodle-pal-bunny", name: "Floppy Bunny Ears", body: [["e", 30, 22, 6, 16], ["e", 50, 22, 6, 16], ["c", 40, 50, 18], ["cf", 33, 46, 2.5], ["cf", 47, 46, 2.5], ["cf", 40, 53, 2], ["p", "M36 58 Q40 62 44 58"]] },
+  { slug: "doodle-pal-bear", name: "Round Pocket Bear", body: [["c", 22, 22, 8], ["c", 58, 22, 8], ["c", 40, 44, 22], ["c", 40, 50, 8], ["cf", 31, 38, 2.5], ["cf", 49, 38, 2.5], ["cf", 40, 47, 3]] },
+  { slug: "doodle-pal-panda", name: "Bamboo Panda Face", body: [["cf", 22, 20, 8], ["cf", 58, 20, 8], ["c", 40, 44, 22], ["cf", 30, 40, 5], ["cf", 50, 40, 5], ["cf", 40, 50, 3], ["p", "M34 55 Q40 60 46 55"]] },
+  { slug: "doodle-pal-octopus", name: "Wiggly Little Octopus", body: [["pf", "M22 44 C18 16, 62 16, 58 44 Z"], ["p", "M22 44 C14 52, 18 64, 26 58"], ["p", "M32 44 C28 58, 36 68, 38 56"], ["p", "M46 44 C46 58, 52 68, 52 56"], ["p", "M58 44 C66 52, 64 64, 54 58"], ["cf", 32, 32, 2.5], ["cf", 48, 32, 2.5]] },
+  { slug: "doodle-pal-fish", name: "Bubble Swimmer Fish", body: [["pf", "M18 40 C26 22, 52 22, 62 40 C52 58, 26 58, 18 40 Z"], ["pf", "M62 40 L72 28 L72 52 Z"], ["cf", 30, 36, 2.5], ["c", 14, 24, 3], ["c", 10, 14, 2]] },
+  { slug: "doodle-pal-turtle", name: "Shell Buddy Turtle", body: [["pf", "M18 46 C18 22, 56 22, 56 46 Z"], ["c", 64, 42, 7], ["l", 24, 52, 28, 58], ["l", 48, 52, 52, 58], ["l", 28, 36, 46, 36], ["cf", 66, 40, 1.5]] },
+  { slug: "doodle-pal-ghost", name: "Sheet Boo Ghost", body: [["pf", "M20 62 L20 34 C20 12, 60 12, 60 34 L60 62 Q52 54 46 62 Q40 54 34 62 Q26 54 20 62 Z"], ["cf", 32, 34, 3], ["cf", 48, 34, 3], ["e", 40, 46, 3.5, 5]] },
+  { slug: "doodle-pal-alien", name: "Space Alien Pal", body: [["pf", "M40 12 C62 12, 64 38, 48 62 C44 68, 36 68, 32 62 C16 38, 18 12, 40 12 Z"], ["pf", "M22 36 Q30 48 36 40 Q30 30 22 36 Z"], ["pf", "M58 36 Q50 48 44 40 Q50 30 58 36 Z"], ["p", "M36 56 Q40 60 44 56"]] },
+  { slug: "doodle-pal-robot", name: "Beep Bot Head", body: [["r", 16, 26, 48, 38, 8], ["l", 40, 14, 40, 26], ["cf", 40, 12, 3.5], ["c", 30, 42, 5], ["c", 50, 42, 5], ["l", 28, 56, 52, 56], ["r", 8, 38, 8, 14, 2], ["r", 64, 38, 8, 14, 2]] },
+  { slug: "doodle-pal-wizard", name: "Pointy Wizard Hat", body: [["pf", "M16 58 L38 12 L64 58 Z"], ["e", 40, 58, 30, 8], ["cf", 42, 36, 2.5], ["cf", 34, 46, 2], ["p", "M48 44 L52 48 L48 52 L44 48 Z"]] },
+  { slug: "doodle-pal-ninja", name: "Stealth Ninja Mask", body: [["c", 40, 40, 24], ["r", 16, 30, 48, 14, 3], ["cf", 30, 37, 2.5], ["cf", 50, 37, 2.5], ["p", "M62 34 L72 28"], ["p", "M62 40 L72 44"]] },
+  { slug: "doodle-pal-astronaut", name: "Bubble Astronaut Helm", body: [["c", 40, 42, 24], ["r", 24, 28, 32, 24, 10], ["p", "M30 34 C34 32, 42 32, 46 36"], ["l", 18, 62, 62, 62]] },
+  { slug: "doodle-pal-mushroom-kid", name: "Cute Cap Sprite", body: [["pf", "M14 40 C16 14, 64 14, 66 40 Z"], ["p", "M26 40 L26 60 C26 66, 54 66, 54 60 L54 40"], ["cf", 34, 50, 2.5], ["cf", 46, 50, 2.5], ["p", "M37 56 Q40 59 43 56"]] },
+  { slug: "doodle-pal-cloud-buddy", name: "Smiling Cloud Guy", body: [["pf", "M18 52 L60 52 C68 52, 70 40, 60 36 C58 20, 40 18, 32 28 C20 26, 12 36, 16 46 Z"], ["cf", 32, 42, 2], ["cf", 48, 42, 2], ["p", "M36 46 Q40 50 44 46"]] },
+  { slug: "doodle-pal-star-buddy", name: "Waving Star Character", body: [["pf", "M40 12 L48 30 L68 32 L52 46 L57 64 L40 54 L23 64 L28 46 L12 32 L32 30 Z"], ["cf", 34, 38, 2], ["cf", 46, 38, 2], ["p", "M36 44 Q40 48 44 44"]] },
+  { slug: "doodle-pal-cupcake", name: "Cherry Cupcake Pal", body: [["pf", "M22 44 L58 44 L52 66 L28 66 Z"], ["pf", "M18 44 C18 28, 32 24, 40 24 C48 24, 62 28, 62 44 Z"], ["cf", 40, 18, 5], ["p", "M42 14 C46 10, 52 10, 54 14"]] },
+  { slug: "doodle-pal-crown-smiley", name: "Crowned Doodle Smile", body: [["c", 40, 48, 20], ["pf", "M24 30 L26 14 L34 24 L40 10 L46 24 L54 14 L56 30 Z"], ["cf", 33, 44, 2.5], ["cf", 47, 44, 2.5], ["p", "M32 54 Q40 60 48 54"]] },
+];
+
+export const DOODLE_EXPRESSION_PREVIEWS = buildDoodleMap(DOODLE_EXPRESSIONS_SPECS);

@@ -1,0 +1,48 @@
+"use client";
+
+import { buildDoodleMap, type DoodleSpec } from "@/library/packs-doodles/doodle-shared";
+
+export const DOODLE_TECH_SPECS: readonly DoodleSpec[] = [
+  { slug: "doodle-tech-monitor", name: "Retro CRT Monitor", body: [["r", 12, 16, 56, 40, 5], ["r", 18, 22, 44, 26, 2], ["l", 34, 56, 30, 66], ["l", 46, 56, 50, 66], ["l", 24, 66, 56, 66]] },
+  { slug: "doodle-tech-laptop", name: "Open Dev Laptop", body: [["r", 18, 18, 44, 32, 3], ["pf", "M10 52 L70 52 L64 64 L16 64 Z"], ["l", 34, 58, 46, 58], ["l", 26, 28, 42, 28], ["l", 26, 36, 50, 36]] },
+  { slug: "doodle-tech-phone", name: "Tilted Smartphone", body: [["r", 22, 10, 36, 60, 6], ["l", 34, 16, 46, 16], ["cf", 40, 62, 2.5], ["l", 30, 28, 50, 28], ["l", 30, 36, 46, 36]] },
+  { slug: "doodle-tech-tablet-pen", name: "Stylus Drawing Pad", body: [["r", 14, 16, 46, 50, 5], ["p", "M44 48 L66 18 L72 22 L50 52 L42 56 Z"], ["p", "M22 36 Q32 24 38 40"]] },
+  { slug: "doodle-tech-keyboard", name: "Mini Key Deck", body: [["r", 10, 26, 60, 32, 4], ["l", 18, 34, 24, 34], ["l", 28, 34, 34, 34], ["l", 38, 34, 44, 34], ["l", 48, 34, 54, 34], ["l", 58, 34, 62, 34], ["l", 24, 48, 56, 48]] },
+  { slug: "doodle-tech-mouse", name: "Corded Desk Mouse", body: [["r", 24, 26, 32, 42, 14], ["l", 40, 26, 40, 42], ["p", "M40 26 C40 12, 24 14, 24 8"]] },
+  { slug: "doodle-tech-floppy", name: "Save Floppy Disk", body: [["r", 14, 14, 52, 52, 3], ["r", 24, 14, 32, 18, 1], ["r", 22, 42, 36, 24, 2], ["l", 44, 18, 44, 26]] },
+  { slug: "doodle-tech-usb", name: "Flash Thumb Drive", body: [["r", 28, 30, 24, 36, 4], ["r", 30, 14, 20, 16, 1], ["cf", 36, 22, 2], ["cf", 44, 22, 2], ["l", 34, 44, 46, 44]] },
+  { slug: "doodle-tech-wifi", name: "Signal WiFi Arcs", body: [["p", "M12 28 C28 12, 52 12, 68 28"], ["p", "M22 40 C32 28, 48 28, 58 40"], ["p", "M32 52 C36 46, 44 46, 48 52"], ["cf", 40, 62, 3.5]] },
+  { slug: "doodle-tech-bluetooth", name: "Bluetooth Rune Sketch", body: [["l", 40, 12, 40, 68], ["p", "M40 12 L58 26 L22 52"], ["p", "M22 26 L58 52 L40 68"]] },
+  { slug: "doodle-tech-satellite", name: "Radar Dish Sketch", body: [["pf", "M18 46 C18 20, 44 12, 56 26 L28 54 Z"], ["l", 42, 40, 56, 26], ["cf", 58, 24, 3], ["l", 34, 48, 34, 68], ["l", 20, 68, 50, 68]] },
+  { slug: "doodle-tech-chip", name: "Microchip Processor", body: [["r", 22, 22, 36, 36, 4], ["r", 30, 30, 20, 20, 2], ["l", 30, 12, 30, 22], ["l", 40, 12, 40, 22], ["l", 50, 12, 50, 22], ["l", 30, 58, 30, 68], ["l", 40, 58, 40, 68], ["l", 50, 58, 50, 68], ["l", 12, 34, 22, 34], ["l", 12, 46, 22, 46], ["l", 58, 34, 68, 34], ["l", 58, 46, 68, 46]] },
+  { slug: "doodle-tech-server", name: "Twin Server Rack", body: [["r", 16, 14, 48, 16, 2], ["r", 16, 33, 48, 16, 2], ["r", 16, 52, 48, 16, 2], ["cf", 24, 22, 2], ["cf", 24, 41, 2], ["cf", 24, 60, 2], ["l", 40, 22, 56, 22], ["l", 40, 41, 56, 41], ["l", 40, 60, 56, 60]] },
+  { slug: "doodle-tech-database", name: "Stacked Cylinder DB", body: [["e", 40, 20, 24, 8], ["p", "M16 20 L16 58 C16 64, 64 64, 64 58 L64 20"], ["p", "M16 34 C16 40, 64 40, 64 34"], ["p", "M16 46 C16 52, 64 52, 64 46"]] },
+  { slug: "doodle-tech-cloud-up", name: "Cloud Upload Sketch", body: [["pf", "M20 50 L60 50 C68 50, 70 38, 60 34 C58 20, 40 16, 32 26 C18 24, 12 36, 16 46 Z"], ["l", 40, 66, 40, 38], ["p", "M32 46 L40 36 L48 46"]] },
+  { slug: "doodle-tech-cloud-sync", name: "Cloud Sync Loop", body: [["pf", "M18 46 L60 46 C68 46, 68 34, 58 32 C56 18, 38 16, 32 24 C18 22, 12 34, 16 42 Z"], ["p", "M32 56 C36 62, 46 62, 48 56"], ["p", "M44 54 L50 56 L48 62"]] },
+  { slug: "doodle-tech-git-branch", name: "Git Branch Fork", body: [["c", 22, 18, 6], ["c", 22, 62, 6], ["c", 58, 28, 6], ["l", 22, 24, 22, 56], ["p", "M22 50 C22 36, 58 44, 58 34"]] },
+  { slug: "doodle-tech-git-merge", name: "Git Merge Graph", body: [["c", 22, 18, 6], ["c", 22, 62, 6], ["c", 58, 40, 6], ["p", "M22 24 C22 36, 46 36, 52 40"], ["p", "M22 56 C22 44, 46 44, 52 40"]] },
+  { slug: "doodle-tech-bug", name: "Cute Code Bug", body: [["e", 40, 44, 14, 18], ["c", 40, 22, 7], ["l", 40, 28, 40, 62], ["l", 14, 34, 26, 38], ["l", 66, 34, 54, 38], ["l", 14, 48, 26, 48], ["l", 66, 48, 54, 48], ["l", 16, 60, 28, 56], ["l", 64, 60, 52, 56]] },
+  { slug: "doodle-tech-terminal", name: "Prompt Terminal Box", body: [["r", 10, 18, 60, 44, 5], ["p", "M22 32 L34 40 L22 48"], ["l", 40, 48, 56, 48]] },
+  { slug: "doodle-tech-angle-brackets", name: "Code Tag Brackets", body: [["p", "M28 24 L12 40 L28 56"], ["p", "M52 24 L68 40 L52 56"], ["l", 44, 18, 36, 62]] },
+  { slug: "doodle-tech-curly-braces", name: "JSON Curly Braces", body: [["p", "M28 16 C18 16, 20 34, 12 40 C20 46, 18 64, 28 64"], ["p", "M52 16 C62 16, 60 34, 68 40 C60 46, 62 64, 52 64"], ["cf", 33, 40, 2.5], ["cf", 47, 40, 2.5]] },
+  { slug: "doodle-tech-shield-ok", name: "Verified Shield", body: [["pf", "M40 12 L64 20 L60 44 C56 58, 46 66, 40 68 C34 66, 24 58, 20 44 L16 20 Z"], ["p", "M30 40 L37 47 L52 32"]] },
+  { slug: "doodle-tech-firewall", name: "Brick Wall Guard", body: [["r", 12, 20, 56, 42, 3], ["l", 12, 34, 68, 34], ["l", 12, 48, 68, 48], ["l", 32, 20, 32, 34], ["l", 52, 20, 52, 34], ["l", 24, 34, 24, 48], ["l", 46, 34, 46, 48], ["l", 34, 48, 34, 62]] },
+  { slug: "doodle-tech-radar", name: "Sweep Sonar Scope", body: [["c", 40, 40, 26], ["c", 40, 40, 14], ["l", 40, 40, 58, 22], ["cf", 50, 46, 2.5], ["cf", 30, 30, 2]] },
+  { slug: "doodle-tech-antenna", name: "Broadcast Tower", body: [["l", 26, 68, 40, 28], ["l", 54, 68, 40, 28], ["l", 30, 52, 50, 52], ["cf", 40, 26, 3.5], ["p", "M28 18 C22 24, 22 32, 28 38"], ["p", "M52 18 C58 24, 58 32, 52 38"]] },
+  { slug: "doodle-tech-battery", name: "Bolt Charge Cell", body: [["r", 12, 26, 50, 28, 4], ["r", 62, 34, 6, 12, 1], ["pf", "M40 30 L32 42 L40 42 L36 50 L46 38 L38 38 Z"]] },
+  { slug: "doodle-tech-plug", name: "Power Plug Cord", body: [["l", 28, 14, 28, 28], ["l", 52, 14, 52, 28], ["pf", "M20 28 L60 28 L56 48 C56 54, 24 54, 24 48 Z"], ["p", "M40 54 C40 66, 24 64, 20 70"]] },
+  { slug: "doodle-tech-gears", name: "Meshed Cog Wheels", body: [["c", 30, 34, 12], ["c", 30, 34, 4], ["c", 52, 50, 10], ["c", 52, 50, 3.5], ["l", 30, 16, 30, 22], ["l", 30, 46, 30, 52], ["l", 12, 34, 18, 34], ["l", 52, 34, 52, 40], ["l", 52, 60, 52, 66]] },
+  { slug: "doodle-tech-drone", name: "Quadcopter Drone", body: [["r", 28, 34, 24, 12, 4], ["l", 14, 24, 28, 34], ["l", 66, 24, 52, 34], ["l", 14, 56, 28, 46], ["l", 66, 56, 52, 46], ["e", 14, 24, 8, 3], ["e", 66, 24, 8, 3], ["e", 14, 56, 8, 3], ["e", 66, 56, 8, 3]] },
+  { slug: "doodle-tech-vr", name: "VR Headset Visor", body: [["pf", "M12 28 L68 28 L68 54 L46 54 L40 46 L34 54 L12 54 Z"], ["c", 26, 41, 6], ["c", 54, 41, 6], ["l", 20, 22, 60, 22]] },
+  { slug: "doodle-tech-gamepad", name: "Retro Gamepad", body: [["r", 10, 26, 60, 30, 14], ["l", 24, 34, 24, 48], ["l", 17, 41, 31, 41], ["cf", 52, 37, 3], ["cf", 58, 44, 3]] },
+  { slug: "doodle-tech-joystick", name: "Arcade Stick", body: [["r", 14, 48, 52, 16, 4], ["l", 40, 48, 40, 26], ["pf", "M40 12 A8 8 0 1 1 39.9 12 Z"], ["cf", 56, 56, 2.5]] },
+  { slug: "doodle-tech-qr", name: "Mini QR Matrix", body: [["r", 14, 14, 20, 20, 2], ["r", 46, 14, 20, 20, 2], ["r", 14, 46, 20, 20, 2], ["cf", 24, 24, 4], ["cf", 56, 24, 4], ["cf", 24, 56, 4], ["cf", 48, 48, 3], ["cf", 60, 60, 3], ["cf", 60, 48, 2.5]] },
+  { slug: "doodle-tech-pixel-heart", name: "Retro Pixel Heart", body: [["pf", "M22 22 L34 22 L34 28 L46 28 L46 22 L58 22 L64 28 L64 42 L40 66 L16 42 L16 28 Z"]] },
+  { slug: "doodle-tech-cube-node", name: "Mesh Node Cube", body: [["c", 22, 26, 5], ["c", 58, 26, 5], ["c", 40, 60, 5], ["c", 40, 16, 4], ["l", 26, 24, 36, 18], ["l", 54, 24, 44, 18], ["l", 25, 30, 37, 55], ["l", 55, 30, 43, 55], ["l", 27, 26, 53, 26]] },
+  { slug: "doodle-tech-folder", name: "Open Code Folder", body: [["pf", "M12 22 L32 22 L38 28 L68 28 L68 62 L12 62 Z"], ["l", 22, 42, 48, 42], ["l", 22, 50, 40, 50]] },
+  { slug: "doodle-tech-link-chain", name: "Hyperlink Chain", body: [["r", 14, 32, 30, 16, 8], ["r", 36, 32, 30, 16, 8], ["l", 34, 40, 46, 40]] },
+  { slug: "doodle-tech-api-plug", name: "API Webhook Loop", body: [["c", 22, 52, 9], ["c", 58, 52, 9], ["c", 40, 22, 9], ["l", 28, 45, 35, 30], ["l", 52, 45, 45, 30], ["l", 31, 52, 49, 52]] },
+  { slug: "doodle-tech-keypair", name: "Token Key Badge", body: [["r", 12, 24, 56, 32, 6], ["c", 28, 40, 7], ["l", 35, 40, 58, 40], ["l", 52, 40, 52, 47], ["l", 58, 40, 58, 45]] },
+];
+
+export const DOODLE_TECH_PREVIEWS = buildDoodleMap(DOODLE_TECH_SPECS);
