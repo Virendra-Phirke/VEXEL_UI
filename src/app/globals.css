@@ -17,11 +17,65 @@
   --danger: #f06464;
   --success: #52c48c;
 
+  --code-bg: #0b0c10;
+  --code-kw: #ff8b8b;
+  --code-str: #8ee2b4;
+  --code-type: #8fa2ff;
+  --code-var: #c4a7ff;
+  --code-num: #e3b261;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --fx-radius-scale: 8px;
   --fx-speed-scale: 1;
+}
+
+html[data-theme-mode="light"] {
+  color-scheme: light;
+  --accent-subtle: #e6e1d5;
+  --danger: #c82e2e;
+  --success: #147a4f;
+
+  --code-bg: #f3f0e8;
+  --code-kw: #b83232;
+  --code-str: #166534;
+  --code-type: #2a48a8;
+  --code-var: #6d28d9;
+  --code-num: #9a5b08;
+}
+
+/* Live per-component configuration overrides inside preview stages */
+.vx-config-scope[data-fx-user-paused="true"],
+.vx-config-scope[data-fx-user-paused="true"] * {
+  animation-play-state: paused !important;
+}
+
+.vx-config-scope[data-fx-disabled="true"] {
+  opacity: 0.45 !important;
+  pointer-events: none;
+  filter: grayscale(0.4);
+}
+
+.vx-config-scope[data-fx-custom-radius="true"] > * {
+  border-radius: var(--fx-radius) !important;
+}
+
+.vx-config-scope[data-fx-custom-border="true"] > * {
+  border-width: var(--fx-border-w) !important;
+}
+
+.vx-config-scope[data-fx-custom-surface="true"] > * {
+  background-color: var(--fx-surface) !important;
+}
+
+.vx-config-scope[data-fx-custom-ink="true"] > * {
+  color: var(--fx-ink) !important;
+}
+
+.vx-config-scope > * {
+  transition-duration: var(--fx-dur, 220ms);
+  transition-timing-function: var(--fx-ease, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
 html[data-font-preset="sans"] .font-serif {

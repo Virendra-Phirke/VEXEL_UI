@@ -224,7 +224,7 @@ function PipelineStageFlow({ config }: ComponentPreviewProps) {
             <span
               style={{
                 backgroundColor: done ? accent : "var(--surface-elevated)",
-                color: done ? "#08080a" : "var(--muted-foreground)",
+                color: done ? "var(--stage)" : "var(--muted-foreground)",
                 transition: "background-color 180ms ease",
               }}
               className="flex h-6 w-6 items-center justify-center rounded-full font-mono text-[9px]"

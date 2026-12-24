@@ -21,7 +21,7 @@ function MiniCalendarGrid({ config }: ComponentPreviewProps) {
             key={d}
             type="button"
             onClick={() => setDay(d)}
-            style={{ backgroundColor: day === d ? accent : "transparent", color: day === d ? "#08080a" : "var(--foreground)" }}
+            style={{ backgroundColor: day === d ? accent : "transparent", color: day === d ? "var(--stage)" : "var(--foreground)" }}
             className="flex h-5 items-center justify-center rounded font-mono text-[9px] tabular-nums"
           >
             {d}
@@ -161,7 +161,7 @@ function SwatchMatrixPicker() {
   return (
     <div className="grid grid-cols-3 gap-2">
       {hexes.map((hex, i) => (
-        <button key={hex} type="button" onClick={() => setIdx(i)} aria-label={`Color ${hex}`} style={{ backgroundColor: hex }} className={`flex h-6 w-6 items-center justify-center rounded-full border ${idx === i ? "border-white ring-2 ring-white/40" : "border-white/15"}`}>
+        <button key={hex} type="button" onClick={() => setIdx(i)} aria-label={`Color ${hex}`} style={{ backgroundColor: hex }} className={`flex h-6 w-6 items-center justify-center rounded-full border ${idx === i ? "border-white ring-2 ring-white/40" : "border-border-strong"}`}>
           {idx === i && <Check className="h-3 w-3 text-black" aria-hidden="true" />}
         </button>
       ))}
@@ -192,7 +192,7 @@ function GradientAnglePicker({ config }: ComponentPreviewProps) {
       className="flex items-center gap-3"
     >
       <span style={{ background: `linear-gradient(${deg}deg, ${accent}, #0e1017)` }} className="relative flex h-12 w-12 items-center justify-center rounded-full border border-border-strong">
-        <span style={{ transform: `rotate(${deg}deg)`, transition: "transform 180ms ease" }} className="h-6 w-0.5 bg-white/90" />
+        <span style={{ transform: `rotate(${deg}deg)`, transition: "transform 180ms ease" }} className="h-6 w-0.5 bg-foreground/90" />
       </span>
       <span className="font-mono text-xs text-foreground tabular-nums">{deg}°</span>
     </button>
@@ -418,7 +418,7 @@ function SprintWeekPicker({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-44 gap-0.5 rounded border border-border-strong bg-stage p-1">
       {["W1", "W2", "W3", "W4"].map((w, i) => (
-        <button key={w} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: i === idx ? accent : "var(--surface-elevated)", color: i === idx ? "#08080a" : "var(--muted-foreground)" }} className="flex-1 rounded-xs py-1.5 font-mono text-[9px] font-medium">
+        <button key={w} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: i === idx ? accent : "var(--surface-elevated)", color: i === idx ? "var(--stage)" : "var(--muted-foreground)" }} className="flex-1 rounded-xs py-1.5 font-mono text-[9px] font-medium">
           {w}
         </button>
       ))}
@@ -459,7 +459,7 @@ function CompressionQualityPicker({ config }: ComponentPreviewProps) {
   const blurs = ["blur(2.5px)", "blur(1px)", "none"];
   return (
     <div className="flex items-center gap-3">
-      <span style={{ filter: blurs[q], background: `linear-gradient(135deg, ${accent}, #34d399)` }} className="h-10 w-10 rounded-md border border-white/20" />
+      <span style={{ filter: blurs[q], background: `linear-gradient(135deg, ${accent}, #34d399)` }} className="h-10 w-10 rounded-md border border-border-strong" />
       <div className="flex flex-col gap-0.5">
         {["Lo", "Hi", "Raw"].map((l, i) => (
           <button key={l} type="button" onClick={() => setQ(i)} style={{ color: q === i ? accent : "var(--muted-foreground)" }} className="text-left font-mono text-[9px] uppercase">
@@ -651,7 +651,7 @@ function NotificationModePicker({ config }: ComponentPreviewProps) {
   return (
     <div className="flex overflow-hidden rounded-full border border-border-strong bg-stage p-0.5">
       {modes.map(([name, Icon], i) => (
-        <button key={name} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: idx === i ? accent : "transparent", color: idx === i ? "#08080a" : "var(--muted-foreground)" }} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[9px]">
+        <button key={name} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: idx === i ? accent : "transparent", color: idx === i ? "var(--stage)" : "var(--muted-foreground)" }} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[9px]">
           <Icon className="h-2.5 w-2.5" aria-hidden="true" />
           <span>{name}</span>
         </button>

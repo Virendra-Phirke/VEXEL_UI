@@ -28,15 +28,15 @@ function renderTsxLine(line: string, lineIdx: number): ReactNode {
     let cls = "text-foreground/90";
 
     if (token.startsWith("//") || token.startsWith("/*")) {
-      cls = "text-muted-foreground/65 italic";
+      cls = "text-muted-foreground/75 italic";
     } else if (token.startsWith('"') || token.startsWith("'") || token.startsWith("`")) {
-      cls = "text-[#8ee2b4]";
+      cls = "text-[var(--code-str)]";
     } else if (KEYWORDS.has(token)) {
-      cls = "text-[#ff8b8b]";
+      cls = "text-[var(--code-kw)]";
     } else if (/^\d/.test(token)) {
-      cls = "text-[#e3b261]";
+      cls = "text-[var(--code-num)]";
     } else if (/^[A-Z]/.test(token)) {
-      cls = "text-[#8fa2ff]";
+      cls = "text-[var(--code-type)]";
     }
 
     parts.push(
@@ -67,17 +67,17 @@ function renderCssLine(line: string, lineIdx: number): ReactNode {
     let cls = "text-foreground/90";
 
     if (token.startsWith("/*")) {
-      cls = "text-muted-foreground/65 italic";
+      cls = "text-muted-foreground/75 italic";
     } else if (token.startsWith("@")) {
-      cls = "text-[#ff8b8b]";
+      cls = "text-[var(--code-kw)]";
     } else if (token.startsWith(".")) {
-      cls = "text-[#8fa2ff]";
+      cls = "text-[var(--code-type)]";
     } else if (token.startsWith("--")) {
-      cls = "text-[#c4a7ff]";
+      cls = "text-[var(--code-var)]";
     } else if (token.startsWith("#") || /^\d/.test(token)) {
-      cls = "text-[#e3b261]";
+      cls = "text-[var(--code-num)]";
     } else {
-      cls = "text-[#8ee2b4]";
+      cls = "text-[var(--code-str)]";
     }
 
     parts.push(

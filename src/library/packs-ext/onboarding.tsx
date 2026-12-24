@@ -218,7 +218,7 @@ function FlowNpsScale({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-0.5">
       {[0, 2, 4, 6, 8, 10].map((v) => (
-        <button key={v} type="button" onClick={() => setN(v)} style={{ backgroundColor: n === v ? accent : "var(--stage)", color: n === v ? "#08080a" : "var(--muted-foreground)" }} className="h-6 w-6 rounded border border-border-strong font-mono text-[9px] tabular-nums">{v}</button>
+        <button key={v} type="button" onClick={() => setN(v)} style={{ backgroundColor: n === v ? accent : "var(--stage)", color: n === v ? "var(--stage)" : "var(--muted-foreground)" }} className="h-6 w-6 rounded border border-border-strong font-mono text-[9px] tabular-nums">{v}</button>
       ))}
     </div>
   );
@@ -286,7 +286,7 @@ function FlowTeamSizePills({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 font-mono text-[9px]">
       {["1", "2–10", "11–50", "50+"].map((s, i) => (
-        <button key={s} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: idx === i ? accent : "var(--stage)", color: idx === i ? "#08080a" : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1">{s}</button>
+        <button key={s} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: idx === i ? accent : "var(--stage)", color: idx === i ? "var(--stage)" : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1">{s}</button>
       ))}
     </div>
   );
@@ -362,7 +362,7 @@ function FlowShortcutBar() {
 function FlowCommandToast({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <div className="flex w-44 items-center justify-between rounded-md border border-border-strong bg-black px-3 py-1.5 font-mono text-[9px]">
+    <div className="flex w-44 items-center justify-between rounded-md border border-border-strong bg-stage px-3 py-1.5 font-mono text-[9px]">
       <span className="text-foreground">Saved theme</span><span style={{ color: accent }}>Undo</span>
     </div>
   );

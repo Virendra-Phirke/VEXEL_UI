@@ -149,7 +149,7 @@ function HueSpectrumSlider() {
     <div className="w-44 space-y-2.5">
       <div className="flex items-center justify-between font-mono text-[10px] tabular-nums">
         <span className="inline-flex items-center gap-1.5 text-foreground">
-          <span style={{ backgroundColor: `hsl(${hue} 85% 64%)` }} className="h-3 w-3 rounded-full border border-white/40" />
+          <span style={{ backgroundColor: `hsl(${hue} 85% 64%)` }} className="h-3 w-3 rounded-full border border-border-strong" />
           HUE
         </span>
         <span className="text-muted-foreground">{hue}°</span>
@@ -392,7 +392,7 @@ function CropAspectSlider({ config }: ComponentPreviewProps) {
             borderColor: accent,
             transform: `scaleX(${(scale / 100).toFixed(2)})`,
           }}
-          className="h-7 w-28 border border-dashed bg-white/5"
+          className="h-7 w-28 border border-dashed bg-surface-elevated/60"
         />
         <span className="pointer-events-none absolute font-mono text-[9px] text-foreground tabular-nums">{scale}%</span>
       </div>
@@ -503,7 +503,7 @@ function ApertureFstopScale({ config }: ComponentPreviewProps) {
             transform: `scale(${openScale.toFixed(2)}) rotate(${idx * 18}deg)`,
             transition: "transform 220ms cubic-bezier(0.23,1,0.32,1)",
           }}
-          className="h-8 w-8 rounded-full border-[5px] bg-black"
+          className="h-8 w-8 rounded-full border-[5px] bg-stage"
         />
       </span>
       <span className="font-mono text-xs text-foreground tabular-nums">{stops[idx]}</span>
@@ -703,7 +703,7 @@ function SaturationStripSlider({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="flex w-44 items-center gap-2.5">
-      <span style={{ backgroundColor: accent, filter: `saturate(${(sat / 100).toFixed(2)})` }} className="h-7 w-7 shrink-0 rounded-md border border-white/25" />
+      <span style={{ backgroundColor: accent, filter: `saturate(${(sat / 100).toFixed(2)})` }} className="h-7 w-7 shrink-0 rounded-md border border-border-strong" />
       <input type="range" min={0} max={200} value={sat} onChange={(e) => setSat(Number(e.target.value))} aria-label="Saturation" className="flux-slider" />
     </div>
   );

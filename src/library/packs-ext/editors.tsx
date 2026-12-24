@@ -40,7 +40,7 @@ function EditorHeadingPicker({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 rounded border border-border-strong bg-stage p-1 font-mono text-[9px]">
       {["H1", "H2", "H3", "P"].map((tag) => (
-        <button key={tag} type="button" onClick={() => setH(tag)} style={{ backgroundColor: h === tag ? accent : "transparent", color: h === tag ? "#08080a" : "var(--muted-foreground)" }} className="rounded px-2 py-1">
+        <button key={tag} type="button" onClick={() => setH(tag)} style={{ backgroundColor: h === tag ? accent : "transparent", color: h === tag ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded px-2 py-1">
           {tag}
         </button>
       ))}
@@ -146,7 +146,7 @@ function EditorDragHandle() {
 function EditorBubbleMenu({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <div className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-black px-2 py-1 font-mono text-[9px]">
+    <div className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-stage px-2 py-1 font-mono text-[9px]">
       <span style={{ color: accent }}>Ask AI</span>
       <span className="text-border-strong">|</span>
       <span className="text-foreground">B</span>
@@ -406,7 +406,7 @@ function EditorExportScalePills({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 font-mono text-[9px]">
       {["1×", "2×", "3×", "SVG"].map((x) => (
-        <button key={x} type="button" onClick={() => setS(x)} style={{ backgroundColor: s === x ? accent : "var(--stage)", color: s === x ? "#08080a" : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1">{x}</button>
+        <button key={x} type="button" onClick={() => setS(x)} style={{ backgroundColor: s === x ? accent : "var(--stage)", color: s === x ? "var(--stage)" : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1">{x}</button>
       ))}
     </div>
   );
@@ -417,8 +417,8 @@ function EditorPreviewToggle({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="grid grid-cols-2 overflow-hidden rounded border border-border-strong bg-stage font-mono text-[9px]">
-      <button type="button" onClick={() => setPrev(false)} style={{ backgroundColor: !prev ? accent : "transparent", color: !prev ? "#08080a" : "var(--muted-foreground)" }} className="px-3 py-1">Edit</button>
-      <button type="button" onClick={() => setPrev(true)} style={{ backgroundColor: prev ? accent : "transparent", color: prev ? "#08080a" : "var(--muted-foreground)" }} className="px-3 py-1">Preview</button>
+      <button type="button" onClick={() => setPrev(false)} style={{ backgroundColor: !prev ? accent : "transparent", color: !prev ? "var(--stage)" : "var(--muted-foreground)" }} className="px-3 py-1">Edit</button>
+      <button type="button" onClick={() => setPrev(true)} style={{ backgroundColor: prev ? accent : "transparent", color: prev ? "var(--stage)" : "var(--muted-foreground)" }} className="px-3 py-1">Preview</button>
     </div>
   );
 }

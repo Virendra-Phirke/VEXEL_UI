@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Full Light & Dark Theme Compatibility + Complete Per-Component Configurability**:
+  - Added 3 curated Light Mode presets (`Alabaster Studio`, `Porcelain Rose`, `Sage Linen`) alongside `Archival Paper` (11 total presets: 7 dark, 4 light) in `src/stores/theme-store.ts`.
+  - Added 1-click Sun/Moon Light/Dark theme switcher right inside `SiteHeader` and theme-adaptive syntax-highlighting tokens (`--code-bg`, `--code-kw`, `--code-str`, `--code-type`, `--code-var`, `--code-num`, `--danger`, `--success`) in `src/app/globals.css` and `code-highlighter.tsx`.
+  - Made `LandingHero` Canvas 2D palette & vignette adapt live to Light vs Dark themes, and replaced hardcoded dark-only classes across `component-docs-view.tsx`, `landing-workbench-preview.tsx`, `theme-customizer.tsx`, and 16 component packs under `src/library/`.
+  - Expanded per-component config controls via `buildFullControls()` (`src/library/field-defs.ts`) so all 656 components expose category-tailored controls (`accent`, `surface`, `ink`, `duration`, `easing`, `radius`, `scale`, `opacity`, plus `borderWidth`, `speed`/`paused`, and `disabled`) wired live via `.vx-config-scope` and emitted in `codegen.ts`.
 - **Editorial Landing Page Content & Smooth Scrolling**:
   - Added full-bleed Canvas 2D hero with passive GPU scroll parallax and focused **Browse Components** CTA.
   - Added 2px composite-only scroll progress rail (`src/components/scroll-progress-rail.tsx`) and zero-dependency `ScrollReveal` primitive (`src/components/scroll-reveal.tsx`).

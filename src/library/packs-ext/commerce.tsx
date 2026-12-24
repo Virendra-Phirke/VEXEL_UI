@@ -47,7 +47,7 @@ function CommerceSizePills({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1.5">
       {["XS", "S", "M", "L", "XL"].map((s) => (
-        <button key={s} type="button" onClick={() => setSz(s)} style={{ borderColor: sz === s ? accent : "var(--border-strong)", backgroundColor: sz === s ? accent : "var(--stage)", color: sz === s ? "#08080a" : "var(--foreground)" }} className="h-7 w-7 rounded font-mono text-[9px] font-medium">
+        <button key={s} type="button" onClick={() => setSz(s)} style={{ borderColor: sz === s ? accent : "var(--border-strong)", backgroundColor: sz === s ? accent : "var(--stage)", color: sz === s ? "var(--stage)" : "var(--foreground)" }} className="h-7 w-7 rounded font-mono text-[9px] font-medium">
           {s}
         </button>
       ))}
@@ -61,7 +61,7 @@ function CommerceColorDots() {
   return (
     <div className="flex gap-2">
       {cols.map((c, i) => (
-        <button key={c} type="button" onClick={() => setSel(i)} aria-label={`Finish ${c}`} style={{ backgroundColor: c }} className={`h-6 w-6 rounded-full border ${sel === i ? "border-white ring-2 ring-white/40" : "border-white/20"}`} />
+        <button key={c} type="button" onClick={() => setSel(i)} aria-label={`Finish ${c}`} style={{ backgroundColor: c }} className={`h-6 w-6 rounded-full border ${sel === i ? "border-white ring-2 ring-white/40" : "border-border-strong"}`} />
       ))}
     </div>
   );
@@ -352,7 +352,7 @@ function CommerceTipPills({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1.5">
       {["10%", "15%", "20%", "Custom"].map((t) => (
-        <button key={t} type="button" onClick={() => setTip(t)} style={{ backgroundColor: tip === t ? accent : "var(--stage)", color: tip === t ? "#08080a" : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1 font-mono text-[9px]">
+        <button key={t} type="button" onClick={() => setTip(t)} style={{ backgroundColor: tip === t ? accent : "var(--stage)", color: tip === t ? "var(--stage)" : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1 font-mono text-[9px]">
           {t}
         </button>
       ))}

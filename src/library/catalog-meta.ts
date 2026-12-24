@@ -13,6 +13,7 @@ import {
   SPEED_FIELD,
   STD_CONTROLS,
   TEXT_FIELD,
+  buildFullControls,
 } from "@/library/field-defs";
 
 export type LibraryComponentMeta = Omit<LibraryComponentDef, "preview">;
@@ -1208,11 +1209,17 @@ export const CORE_COMPONENT_META: readonly LibraryComponentMeta[] = [
   },
 ];
 
-export const ALL_COMPONENT_META: readonly LibraryComponentMeta[] = [
+const RAW_COMPONENT_META: readonly LibraryComponentMeta[] = [
   ...CORE_COMPONENT_META,
   ...EXTENDED_COMPONENT_META,
   ...PACKS_EXT_META,
 ];
+
+export const ALL_COMPONENT_META: readonly LibraryComponentMeta[] =
+  RAW_COMPONENT_META.map((item) => ({
+    ...item,
+    controls: buildFullControls(item.category, item.controls),
+  }));
 
 export { EXTENDED_COMPONENT_META, PACKS_EXT_META };
 

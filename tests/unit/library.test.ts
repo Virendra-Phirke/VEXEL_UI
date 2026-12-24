@@ -47,7 +47,16 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
       expect(validCategories.has(item.category)).toBe(true);
       expect(item.description.trim().length).toBeGreaterThan(0);
       expect(item.properties.length).toBeGreaterThan(0);
-      expect(item.controls.length).toBeGreaterThan(0);
+      expect(item.controls.length).toBeGreaterThanOrEqual(8);
+      const keys = new Set(item.controls.map((c) => c.key));
+      expect(keys.has("accent")).toBe(true);
+      expect(keys.has("surface")).toBe(true);
+      expect(keys.has("ink")).toBe(true);
+      expect(keys.has("duration")).toBe(true);
+      expect(keys.has("easing")).toBe(true);
+      expect(keys.has("radius")).toBe(true);
+      expect(keys.has("scale")).toBe(true);
+      expect(keys.has("opacity")).toBe(true);
       expect(getComponentMetaBySlug(item.slug)).toBe(item);
     }
 

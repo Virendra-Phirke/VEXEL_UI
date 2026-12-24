@@ -38,9 +38,9 @@ function FxFlipClockDigit({ config }: ComponentPreviewProps) {
   const [n, setN] = useState(7);
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <button type="button" onClick={() => setN((v) => (v + 1) % 10)} className="relative flex h-12 w-10 items-center justify-center overflow-hidden rounded-md border border-border-strong bg-black font-mono text-xl font-semibold text-foreground tabular-nums">
+    <button type="button" onClick={() => setN((v) => (v + 1) % 10)} className="relative flex h-12 w-10 items-center justify-center overflow-hidden rounded-md border border-border-strong bg-stage font-mono text-xl font-semibold text-foreground tabular-nums">
       <span style={{ color: accent }}>{n}</span>
-      <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-black/80" />
+      <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-surface/90" />
     </button>
   );
 }
@@ -120,7 +120,7 @@ function FxGlassStack() {
   return (
     <div className="relative h-12 w-24">
       {[0, 1, 2].map((i) => (
-        <span key={i} style={{ transform: `translate(${i * 8}px, ${-i * 4}px)` }} className="absolute top-3 left-2 h-8 w-16 rounded border border-white/25 bg-white/10 backdrop-blur-xs" />
+        <span key={i} style={{ transform: `translate(${i * 8}px, ${-i * 4}px)` }} className="absolute top-3 left-2 h-8 w-16 rounded border border-border-strong bg-surface-elevated/80 backdrop-blur-xs" />
       ))}
     </div>
   );
@@ -255,7 +255,7 @@ function FxMirrorEq({ config }: ComponentPreviewProps) {
 function FxRadarBlip({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#34d399");
   return (
-    <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-border-strong bg-black">
+    <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-border-strong bg-stage">
       <span style={{ background: `conic-gradient(${accent}55 0deg, transparent 75deg)`, animation: "fx-radar 2.4s linear infinite" }} className="absolute inset-0" />
       <span style={{ backgroundColor: accent }} className="relative translate-x-2 -translate-y-2 h-1.5 w-1.5 rounded-full" />
     </div>
@@ -413,7 +413,7 @@ function FxBlockCursor({ config }: ComponentPreviewProps) {
 function FxTerminalBlink({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <div className="rounded border border-border-strong bg-black px-3 py-1.5 font-mono text-[10px]">
+    <div className="rounded border border-border-strong bg-stage px-3 py-1.5 font-mono text-[10px]">
       <span style={{ color: accent }}>&gt;_</span> <span style={{ animation: "fx-caret-blink 1.1s step-end infinite" }} className="text-foreground">ready</span>
     </div>
   );
@@ -437,7 +437,7 @@ function FxMorphBlob({ config }: ComponentPreviewProps) {
 
 function FxStarfieldDrift() {
   return (
-    <div className="relative h-12 w-36 overflow-hidden rounded border border-border-strong bg-black">
+    <div className="relative h-12 w-36 overflow-hidden rounded border border-border-strong bg-stage">
       <div style={{ animation: "fx-star-drift 3s linear infinite", backgroundImage: "radial-gradient(#fff 1px,transparent 1px)", backgroundSize: "16px 12px" }} className="absolute -inset-6 opacity-70" />
     </div>
   );
@@ -446,7 +446,7 @@ function FxStarfieldDrift() {
 function FxCrtScanline({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#34d399");
   return (
-    <div style={{ backgroundImage: "repeating-linear-gradient(0deg,rgba(255,255,255,0.08) 0px,rgba(255,255,255,0.08) 1px,transparent 1px,transparent 3px)" }} className="flex h-12 w-36 items-center justify-center rounded border border-border-strong bg-black font-mono text-[9px]">
+    <div style={{ backgroundImage: "repeating-linear-gradient(0deg,rgba(255,255,255,0.08) 0px,rgba(255,255,255,0.08) 1px,transparent 1px,transparent 3px)" }} className="flex h-12 w-36 items-center justify-center rounded border border-border-strong bg-stage font-mono text-[9px]">
       <span style={{ color: accent }}>CRT MODE</span>
     </div>
   );
@@ -487,7 +487,7 @@ function FxChevronChase({ config }: ComponentPreviewProps) {
 function FxEcgStroke({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#34d399");
   return (
-    <svg viewBox="0 0 120 36" className="h-9 w-36 rounded border border-border-strong bg-black" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 120 36" className="h-9 w-36 rounded border border-border-strong bg-stage" fill="none" aria-hidden="true">
       <path d="M0 20 H30 L40 8 L50 30 L60 12 L70 20 H120" stroke={accent} strokeWidth="2" strokeDasharray="160" style={{ animation: "fx-ecg-draw 2s linear infinite" }} />
     </svg>
   );

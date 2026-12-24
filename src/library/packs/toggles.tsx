@@ -22,7 +22,7 @@ function SpringSwitch({ config }: ComponentPreviewProps) {
         backgroundColor: on ? accent : "#26262f",
         transition: `background-color ${dur}ms ${ease}`,
       }}
-      className="fx-press-btn relative h-7 w-12 rounded-full border border-white/10 p-0.5"
+      className="fx-press-btn relative h-7 w-12 rounded-full border border-border-strong p-0.5"
     >
       <span
         style={{
@@ -60,7 +60,7 @@ function MorphCheckbox({ config }: ComponentPreviewProps) {
           <path
             key={checked ? "c" : "u"}
             d="M5 13l4 4L19 7"
-            stroke="#08080a"
+            stroke="var(--stage)"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"

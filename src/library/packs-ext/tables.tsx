@@ -139,7 +139,7 @@ function TablePermissionMatrix({ config }: ComponentPreviewProps) {
       <span className="text-foreground">Editor</span>
       <div className="flex gap-2 font-mono text-[9px]">
         {["R", "W", "X"].map((k, i) => (
-          <button key={k} type="button" onClick={() => setPerms((p) => p.map((v, j) => (j === i ? !v : v)))} style={{ backgroundColor: perms[i] ? accent : "var(--border)", color: perms[i] ? "#08080a" : "var(--muted-foreground)" }} className="flex h-5 w-5 items-center justify-center rounded-xs font-medium">
+          <button key={k} type="button" onClick={() => setPerms((p) => p.map((v, j) => (j === i ? !v : v)))} style={{ backgroundColor: perms[i] ? accent : "var(--border)", color: perms[i] ? "var(--stage)" : "var(--muted-foreground)" }} className="flex h-5 w-5 items-center justify-center rounded-xs font-medium">
             {k}
           </button>
         ))}
@@ -168,7 +168,7 @@ function TablePaginationBar({ config }: ComponentPreviewProps) {
     <div className="flex items-center gap-1 font-mono text-[10px]">
       <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} aria-label="Previous page" className="flex h-7 w-6 items-center justify-center rounded border border-border bg-stage text-muted-foreground"><ChevronLeft className="h-3 w-3" /></button>
       {[1, 2, 3].map((p) => (
-        <button key={p} type="button" onClick={() => setPage(p)} style={{ backgroundColor: page === p ? accent : "var(--stage)", color: page === p ? "#08080a" : "var(--foreground)" }} className="h-7 w-7 rounded border border-border-strong tabular-nums">{p}</button>
+        <button key={p} type="button" onClick={() => setPage(p)} style={{ backgroundColor: page === p ? accent : "var(--stage)", color: page === p ? "var(--stage)" : "var(--foreground)" }} className="h-7 w-7 rounded border border-border-strong tabular-nums">{p}</button>
       ))}
       <button type="button" onClick={() => setPage((p) => Math.min(3, p + 1))} aria-label="Next page" className="flex h-7 w-6 items-center justify-center rounded border border-border bg-stage text-muted-foreground"><ChevronRight className="h-3 w-3" /></button>
     </div>
@@ -321,7 +321,7 @@ function TableScheduleSlotRow({ config }: ComponentPreviewProps) {
 
 function TableFlightBoardRow() {
   return (
-    <div className="flex w-48 items-center justify-between rounded border border-border-strong bg-black px-2.5 py-2 font-mono text-[9px]">
+    <div className="flex w-48 items-center justify-between rounded border border-border-strong bg-stage px-2.5 py-2 font-mono text-[9px]">
       <span className="text-amber-400">FX408</span>
       <span className="text-foreground">SFO → TYO</span>
       <span className="rounded bg-success/15 px-1 text-success">B12</span>

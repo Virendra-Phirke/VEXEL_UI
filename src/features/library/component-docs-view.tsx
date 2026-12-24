@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -25,17 +25,18 @@ import { ALL_LIBRARY_COMPONENTS, getComponentBySlug } from "@/library/registry";
 import { generateComponentSnippet } from "@/library/codegen";
 import { ViewportStage } from "@/components/viewport-stage";
 import { CodeHighlighter } from "@/features/library/code-highlighter";
+import { useThemeStore } from "@/stores/theme-store";
 import { cn } from "@/lib/utils";
 
 const SWATCHES = ["#8fa2ff", "#f2f0ec", "#52c48c", "#e3b261", "#f06464", "#c4a7ff"];
 
-type StageSurface = "obsidian" | "dots" | "slate" | "paper";
+type StageSurface = "theme" | "dots" | "obsidian" | "paper";
 
 const STAGE_SURFACES: readonly { id: StageSurface; label: string; className: string }[] = [
-  { id: "obsidian", label: "Obsidian", className: "bg-[#050507]" },
-  { id: "dots", label: "Dots", className: "fx-dot-mat bg-[#07080b]" },
-  { id: "slate", label: "Slate", className: "bg-surface-elevated" },
-  { id: "paper", label: "Paper", className: "bg-[#efede8]" },
+  { id: "theme", label: "Theme", className: "bg-stage text-foreground" },
+  { id: "dots", label: "Dots", className: "fx-dot-mat bg-stage text-foreground" },
+  { id: "obsidian", label: "Dark", className: "bg-[#050507] text-[#f2f0ec]" },
+  { id: "paper", label: "Light", className: "bg-[#f4f1ea] text-[#141416]" },
 ];
 
 const ZOOM_STEPS = [1, 1.25, 1.5] as const;
@@ -67,14 +68,16 @@ interface ComponentDocsViewProps {
 
 export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const router = useRouter();
+  const themeSurface = useThemeStore((s) => s.theme.surface);
+  const themeForeground = useThemeStore((s) => s.theme.foreground);
   const index = ALL_LIBRARY_COMPONENTS.findIndex((item) => item.slug === slug);
   const def = getComponentBySlug(slug);
 
   const [config, setConfig] = useState<ConfigValues>(() => ({ ...(def?.defaults ?? {}) }));
-  const [surface, setSurface] = useState<StageSurface>("obsidian");
+  const [surface, setSurface] = useState<StageSurface>("theme");
   const [zoom, setZoom] = useState<(typeof ZOOM_STEPS)[number]>(1.25);
   const [replayKey, setReplayKey] = useState(0);
-  const [configOpen, setConfigOpen] = useState(false);
+  const [configOpen, setConfigOpen] = useState(true);
   const [zenMode, setZenMode] = useState(false);
   const [activeTab, setActiveTab] = useState<"tsx" | "css" | "api">("tsx");
   const [codeExpanded, setCodeExpanded] = useState(false);
@@ -144,6 +147,30 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const easingCss =
     EASING_CSS[String(config.easing ?? "ease-out") as EasingId] ?? EASING_CSS["ease-out"];
 
+  const userScale = typeof config.scale === "number" ? config.scale : 1;
+  const userOpacity = typeof config.opacity === "number" ? config.opacity : 1;
+  const hasCustomRadius = typeof config.radius === "number";
+  const hasCustomBorder = typeof config.borderWidth === "number";
+  const customSurface =
+    typeof config.surface === "string" && config.surface.length > 0 ? config.surface : undefined;
+  const customInk =
+    typeof config.ink === "string" && config.ink.length > 0 ? config.ink : undefined;
+  const isUserPaused = config.paused === true;
+  const isDisabled = config.disabled === true;
+
+  const scopeStyle = {
+    "--fx-dur": `${Number(config.duration ?? 220)}ms`,
+    "--fx-ease": easingCss,
+    "--fx-accent": String(config.accent ?? "#8fa2ff"),
+    "--fx-radius": `${Number(config.radius ?? 8)}px`,
+    "--fx-border-w": `${Number(config.borderWidth ?? 1)}px`,
+    "--fx-surface": customSurface,
+    "--fx-ink": customInk,
+    transform: `scale(${(zoom * userScale).toFixed(3)})`,
+    opacity: isDisabled ? undefined : userOpacity,
+    transition: "transform 180ms cubic-bezier(0.23,1,0.32,1), opacity 160ms ease",
+  } as CSSProperties;
+
   const related = ALL_LIBRARY_COMPONENTS.filter(
     (item) => item.category === def.category && item.slug !== def.slug,
   ).slice(0, 4);
@@ -173,9 +200,17 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const clearField = (key: string) => {
+    setConfig((prevCfg) => {
+      const nextCfg = { ...prevCfg };
+      delete nextCfg[key];
+      return nextCfg;
+    });
+  };
+
   return (
     <article className="mx-auto w-full max-w-[920px] space-y-6">
-      {/* Top title & action bar (matches Animate UI Docs layout) */}
+      {/* Top title & action bar */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">
@@ -200,7 +235,6 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          {/* Split Copy Page dropdown button */}
           <div ref={copyMenuRef} className="relative flex">
             <button
               type="button"
@@ -320,7 +354,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
         </div>
       </header>
 
-      {/* Variant / output tabs (like Base UI | Radix UI) */}
+      {/* Source format tabs & Config toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
@@ -367,28 +401,30 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
           )}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{configOpen ? "Hide Config" : "Configure"}</span>
+          <span>{configOpen ? "Hide Config" : `Configure (${def.controls.length})`}</span>
         </button>
       </div>
 
-      {/* Main stacked preview stage + attached code/config block */}
-      <div className="overflow-hidden rounded-2xl border border-border-strong bg-[#0a0b0f] shadow-2xl">
+      {/* Main stacked preview stage + live config + attached code block */}
+      <div className="overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-[0_18px_50px_rgba(0,0,0,0.16)]">
         {/* Live Preview Canvas */}
         <div
           className={cn(
             "relative flex items-center justify-center p-10 transition-colors duration-200",
-            zenMode ? "fixed inset-4 z-50 rounded-2xl border border-border-strong shadow-2xl" : "min-h-[380px]",
+            zenMode
+              ? "fixed inset-4 z-50 rounded-2xl border border-border-strong shadow-2xl"
+              : "min-h-[360px]",
             activeStage.className,
           )}
         >
-          {/* Floating top-right toolbar matching screenshot: Replay, Config, Zen */}
+          {/* Floating top-right toolbar */}
           <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setReplayKey((k) => k + 1)}
               aria-label="Replay animation"
               title="Replay component preview"
-              className="flux-press inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/15 bg-black/55 text-foreground/80 backdrop-blur-xs transition-colors hover:border-white/30 hover:text-foreground"
+              className="flux-press inline-flex h-8 w-8 items-center justify-center rounded-md border border-border-strong bg-surface/85 text-foreground/85 backdrop-blur-xs transition-colors hover:border-signal/60 hover:text-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -402,7 +438,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                 "flux-press inline-flex h-8 w-8 items-center justify-center rounded-md border backdrop-blur-xs transition-colors",
                 configOpen
                   ? "border-signal bg-signal/20 text-foreground"
-                  : "border-white/15 bg-black/55 text-foreground/80 hover:border-white/30 hover:text-foreground",
+                  : "border-border-strong bg-surface/85 text-foreground/85 hover:border-signal/60 hover:text-foreground",
               )}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -412,7 +448,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
               onClick={() => setZenMode((z) => !z)}
               aria-label={zenMode ? "Exit fullscreen preview" : "Fullscreen preview"}
               title={zenMode ? "Exit fullscreen (Esc)" : "Expand preview"}
-              className="flux-press inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/15 bg-black/55 text-foreground/80 backdrop-blur-xs transition-colors hover:border-white/30 hover:text-foreground"
+              className="flux-press inline-flex h-8 w-8 items-center justify-center rounded-md border border-border-strong bg-surface/85 text-foreground/85 backdrop-blur-xs transition-colors hover:border-signal/60 hover:text-foreground"
             >
               {zenMode ? (
                 <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -422,25 +458,30 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
             </button>
           </div>
 
-          {/* Scaled interactive preview */}
+          {/* Live config-scoped interactive preview */}
           <div
-            style={{ transform: `scale(${zoom})`, transition: "transform 180ms cubic-bezier(0.23,1,0.32,1)" }}
-            className="flex items-center justify-center"
+            style={scopeStyle}
+            data-fx-user-paused={isUserPaused ? "true" : "false"}
+            data-fx-disabled={isDisabled ? "true" : "false"}
+            data-fx-custom-radius={hasCustomRadius ? "true" : "false"}
+            data-fx-custom-border={hasCustomBorder ? "true" : "false"}
+            data-fx-custom-surface={customSurface ? "true" : "false"}
+            data-fx-custom-ink={customInk ? "true" : "false"}
+            className="vx-config-scope flex items-center justify-center"
           >
             <Preview key={replayKey} config={config} />
           </div>
 
-          {/* Subtle bottom-left stage controls readout */}
-          <div className="pointer-events-none absolute bottom-3 left-3.5 font-mono text-[10px] tracking-[0.06em] text-muted-foreground/60 tabular-nums">
-            {zoom}× · {surface}
+          <div className="pointer-events-none absolute bottom-3 left-3.5 font-mono text-[10px] tracking-[0.06em] opacity-60 tabular-nums">
+            {zoom}× · {surface} · {def.controls.length} options
           </div>
         </div>
 
-        {/* Collapsible Live Configurator Bar docked right under Preview */}
+        {/* Docked Live Configurator covering EVERY component option */}
         {configOpen && (
           <section
             aria-label="Live component configurator"
-            className="border-t border-border bg-surface/95 p-5"
+            className="border-t border-border bg-surface p-5"
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
               <div className="flex flex-wrap items-center gap-3">
@@ -511,8 +552,47 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                 const value = config[field.key] ?? def.defaults[field.key];
                 const fieldId = `docs-cfg-${field.key}`;
 
+                if (field.type === "boolean") {
+                  const checked = value === true;
+                  return (
+                    <div
+                      key={field.key}
+                      className="flex items-center justify-between rounded-lg border border-border bg-stage px-3 py-2"
+                    >
+                      <label htmlFor={fieldId} className="text-xs font-medium text-foreground">
+                        {field.label}
+                      </label>
+                      <button
+                        id={fieldId}
+                        type="button"
+                        role="switch"
+                        aria-checked={checked}
+                        onClick={() => setConfig((p) => ({ ...p, [field.key]: !checked }))}
+                        className={cn(
+                          "relative h-5 w-9 rounded-full transition-colors",
+                          checked ? "bg-signal" : "bg-border-strong",
+                        )}
+                      >
+                        <span
+                          style={{
+                            transform: checked ? "translateX(16px)" : "translateX(0px)",
+                            transition: "transform 160ms cubic-bezier(0.23,1,0.32,1)",
+                          }}
+                          className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-surface shadow"
+                        />
+                      </button>
+                    </div>
+                  );
+                }
+
                 if (field.type === "range") {
-                  const num = typeof value === "number" ? value : field.min ?? 0;
+                  const fallbackNum =
+                    field.key === "scale" || field.key === "opacity" || field.key === "intensity" || field.key === "speed"
+                      ? 1
+                      : field.key === "borderWidth"
+                        ? 1
+                        : field.min ?? 0;
+                  const num = typeof value === "number" ? value : fallbackNum;
                   return (
                     <div key={field.key} className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
@@ -520,7 +600,8 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                           {field.label}
                         </label>
                         <output htmlFor={fieldId} className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                          {num}{field.unit ?? ""}
+                          {field.step && field.step < 1 ? num.toFixed(2) : num}
+                          {field.unit ?? ""}
                         </output>
                       </div>
                       <input
@@ -538,12 +619,30 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                 }
 
                 if (field.type === "color") {
-                  const str = typeof value === "string" ? value : "#8fa2ff";
+                  const isOverridden = typeof config[field.key] === "string" && String(config[field.key]).length > 0;
+                  const fallbackHex =
+                    field.key === "surface"
+                      ? themeSurface
+                      : field.key === "ink"
+                        ? themeForeground
+                        : "#8fa2ff";
+                  const str = typeof value === "string" && value.length > 0 ? value : fallbackHex;
                   return (
                     <div key={field.key} className="space-y-1.5">
-                      <label htmlFor={fieldId} className="block text-xs font-medium text-foreground">
-                        {field.label}
-                      </label>
+                      <div className="flex items-center justify-between">
+                        <label htmlFor={fieldId} className="text-xs font-medium text-foreground">
+                          {field.label}
+                        </label>
+                        {(field.key === "surface" || field.key === "ink") && isOverridden && (
+                          <button
+                            type="button"
+                            onClick={() => clearField(field.key)}
+                            className="font-mono text-[9px] text-muted-foreground uppercase hover:text-foreground"
+                          >
+                            Auto
+                          </button>
+                        )}
+                      </div>
                       <div className="flex items-center gap-2">
                         <input
                           id={fieldId}
@@ -552,21 +651,29 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                           onChange={(e) => setConfig((p) => ({ ...p, [field.key]: e.target.value }))}
                           className="h-7 w-7 cursor-pointer rounded border border-border bg-transparent p-0"
                         />
-                        <div className="flex flex-wrap gap-1.5">
-                          {SWATCHES.map((sw) => (
-                            <button
-                              key={sw}
-                              type="button"
-                              aria-label={`Set accent ${sw}`}
-                              onClick={() => setConfig((p) => ({ ...p, [field.key]: sw }))}
-                              style={{ backgroundColor: sw }}
-                              className={cn(
-                                "h-5 w-5 rounded-full border transition-transform hover:scale-110",
-                                str.toLowerCase() === sw ? "scale-110 border-white" : "border-white/20",
-                              )}
-                            />
-                          ))}
-                        </div>
+                        {field.key === "accent" ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {SWATCHES.map((sw) => (
+                              <button
+                                key={sw}
+                                type="button"
+                                aria-label={`Set accent ${sw}`}
+                                onClick={() => setConfig((p) => ({ ...p, [field.key]: sw }))}
+                                style={{ backgroundColor: sw }}
+                                className={cn(
+                                  "h-5 w-5 rounded-full border transition-transform hover:scale-110",
+                                  str.toLowerCase() === sw
+                                    ? "scale-110 border-foreground"
+                                    : "border-border-strong",
+                                )}
+                              />
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="font-mono text-[10px] text-muted-foreground uppercase">
+                            {isOverridden ? str : "Theme default"}
+                          </span>
+                        )}
                       </div>
                     </div>
                   );
@@ -580,7 +687,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                       </label>
                       <select
                         id={fieldId}
-                        value={String(value)}
+                        value={String(value ?? "ease-out")}
                         onChange={(e) => setConfig((p) => ({ ...p, [field.key]: e.target.value }))}
                         className="h-8 w-full rounded-md border border-border-strong bg-stage px-2.5 text-xs text-foreground focus:border-signal focus:outline-none"
                       >
@@ -613,11 +720,11 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
           </section>
         )}
 
-        {/* Attached Code / Props Panel directly underneath stage (exact Animate UI look) */}
+        {/* Attached Code / Props Panel (theme-aware light & dark) */}
         {activeTab === "api" ? (
-          <div className="border-t border-border bg-[#0c0d11] p-5">
+          <div className="border-t border-border bg-[var(--code-bg)] p-5">
             <h2 className="mb-3 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
-              Configurable Props
+              Configurable Props ({def.controls.length})
             </h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -632,43 +739,28 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                 <tbody className="divide-y divide-border font-mono text-[11px]">
                   {def.controls.map((field) => (
                     <tr key={field.key}>
-                      <td className="py-2.5 pr-4 text-[#8fa2ff]">{field.key}</td>
-                      <td className="py-2.5 pr-4 text-[#c4a7ff]">{field.type}</td>
-                      <td className="py-2.5 pr-4 text-[#8ee2b4]">{String(def.defaults[field.key] ?? "—")}</td>
+                      <td className="py-2.5 pr-4 text-[var(--code-type)]">{field.key}</td>
+                      <td className="py-2.5 pr-4 text-[var(--code-var)]">{field.type}</td>
+                      <td className="py-2.5 pr-4 text-[var(--code-str)]">
+                        {def.defaults[field.key] !== undefined ? String(def.defaults[field.key]) : "theme"}
+                      </td>
                       <td className="py-2.5 text-muted-foreground">
                         {field.type === "range"
                           ? `${field.min ?? 0}–${field.max ?? 100}${field.unit ?? ""} (step ${field.step ?? 1})`
                           : field.type === "select"
                             ? (field.options ?? []).map((o) => o.value).join(" | ")
-                            : "freeform"}
+                            : field.type === "boolean"
+                              ? "true | false"
+                              : "color / text"}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-
-            <div className="mt-5 grid gap-3 border-t border-border pt-4 text-xs sm:grid-cols-2">
-              <div className="rounded-lg border border-border bg-surface/50 p-3">
-                <div className="font-mono text-[10px] text-muted-foreground uppercase">CSS Tokens</div>
-                <div className="mt-1.5 space-y-1 font-mono text-[11px] text-foreground/90">
-                  <div>--fx-dur: {String(config.duration ?? 220)}ms</div>
-                  <div>--fx-accent: {String(config.accent ?? "#8fa2ff")}</div>
-                  <div>--fx-ease: {easingCss}</div>
-                </div>
-              </div>
-              <div className="rounded-lg border border-border bg-surface/50 p-3">
-                <div className="font-mono text-[10px] text-muted-foreground uppercase">Motion Discipline</div>
-                <div className="mt-1.5 space-y-1 text-[11px] text-muted-foreground">
-                  <div>Properties: <span className="text-foreground">{def.properties.join(", ")}</span></div>
-                  <div>Reduced motion: <span className="text-success">Supported automatically</span></div>
-                  <div>Zero external dependencies</div>
-                </div>
-              </div>
-            </div>
           </div>
         ) : (
-          <div className="border-t border-border bg-[#0c0d11]">
+          <div className="border-t border-border bg-[var(--code-bg)]">
             <div className="flex items-center justify-between border-b border-border/70 px-4 py-2.5">
               <div className="flex items-center gap-3 font-mono text-[11px] text-muted-foreground">
                 <span className="text-foreground">

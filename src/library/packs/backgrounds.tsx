@@ -61,7 +61,7 @@ function RadialFocusSurface({ config }: ComponentPreviewProps) {
   return (
     <div
       style={{
-        background: `radial-gradient(circle at 50% 0%, ${accent}55 0%, #08080a 72%)`,
+        background: `radial-gradient(circle at 50% 0%, ${accent}45 0%, var(--stage) 72%)`,
       }}
       className="flex h-24 w-44 items-end rounded-md border border-border-strong p-3"
     >
@@ -75,7 +75,7 @@ function HorizonGlowSurface({ config }: ComponentPreviewProps) {
   return (
     <div
       style={{
-        background: `linear-gradient(180deg, #08080a 0%, #0e0e11 72%, ${accent}3a 100%)`,
+        background: `linear-gradient(180deg, var(--stage) 0%, var(--surface) 72%, ${accent}38 100%)`,
       }}
       className="flex h-24 w-44 items-center justify-center rounded-md border border-border-strong"
     >

@@ -117,7 +117,7 @@ function ScaleModalDemo({ config }: ComponentPreviewProps) {
           transition: "opacity 160ms ease",
         }}
         onClick={() => setOpen(false)}
-        className="absolute inset-0 flex items-center justify-center bg-black/65"
+        className="absolute inset-0 flex items-center justify-center bg-surface/85"
       >
         <div
           onClick={(e) => e.stopPropagation()}

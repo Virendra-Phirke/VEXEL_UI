@@ -119,7 +119,7 @@ export function ThemeCustomizer() {
           {/* 8 Curated Designer Themes */}
           <section className="space-y-2.5 border-t border-border pt-5">
             <h3 className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
-              Presets (8)
+              Presets ({THEME_PRESETS.length})
             </h3>
             <div className="grid grid-cols-2 gap-2">
               {THEME_PRESETS.map((preset) => {
@@ -139,11 +139,11 @@ export function ThemeCustomizer() {
                   >
                     <span className="flex items-center gap-1" aria-hidden="true">
                       <span
-                        className="h-3 w-3 rounded-full border border-white/15"
+                        className="h-3 w-3 rounded-full border border-border-strong"
                         style={{ backgroundColor: preset.background }}
                       />
                       <span
-                        className="h-3 w-3 rounded-full border border-white/15"
+                        className="h-3 w-3 rounded-full border border-border-strong"
                         style={{ backgroundColor: preset.surfaceElevated }}
                       />
                       <span

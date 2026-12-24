@@ -28,9 +28,9 @@ function PlayerVinylSpin({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <button type="button" onClick={() => setSpin((s) => !s)} aria-label="Toggle vinyl spin" className="flex items-center gap-3">
-      <span style={{ animation: spin ? "fx-spin 3.5s linear infinite" : "none" }} className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-border-strong bg-black">
+      <span style={{ animation: spin ? "fx-spin 3.5s linear infinite" : "none" }} className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-border-strong bg-stage">
         <span style={{ backgroundColor: accent }} className="flex h-5 w-5 items-center justify-center rounded-full">
-          <span className="h-1.5 w-1.5 rounded-full bg-black" />
+          <span className="h-1.5 w-1.5 rounded-full bg-stage" />
         </span>
       </span>
       <span className="font-mono text-[9px] text-muted-foreground">{spin ? "33 RPM" : "PAUSED"}</span>
@@ -43,7 +43,7 @@ function PlayerCassetteReel({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <button type="button" onClick={() => setOn((o) => !o)} aria-label="Toggle cassette" className="flex w-44 flex-col gap-1.5 rounded-md border border-border-strong bg-stage p-2.5">
-      <span className="flex justify-between rounded bg-black px-4 py-2">
+      <span className="flex justify-between rounded bg-stage px-4 py-2">
         <Disc3 style={{ color: accent, animation: on ? "fx-spin 2.4s linear infinite" : "none" }} className="h-5 w-5" />
         <Disc3 style={{ color: accent, animation: on ? "fx-spin 2.4s linear infinite" : "none" }} className="h-5 w-5" />
       </span>
@@ -107,7 +107,7 @@ function PlayerTenBandEq({ config }: ComponentPreviewProps) {
 
 function PlayerStereoMeter() {
   return (
-    <div className="w-44 space-y-1.5 rounded border border-border-strong bg-black p-2 font-mono text-[8px]">
+    <div className="w-44 space-y-1.5 rounded border border-border-strong bg-stage p-2 font-mono text-[8px]">
       {[["L", 0.82], ["R", 0.68]].map(([ch, v]) => (
         <div key={ch as string} className="flex items-center gap-2">
           <span className="text-muted-foreground">{ch}</span>
@@ -220,7 +220,7 @@ function PlayerClipTrimmer({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#e0ad52");
   return (
     <div className="relative flex h-9 w-48 items-center rounded border border-border-strong bg-stage px-1">
-      <span style={{ borderColor: accent }} className="flex h-7 w-32 translate-x-4 items-center justify-between rounded-xs border-x-4 border-y bg-white/5 px-1 font-mono text-[8px] text-foreground">
+      <span style={{ borderColor: accent }} className="flex h-7 w-32 translate-x-4 items-center justify-between rounded-xs border-x-4 border-y bg-surface-elevated/60 px-1 font-mono text-[8px] text-foreground">
         <span>0:04</span><span>0:18</span>
       </span>
     </div>
@@ -240,8 +240,8 @@ function PlayerVoiceMemoDot() {
 function PlayerVideoOverlay() {
   return (
     <div className="relative flex h-16 w-36 items-center justify-center overflow-hidden rounded border border-border-strong bg-gradient-to-br from-surface-elevated to-black">
-      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-black/60 text-white"><Play className="h-3.5 w-3.5 translate-x-px" /></span>
-      <span className="absolute right-1.5 bottom-1 font-mono text-[7px] text-white/80 tabular-nums">04:12</span>
+      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border-strong bg-surface/80 text-white"><Play className="h-3.5 w-3.5 translate-x-px" /></span>
+      <span className="absolute right-1.5 bottom-1 font-mono text-[7px] text-foreground/85 tabular-nums">04:12</span>
     </div>
   );
 }
@@ -351,7 +351,7 @@ function PlayerZoomRing({ config }: ComponentPreviewProps) {
   const vals = ["0.5×", "1×", "3×"];
   const accent = readStr(config, "accent", "#e0ad52");
   return (
-    <div className="flex gap-2 rounded-full border border-border-strong bg-black/80 px-2 py-1">
+    <div className="flex gap-2 rounded-full border border-border-strong bg-surface/90 px-2 py-1">
       {vals.map((v, i) => (
         <button key={v} type="button" onClick={() => setZ(i)} style={{ color: z === i ? accent : "var(--muted-foreground)" }} className={`h-6 w-6 rounded-full font-mono text-[9px] ${z === i ? "bg-surface-elevated font-bold" : ""}`}>{v}</button>
       ))}
@@ -440,7 +440,7 @@ function PlayerPianoKeys({ config }: ComponentPreviewProps) {
   const [hit, setHit] = useState(2);
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <div className="flex gap-px rounded border border-border-strong bg-black p-1">
+    <div className="flex gap-px rounded border border-border-strong bg-stage p-1">
       {[0, 1, 2, 3, 4, 5, 6].map((k) => (
         <button key={k} type="button" onClick={() => setHit(k)} aria-label={`Key ${k + 1}`} style={{ backgroundColor: hit === k ? accent : "#f2f0ec" }} className="h-11 w-4 rounded-b-xs" />
       ))}

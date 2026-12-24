@@ -291,7 +291,7 @@ function LayoutSegmentedBottomNav({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 rounded-full border border-border-strong bg-stage p-1 font-mono text-[9px]">
       {["Feed", "Shop", "Me"].map((t, idx) => (
-        <button key={t} type="button" onClick={() => setI(idx)} style={{ backgroundColor: i === idx ? accent : "transparent", color: i === idx ? "#08080a" : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">{t}</button>
+        <button key={t} type="button" onClick={() => setI(idx)} style={{ backgroundColor: i === idx ? accent : "transparent", color: i === idx ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">{t}</button>
       ))}
     </div>
   );

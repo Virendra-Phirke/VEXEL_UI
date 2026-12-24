@@ -66,11 +66,11 @@ export function LandingWorkbenchPreview() {
       </ScrollReveal>
 
       <ScrollReveal variant="clip" delayMs={80}>
-        <div className="relative overflow-hidden rounded-2xl border border-border-strong bg-[#07080b] shadow-[0_30px_90px_rgba(0,0,0,0.55)]">
+        <div className="relative overflow-hidden rounded-2xl border border-border-strong bg-stage shadow-[0_24px_70px_rgba(0,0,0,0.22)]">
           {/* Quiet ambient radial sheen */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(143,162,255,0.08),transparent_62%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,color-mix(in_srgb,var(--signal)_12%,transparent),transparent_62%)]"
           />
 
           <button
@@ -78,7 +78,7 @@ export function LandingWorkbenchPreview() {
             onClick={() => setReplayKey((k) => k + 1)}
             aria-label="Replay component animation"
             title="Replay"
-            className="flux-press absolute top-4 right-4 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/15 bg-black/50 text-foreground/80 transition-colors hover:border-white/30 hover:text-foreground"
+            className="flux-press absolute top-4 right-4 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border-strong bg-surface/85 text-foreground/80 transition-colors hover:border-signal/60 hover:text-foreground"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

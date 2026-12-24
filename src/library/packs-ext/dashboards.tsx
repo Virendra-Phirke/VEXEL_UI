@@ -64,8 +64,8 @@ function DashUnreadFilter({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="flex gap-1 rounded-full border border-border-strong bg-stage p-0.5 font-mono text-[9px]">
-      <button type="button" onClick={() => setUnread(false)} style={{ backgroundColor: !unread ? accent : "transparent", color: !unread ? "#08080a" : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">All</button>
-      <button type="button" onClick={() => setUnread(true)} style={{ backgroundColor: unread ? accent : "transparent", color: unread ? "#08080a" : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">Unread (4)</button>
+      <button type="button" onClick={() => setUnread(false)} style={{ backgroundColor: !unread ? accent : "transparent", color: !unread ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">All</button>
+      <button type="button" onClick={() => setUnread(true)} style={{ backgroundColor: unread ? accent : "transparent", color: unread ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">Unread (4)</button>
     </div>
   );
 }
@@ -403,7 +403,7 @@ function DashLogFilter({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 font-mono text-[9px]">
       {["ALL", "INFO", "WARN", "ERR"].map((k) => (
-        <button key={k} type="button" onClick={() => setLv(k)} style={{ backgroundColor: lv === k ? accent : "var(--stage)", color: lv === k ? "#08080a" : "var(--muted-foreground)" }} className="rounded border border-border-strong px-2 py-1">{k}</button>
+        <button key={k} type="button" onClick={() => setLv(k)} style={{ backgroundColor: lv === k ? accent : "var(--stage)", color: lv === k ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded border border-border-strong px-2 py-1">{k}</button>
       ))}
     </div>
   );

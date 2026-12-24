@@ -135,7 +135,7 @@ function FollowToggleButton({ config }: ComponentPreviewProps) {
       style={{
         backgroundColor: following ? "transparent" : accent,
         borderColor: following ? "var(--border-strong)" : accent,
-        color: following ? "var(--foreground)" : "#08080a",
+        color: following ? "var(--foreground)" : "var(--stage)",
         transition: "background-color 180ms ease, border-color 180ms ease, transform 140ms ease",
       }}
       className="fx-press-btn inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-medium"

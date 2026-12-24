@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Palette } from "lucide-react";
+import { ArrowUpRight, Moon, Palette, Sun } from "lucide-react";
 import { useThemeStore } from "@/stores/theme-store";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,8 @@ export function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const setDrawerOpen = useThemeStore((s) => s.setDrawerOpen);
+  const mode = useThemeStore((s) => s.theme.mode);
+  const toggleMode = useThemeStore((s) => s.toggleMode);
 
   useEffect(() => {
     if (variant !== "overlay") return;
@@ -84,6 +86,19 @@ export function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
           >
             BG Presets
           </Link>
+          <button
+            type="button"
+            onClick={toggleMode}
+            aria-label={mode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            title={mode === "dark" ? "Light theme" : "Dark theme"}
+            className="flux-press inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-strong bg-surface/75 text-foreground transition-colors hover:border-signal/60"
+          >
+            {mode === "dark" ? (
+              <Sun className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
+            )}
+          </button>
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}

@@ -5,14 +5,19 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { RenderingScheduler } from "@/engine/scheduler";
 import { STUDIO_PRESETS } from "@/features/presets/catalog";
+import { useThemeStore } from "@/stores/theme-store";
 
-const HERO_CONFIG =
+const BASE_HERO_CONFIG =
   STUDIO_PRESETS.find((p) => p.id === "obsidian-current")?.config ??
   STUDIO_PRESETS[0]!.config;
 
 export function LandingHero() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
+  const mode = useThemeStore((s) => s.theme.mode);
+  const background = useThemeStore((s) => s.theme.background);
+  const signal = useThemeStore((s) => s.theme.signal);
+  const foreground = useThemeStore((s) => s.theme.foreground);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,10 +28,19 @@ export function LandingHero() {
       startPaused: prefersReduced,
     });
 
+    const isLight = mode === "light";
     scheduler.loadConfig(
       {
-        ...HERO_CONFIG,
-        canvas: { ...HERO_CONFIG.canvas, width: 1600, height: 900 },
+        ...BASE_HERO_CONFIG,
+        canvas: {
+          ...BASE_HERO_CONFIG.canvas,
+          width: 1600,
+          height: 900,
+          background: isLight ? background : "#060608",
+        },
+        palette: isLight
+          ? [signal, foreground, "#64748b", signal]
+          : [signal, foreground, "#5b6ea8", "#b9c5ff"],
       },
       prefersReduced ? 90 : 48,
     );
@@ -48,7 +62,7 @@ export function LandingHero() {
       viewObserver.disconnect();
       scheduler.dispose();
     };
-  }, []);
+  }, [mode, background, signal, foreground]);
 
   // Silky composite-only scroll parallax on hero artwork (zero React re-renders)
   useEffect(() => {
@@ -75,7 +89,7 @@ export function LandingHero() {
   }, []);
 
   return (
-    <section className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-[#060608] px-5 pt-20 pb-16">
+    <section className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-stage px-5 pt-20 pb-16">
       {/* Full-bleed live procedural artwork backdrop */}
       <div
         ref={parallaxRef}
@@ -85,14 +99,18 @@ export function LandingHero() {
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="h-full w-full opacity-90"
+          className={mode === "light" ? "h-full w-full opacity-35" : "h-full w-full opacity-90"}
         />
       </div>
 
-      {/* Atmospheric radial darkroom lighting so foreground typography feels effortless */}
+      {/* Atmospheric radial lighting tuned for both dark and light themes */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(143,162,255,0.12)_0%,rgba(6,6,8,0.62)_48%,rgba(6,6,8,0.94)_100%)]"
+        className={
+          mode === "light"
+            ? "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(255,255,255,0.28)_0%,rgba(244,241,234,0.68)_52%,var(--background)_100%)]"
+            : "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(143,162,255,0.12)_0%,rgba(6,6,8,0.62)_48%,rgba(6,6,8,0.94)_100%)]"
+        }
       />
       <div
         aria-hidden="true"

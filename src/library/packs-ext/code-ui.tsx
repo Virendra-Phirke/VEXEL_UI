@@ -53,7 +53,7 @@ function CodeTerminalPrompt({ config }: ComponentPreviewProps) {
   const [ran, setRan] = useState(false);
   const accent = readStr(config, "accent", "#34d399");
   return (
-    <button type="button" onClick={() => setRan((r) => !r)} className="w-48 rounded border border-border-strong bg-black p-2.5 text-left font-mono text-[9px]">
+    <button type="button" onClick={() => setRan((r) => !r)} className="w-48 rounded border border-border-strong bg-stage p-2.5 text-left font-mono text-[9px]">
       <span className="flex items-center gap-1.5 text-foreground"><Terminal style={{ color: accent }} className="h-3 w-3" /><span>$ next build</span></span>
       <span className="mt-1 block text-muted-foreground">{ran ? "✓ Compiled in 3.2s" : "Click to run…"}</span>
     </button>
@@ -246,7 +246,7 @@ function CodeConsoleLogRow() {
   const levels = [["INFO", "#8fa2ff", "Compiled 656 items"], ["WARN", "#e0ad52", "Cache miss"], ["ERR", "#f06464", "Timeout 5s"]] as const;
   const cur = levels[idx]!;
   return (
-    <button type="button" onClick={() => setIdx((i) => (i + 1) % levels.length)} className="flex w-48 items-center gap-2 rounded border border-border-strong bg-black px-2.5 py-2 font-mono text-[9px]">
+    <button type="button" onClick={() => setIdx((i) => (i + 1) % levels.length)} className="flex w-48 items-center gap-2 rounded border border-border-strong bg-stage px-2.5 py-2 font-mono text-[9px]">
       <span style={{ color: cur[1] }}>[{cur[0]}]</span>
       <span className="truncate text-foreground">{cur[2]}</span>
     </button>
@@ -334,7 +334,7 @@ function CodeBase64Preview() {
 
 function CodeHexDumpStrip() {
   return (
-    <div className="w-48 rounded border border-border-strong bg-black px-2.5 py-2 font-mono text-[8.5px] text-success">
+    <div className="w-48 rounded border border-border-strong bg-stage px-2.5 py-2 font-mono text-[8.5px] text-success">
       0000: 56 45 58 45 4C 20 55 49 <span className="text-muted-foreground">|VEXEL UI|</span>
     </div>
   );
@@ -407,7 +407,7 @@ function CodeReplLine({ config }: ComponentPreviewProps) {
   const [done, setDone] = useState(false);
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <button type="button" onClick={() => setDone((d) => !d)} className="w-48 rounded border border-border-strong bg-black p-2 text-left font-mono text-[9px]">
+    <button type="button" onClick={() => setDone((d) => !d)} className="w-48 rounded border border-border-strong bg-stage p-2 text-left font-mono text-[9px]">
       <span className="flex items-center justify-between">
         <span className="text-foreground">&gt; 2 ** 8</span>
         <Play style={{ color: accent }} className="h-2.5 w-2.5" />
