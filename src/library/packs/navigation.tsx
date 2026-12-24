@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { ChevronRight, Command, Home, Layers, Settings, Sparkles } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readEase, readNum, readStr } from "@/library/packs/shared";
+import { contrastInk, readEase, readNum, readStr } from "@/library/packs/shared";
 
 function SlidingPillTabs({ config }: ComponentPreviewProps) {
   const tabs = ["Overview", "Motion", "Tokens"];
@@ -28,7 +28,7 @@ function SlidingPillTabs({ config }: ComponentPreviewProps) {
           aria-selected={active === i}
           onClick={() => setActive(i)}
           className={`relative z-10 px-3 py-1 font-mono text-[10px] uppercase transition-colors ${
-            active === i ? "text-stage font-medium" : "text-muted-foreground hover:text-foreground"
+            active === i ? "text-[#0a0b0e] font-medium" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {label}
@@ -43,7 +43,7 @@ function ClipPathTabs({ config }: ComponentPreviewProps) {
   const [active, setActive] = useState(1);
   const leftInset = active * 33.333;
   const rightInset = (2 - active) * 33.333;
-  const accent = readStr(config, "accent", "#f2f0ec");
+  const accent = readStr(config, "accent", "#8fa2ff");
 
   return (
     <div className="relative inline-grid grid-cols-3 rounded-md border border-border-strong bg-stage p-1 font-mono text-[10px] uppercase">
@@ -61,10 +61,11 @@ function ClipPathTabs({ config }: ComponentPreviewProps) {
         aria-hidden="true"
         style={{
           backgroundColor: accent,
+          color: contrastInk(accent),
           clipPath: `inset(4px ${rightInset}% 4px ${leftInset}% round 4px)`,
           transition: `clip-path ${readNum(config, "duration", 240)}ms ${readEase(config)}`,
         }}
-        className="pointer-events-none absolute inset-0 grid grid-cols-3 p-1 text-stage font-medium"
+        className="pointer-events-none absolute inset-0 grid grid-cols-3 p-1 font-medium"
       >
         {tabs.map((tab) => (
           <span key={tab} className="flex items-center justify-center">
@@ -138,7 +139,7 @@ function MorphMenuIcon({ config }: ComponentPreviewProps) {
   const [open, setOpen] = useState(false);
   const dur = readNum(config, "duration", 220);
   const ease = readEase(config);
-  const color = open ? readStr(config, "accent", "#8fa2ff") : "#f2f0ec";
+  const color = open ? readStr(config, "accent", "#8fa2ff") : "var(--foreground)";
   return (
     <button
       type="button"

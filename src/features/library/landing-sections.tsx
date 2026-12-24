@@ -222,12 +222,16 @@ export function LandingFaqSection() {
       <div className="divide-y divide-border border-y border-border">
         {FAQS.map((item, idx) => {
           const open = openIdx === idx;
+          const btnId = `faq-btn-${idx}`;
+          const panelId = `faq-panel-${idx}`;
           return (
             <div key={item.q}>
               <button
+                id={btnId}
                 type="button"
                 onClick={() => setOpenIdx(open ? null : idx)}
                 aria-expanded={open}
+                aria-controls={panelId}
                 className="flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-medium text-foreground transition-colors hover:text-signal md:text-[15px]"
               >
                 <span>{item.q}</span>
@@ -240,7 +244,12 @@ export function LandingFaqSection() {
                 />
               </button>
               {open && (
-                <p className="max-w-[66ch] pb-5 text-sm leading-relaxed text-muted-foreground">
+                <p
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={btnId}
+                  className="max-w-[66ch] pb-5 text-sm leading-relaxed text-muted-foreground"
+                >
                   {item.a}
                 </p>
               )}

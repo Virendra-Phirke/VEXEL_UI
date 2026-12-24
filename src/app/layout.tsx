@@ -51,6 +51,9 @@ export default function RootLayout({
       className={`${instrumentSerif.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-signal/25 selection:text-foreground">
+        <a href="#main-content" className="vx-skip-link">
+          Skip to main content
+        </a>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

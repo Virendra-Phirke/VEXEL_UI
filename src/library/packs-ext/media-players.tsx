@@ -10,7 +10,7 @@ function PlayerMiniAudio({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="flex w-48 items-center gap-2.5 rounded-full border border-border-strong bg-stage px-2.5 py-1.5">
-      <button type="button" onClick={() => setPlay((p) => !p)} style={{ backgroundColor: accent }} aria-label="Toggle playback" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-stage">
+      <button type="button" onClick={() => setPlay((p) => !p)} style={{ backgroundColor: accent }} aria-label="Toggle playback" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#0a0b0e]">
         {play ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 translate-x-px" />}
       </button>
       <div className="min-w-0 flex-1">
@@ -185,7 +185,7 @@ function PlayerSkipDeck({ config }: ComponentPreviewProps) {
   return (
     <div className="flex items-center gap-2 rounded-full border border-border-strong bg-stage px-3 py-1.5">
       <SkipBack className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-      <button type="button" onClick={() => setPlay((p) => !p)} style={{ backgroundColor: accent }} aria-label="Play pause" className="flex h-7 w-7 items-center justify-center rounded-full text-stage">
+      <button type="button" onClick={() => setPlay((p) => !p)} style={{ backgroundColor: accent }} aria-label="Play pause" className="flex h-7 w-7 items-center justify-center rounded-full text-[#0a0b0e]">
         {play ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 translate-x-px" />}
       </button>
       <SkipForward className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
@@ -239,8 +239,8 @@ function PlayerVoiceMemoDot() {
 
 function PlayerVideoOverlay() {
   return (
-    <div className="relative flex h-16 w-36 items-center justify-center overflow-hidden rounded border border-border-strong bg-gradient-to-br from-surface-elevated to-black">
-      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border-strong bg-surface/80 text-white"><Play className="h-3.5 w-3.5 translate-x-px" /></span>
+    <div className="relative flex h-16 w-36 items-center justify-center overflow-hidden rounded border border-border-strong bg-gradient-to-br from-surface-elevated to-stage">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border-strong bg-surface/85 text-foreground"><Play className="h-3.5 w-3.5 translate-x-px" /></span>
       <span className="absolute right-1.5 bottom-1 font-mono text-[7px] text-foreground/85 tabular-nums">04:12</span>
     </div>
   );
@@ -295,8 +295,8 @@ function PlayerBufferBar({ config }: ComponentPreviewProps) {
 
 function PlayerLiveRedPill() {
   return (
-    <div className="inline-flex items-center gap-1.5 rounded bg-danger px-2.5 py-1 font-mono text-[9px] font-bold tracking-wider text-white uppercase">
-      <span className="h-1.5 w-1.5 rounded-full bg-white" style={{ animation: "fx-dot-breathe 1.2s infinite" }} />
+    <div className="inline-flex items-center gap-1.5 rounded bg-[#c82e2e] px-2.5 py-1 font-mono text-[9px] font-bold tracking-wider text-[#fafaf9] uppercase">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#fafaf9]" style={{ animation: "fx-dot-breathe 1.2s infinite" }} />
       <span>LIVE · 1.4K</span>
     </div>
   );
@@ -442,7 +442,7 @@ function PlayerPianoKeys({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-px rounded border border-border-strong bg-stage p-1">
       {[0, 1, 2, 3, 4, 5, 6].map((k) => (
-        <button key={k} type="button" onClick={() => setHit(k)} aria-label={`Key ${k + 1}`} style={{ backgroundColor: hit === k ? accent : "#f2f0ec" }} className="h-11 w-4 rounded-b-xs" />
+        <button key={k} type="button" onClick={() => setHit(k)} aria-label={`Key ${k + 1}`} style={{ backgroundColor: hit === k ? accent : "#f4f1ea" }} className="h-11 w-4 rounded-b-xs border border-border" />
       ))}
     </div>
   );

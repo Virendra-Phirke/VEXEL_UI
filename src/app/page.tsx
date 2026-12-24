@@ -20,7 +20,7 @@ export default function HomePage() {
       <SiteHeader variant="overlay" />
       <ScrollProgressRail />
 
-      <main>
+      <main id="main-content" tabIndex={-1} className="focus:outline-none">
         <LandingHero />
 
         <LandingMarqueeBand />

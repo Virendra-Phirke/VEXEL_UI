@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { Award, Check, Compass, HelpCircle, Mail, Plug, Rocket, Sparkles, Star, Upload, Users } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readStr } from "@/library/packs/shared";
+import { contrastInk, readStr } from "@/library/packs/shared";
 
 function FlowWelcomeCard({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
@@ -68,7 +68,7 @@ function FlowHotspotPin({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="inline-flex items-center gap-2">
-      <span style={{ backgroundColor: accent }} className="flex h-6 w-6 items-center justify-center rounded-full font-mono text-[9px] font-bold text-stage">1</span>
+      <span style={{ backgroundColor: accent }} className="flex h-6 w-6 items-center justify-center rounded-full font-mono text-[9px] font-bold text-[#0a0b0e]">1</span>
       <span className="rounded border border-border-strong bg-stage px-2 py-1 text-[9px] text-foreground">Click to tune</span>
     </div>
   );
@@ -206,7 +206,7 @@ function FlowTermsToggle({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <button type="button" onClick={() => setOk((o) => !o)} className="flex items-center gap-2 text-[10px] text-foreground">
-      <span style={{ backgroundColor: ok ? accent : "transparent", borderColor: accent }} className="flex h-4 w-4 items-center justify-center rounded-xs border">{ok && <Check className="h-3 w-3 text-stage" />}</span>
+      <span style={{ backgroundColor: ok ? accent : "transparent", borderColor: accent }} className="flex h-4 w-4 items-center justify-center rounded-xs border">{ok && <Check className="h-3 w-3 text-[#0a0b0e]" />}</span>
       <span>Accept terms</span>
     </button>
   );
@@ -218,7 +218,7 @@ function FlowNpsScale({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-0.5">
       {[0, 2, 4, 6, 8, 10].map((v) => (
-        <button key={v} type="button" onClick={() => setN(v)} style={{ backgroundColor: n === v ? accent : "var(--stage)", color: n === v ? "var(--stage)" : "var(--muted-foreground)" }} className="h-6 w-6 rounded border border-border-strong font-mono text-[9px] tabular-nums">{v}</button>
+        <button key={v} type="button" onClick={() => setN(v)} style={{ backgroundColor: n === v ? accent : "var(--stage)", color: n === v ? contrastInk(accent) : "var(--muted-foreground)" }} className="h-6 w-6 rounded border border-border-strong font-mono text-[9px] tabular-nums">{v}</button>
       ))}
     </div>
   );
@@ -286,7 +286,7 @@ function FlowTeamSizePills({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 font-mono text-[9px]">
       {["1", "2–10", "11–50", "50+"].map((s, i) => (
-        <button key={s} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: idx === i ? accent : "var(--stage)", color: idx === i ? "var(--stage)" : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1">{s}</button>
+        <button key={s} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: idx === i ? accent : "var(--stage)", color: idx === i ? contrastInk(accent) : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1">{s}</button>
       ))}
     </div>
   );

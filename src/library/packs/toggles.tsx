@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { Bookmark, Eye, EyeOff, Heart, Lock, Moon, Star, Sun, Unlock } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readEase, readNum, readStr } from "@/library/packs/shared";
+import { contrastInk, readEase, readNum, readStr } from "@/library/packs/shared";
 
 function SpringSwitch({ config }: ComponentPreviewProps) {
   const [on, setOn] = useState(true);
@@ -19,7 +19,7 @@ function SpringSwitch({ config }: ComponentPreviewProps) {
       aria-label="Toggle spring switch"
       onClick={() => setOn((v) => !v)}
       style={{
-        backgroundColor: on ? accent : "#26262f",
+        backgroundColor: on ? accent : "var(--border-strong)",
         transition: `background-color ${dur}ms ${ease}`,
       }}
       className="fx-press-btn relative h-7 w-12 rounded-full border border-border-strong p-0.5"
@@ -51,7 +51,7 @@ function MorphCheckbox({ config }: ComponentPreviewProps) {
       <span
         style={{
           backgroundColor: checked ? accent : "transparent",
-          borderColor: checked ? accent : "#3f3f4a",
+          borderColor: checked ? accent : "var(--border-strong)",
           transition: `background-color 160ms ease, border-color 160ms ease, transform 140ms ${readEase(config)}`,
         }}
         className="flex h-5 w-5 items-center justify-center rounded border"
@@ -60,7 +60,7 @@ function MorphCheckbox({ config }: ComponentPreviewProps) {
           <path
             key={checked ? "c" : "u"}
             d="M5 13l4 4L19 7"
-            stroke="var(--stage)"
+            stroke={contrastInk(accent)}
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -97,7 +97,7 @@ function ElasticRadio({ config }: ComponentPreviewProps) {
             className="fx-press-btn inline-flex items-center gap-2 font-mono text-xs text-foreground uppercase"
           >
             <span
-              style={{ borderColor: active ? accent : "#3f3f4a" }}
+              style={{ borderColor: active ? accent : "var(--border-strong)" }}
               className="flex h-4.5 w-4.5 items-center justify-center rounded-full border transition-colors"
             >
               <span
@@ -182,7 +182,7 @@ function SegmentedSwitch({ config }: ComponentPreviewProps) {
           aria-selected={idx === i}
           onClick={() => setIdx(i)}
           className={`relative z-10 px-4 py-1 font-mono text-[11px] uppercase transition-colors ${
-            idx === i ? "text-stage font-medium" : "text-muted-foreground hover:text-foreground"
+            idx === i ? "text-[#0a0b0e] font-medium" : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {opt}

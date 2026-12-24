@@ -50,7 +50,7 @@ export function StudioCanvasStage({
         className="pointer-events-none absolute inset-0 opacity-35"
         style={{
           backgroundImage:
-            "radial-gradient(circle, rgba(242,240,236,0.08) 1px, transparent 1px)",
+            "radial-gradient(circle, color-mix(in srgb, var(--foreground) 12%, transparent) 1px, transparent 1px)",
           backgroundSize: "24px 24px",
         }}
       />
@@ -80,7 +80,7 @@ export function StudioCanvasStage({
             aspectRatio,
             backgroundColor: config.canvas.background,
           }}
-          className="relative h-auto max-h-[calc(100svh-12rem)] w-auto max-w-[min(calc(100vw-3rem),960px)] overflow-hidden shadow-[0_32px_90px_rgba(0,0,0,0.72)] ring-1 ring-border lg:max-w-[min(calc(100vw-38rem),1040px)]"
+          className="relative h-auto max-h-[calc(100svh-12rem)] w-auto max-w-[min(calc(100vw-3rem),960px)] overflow-hidden shadow-2xl ring-1 ring-border lg:max-w-[min(calc(100vw-38rem),1040px)]"
         >
           <canvas
             ref={canvasRef}

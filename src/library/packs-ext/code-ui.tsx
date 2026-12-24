@@ -281,7 +281,7 @@ function CodePkgVersionBadge({ config }: ComponentPreviewProps) {
   return (
     <div className="inline-flex overflow-hidden rounded border border-border-strong font-mono text-[9px]">
       <span className="inline-flex items-center gap-1 bg-stage px-2 py-1 text-foreground"><Package className="h-3 w-3" />next</span>
-      <span style={{ backgroundColor: accent }} className="px-2 py-1 font-medium text-stage">16.5.3</span>
+      <span style={{ backgroundColor: accent }} className="px-2 py-1 font-medium text-[#0a0b0e]">16.5.3</span>
     </div>
   );
 }

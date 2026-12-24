@@ -85,6 +85,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const [copyMenuOpen, setCopyMenuOpen] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "ok" | "err">("idle");
   const [pageCopyState, setPageCopyState] = useState<"idle" | "ok" | "err">("idle");
+  const [announcement, setAnnouncement] = useState("");
 
   const copyMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -151,6 +152,21 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const userOpacity = typeof config.opacity === "number" ? config.opacity : 1;
   const hasCustomRadius = typeof config.radius === "number";
   const hasCustomBorder = typeof config.borderWidth === "number";
+  const customPad = typeof config.padding === "number" && config.padding > 0 ? config.padding : undefined;
+  const customGap = typeof config.gap === "number" && config.gap > 0 ? config.gap : undefined;
+  const glowPx = typeof config.glowStrength === "number" && config.glowStrength > 0 ? config.glowStrength : 0;
+  const blurPx = typeof config.blurAmount === "number" && config.blurAmount > 0 ? config.blurAmount : 0;
+  const elevation = typeof config.elevation === "string" ? config.elevation : undefined;
+  const isError = config.errorState === true;
+  const isUppercase = config.uppercase === true;
+  const fontVar = typeof config.fontVariant === "string" ? config.fontVariant : undefined;
+  const direction = config.direction === "reverse" ? "reverse" : "normal";
+  const loopMode = typeof config.loopMode === "string" ? config.loopMode : undefined;
+  const syntaxTheme = typeof config.syntaxTheme === "string" ? config.syntaxTheme : undefined;
+  const userFontSize = typeof config.fontSize === "number" ? config.fontSize : undefined;
+  const userLineHeight = typeof config.lineHeight === "number" ? config.lineHeight : undefined;
+  const userTracking = typeof config.letterSpacing === "number" && config.letterSpacing > 0 ? config.letterSpacing : undefined;
+  const userWeight = typeof config.fontWeight === "string" ? config.fontWeight : undefined;
   const customSurface =
     typeof config.surface === "string" && config.surface.length > 0 ? config.surface : undefined;
   const customInk =
@@ -164,8 +180,17 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
     "--fx-accent": String(config.accent ?? "#8fa2ff"),
     "--fx-radius": `${Number(config.radius ?? 8)}px`,
     "--fx-border-w": `${Number(config.borderWidth ?? 1)}px`,
+    "--fx-pad": customPad ? `${customPad}px` : undefined,
+    "--fx-gap": customGap ? `${customGap}px` : undefined,
+    "--fx-glow": glowPx ? `${glowPx}px` : undefined,
+    "--fx-blur": blurPx ? `${blurPx}px` : undefined,
     "--fx-surface": customSurface,
     "--fx-ink": customInk,
+    fontSize: userFontSize ? `${userFontSize}px` : undefined,
+    lineHeight: userLineHeight,
+    letterSpacing: userTracking ? `${(userTracking * 0.01).toFixed(2)}em` : undefined,
+    fontWeight: userWeight ? Number(userWeight) : undefined,
+    textAlign: config.alignment === "center" ? "center" : undefined,
     transform: `scale(${(zoom * userScale).toFixed(3)})`,
     opacity: isDisabled ? undefined : userOpacity,
     transition: "transform 180ms cubic-bezier(0.23,1,0.32,1), opacity 160ms ease",
@@ -178,10 +203,16 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const buildMarkdownDoc = () =>
     `# ${def.name}\n\n${def.description}\n\n- Category: \`${def.category}\`\n- Trigger: \`${def.trigger}\`\n- Properties: \`${def.properties.join(", ")}\`\n\n## TSX\n\n\`\`\`tsx\n${snippet.tsx}\n\`\`\`\n\n## CSS\n\n\`\`\`css\n${snippet.css}\n\`\`\`\n`;
 
+  const announce = (msg: string) => {
+    setAnnouncement("");
+    window.setTimeout(() => setAnnouncement(msg), 20);
+  };
+
   const triggerCopy = async (text: string, target: "code" | "page") => {
     const ok = await copyTextSafe(text);
     const setter = target === "code" ? setCopyState : setPageCopyState;
     setter(ok ? "ok" : "err");
+    announce(ok ? "Copied to clipboard." : "Clipboard blocked.");
     window.setTimeout(() => setter("idle"), 1600);
   };
 
@@ -210,6 +241,9 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
 
   return (
     <article className="mx-auto w-full max-w-[920px] space-y-6">
+      <span role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </span>
       {/* Top title & action bar */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
@@ -421,7 +455,10 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
           <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setReplayKey((k) => k + 1)}
+              onClick={() => {
+                setReplayKey((k) => k + 1);
+                announce("Preview animation replayed.");
+              }}
               aria-label="Replay animation"
               title="Replay component preview"
               className="flux-press inline-flex h-8 w-8 items-center justify-center rounded-md border border-border-strong bg-surface/85 text-foreground/85 backdrop-blur-xs transition-colors hover:border-signal/60 hover:text-foreground"
@@ -467,12 +504,23 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
             data-fx-custom-border={hasCustomBorder ? "true" : "false"}
             data-fx-custom-surface={customSurface ? "true" : "false"}
             data-fx-custom-ink={customInk ? "true" : "false"}
+            data-fx-custom-pad={customPad !== undefined ? "true" : "false"}
+            data-fx-custom-gap={customGap !== undefined ? "true" : "false"}
+            data-fx-glow={glowPx > 0 ? "true" : "false"}
+            data-fx-blur={blurPx > 0 ? "true" : "false"}
+            data-fx-elevation={elevation}
+            data-fx-error={isError ? "true" : "false"}
+            data-fx-uppercase={isUppercase ? "true" : "false"}
+            data-fx-font={fontVar}
+            data-fx-direction={direction}
+            data-fx-loop={loopMode}
+            data-fx-syntax={syntaxTheme}
             className="vx-config-scope flex items-center justify-center"
           >
             <Preview key={replayKey} config={config} />
           </div>
 
-          <div className="pointer-events-none absolute bottom-3 left-3.5 font-mono text-[10px] tracking-[0.06em] opacity-60 tabular-nums">
+          <div className="pointer-events-none absolute bottom-3 left-3.5 font-mono text-[10px] tracking-[0.06em] opacity-75 tabular-nums">
             {zoom}× · {surface} · {def.controls.length} options
           </div>
         </div>
@@ -663,7 +711,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                                 className={cn(
                                   "h-5 w-5 rounded-full border transition-transform hover:scale-110",
                                   str.toLowerCase() === sw
-                                    ? "scale-110 border-foreground"
+                                    ? "scale-110 border-foreground ring-2 ring-signal/50"
                                     : "border-border-strong",
                                 )}
                               />

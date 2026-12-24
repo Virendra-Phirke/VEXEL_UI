@@ -55,6 +55,7 @@ export function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
         <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-5">
           <Link
             href="/components"
+            aria-current={pathname?.startsWith("/components") ? "page" : undefined}
             className={cn(
               "flux-press rounded px-2 py-1 font-mono text-xs tracking-[0.08em] uppercase transition-colors",
               pathname?.startsWith("/components")
@@ -66,6 +67,7 @@ export function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
           </Link>
           <Link
             href="/docs"
+            aria-current={pathname === "/docs" ? "page" : undefined}
             className={cn(
               "flux-press hidden rounded px-2 py-1 font-mono text-xs tracking-[0.08em] uppercase transition-colors md:inline-flex",
               pathname === "/docs"
@@ -77,6 +79,7 @@ export function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
           </Link>
           <Link
             href="/presets"
+            aria-current={pathname === "/presets" ? "page" : undefined}
             className={cn(
               "flux-press hidden rounded px-2 py-1 font-mono text-xs tracking-[0.08em] uppercase transition-colors sm:inline-flex",
               pathname === "/presets"
@@ -89,6 +92,7 @@ export function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
           <button
             type="button"
             onClick={toggleMode}
+            aria-pressed={mode === "light"}
             aria-label={mode === "dark" ? "Switch to light theme" : "Switch to dark theme"}
             title={mode === "dark" ? "Light theme" : "Dark theme"}
             className="flux-press inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-strong bg-surface/75 text-foreground transition-colors hover:border-signal/60"
@@ -110,6 +114,7 @@ export function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
           </button>
           <Link
             href="/studio"
+            aria-current={pathname === "/studio" ? "page" : undefined}
             className="flux-press inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-foreground px-3.5 py-1.5 font-mono text-xs font-medium tracking-[0.06em] text-stage uppercase transition-colors hover:border-signal hover:bg-signal"
           >
             <span>BG Studio</span>

@@ -265,6 +265,7 @@ export function ComponentsSidebar({
                     type="button"
                     onClick={() => toggleGroup(cat.id, isOpen)}
                     aria-expanded={isOpen}
+                    aria-controls={`sidebar-group-${cat.id}`}
                     className="flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-[11px] font-medium tracking-[0.02em] text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <span className="inline-flex items-center gap-1.5 truncate">
@@ -283,7 +284,10 @@ export function ComponentsSidebar({
                   </button>
 
                   {isOpen && (
-                    <ul className="mt-1 ml-3 space-y-0.5 border-l border-border pl-2.5">
+                    <ul
+                      id={`sidebar-group-${cat.id}`}
+                      className="mt-1 ml-3 space-y-0.5 border-l border-border pl-2.5"
+                    >
                       {items.map((item) => {
                         const active = item.slug === activeSlug;
                         return (

@@ -68,7 +68,7 @@ function SkeletonShimmer({ config }: ComponentPreviewProps) {
           <span
             aria-hidden="true"
             style={{
-              background: "linear-gradient(90deg, transparent, rgba(242,240,236,0.14), transparent)",
+              background: "linear-gradient(90deg, transparent, color-mix(in srgb, var(--foreground) 14%, transparent), transparent)",
               animation: `fx-skeleton ${dur}ms linear ${i * 90}ms infinite`,
             }}
             className="absolute inset-0"
@@ -123,7 +123,7 @@ function ArcGauge({ config }: ComponentPreviewProps) {
       aria-label={`Gauge ${value} percent, click to step`}
     >
       <svg viewBox="0 0 48 48" className="h-14 w-14 -rotate-90" aria-hidden="true">
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#23232b" strokeWidth="3.5" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="var(--border-strong)" strokeWidth="3.5" />
         <circle
           cx="24"
           cy="24"
@@ -145,7 +145,7 @@ function ArcGauge({ config }: ComponentPreviewProps) {
 }
 
 function TypingDots({ config }: ComponentPreviewProps) {
-  const accent = readStr(config, "accent", "#f2f0ec");
+  const accent = readStr(config, "accent", "var(--foreground)");
   const dur = Math.round(1100 / readNum(config, "speed", 1));
   return (
     <div className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-elevated px-4 py-2.5" role="status" aria-label="Typing">

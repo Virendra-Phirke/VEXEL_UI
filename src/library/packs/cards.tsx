@@ -171,7 +171,7 @@ function SlidePeekCard({ config }: ComponentPreviewProps) {
           backgroundColor: readStr(config, "accent", "#8fa2ff"),
           transition: `transform ${dur}ms ${ease}`,
         }}
-        className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between px-4 py-2 text-xs font-medium text-stage group-hover:translate-y-0"
+        className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between px-4 py-2 text-xs font-medium text-[#0a0b0e] group-hover:translate-y-0"
       >
         <span>Inspect</span>
         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

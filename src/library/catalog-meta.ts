@@ -13,8 +13,8 @@ import {
   SPEED_FIELD,
   STD_CONTROLS,
   TEXT_FIELD,
-  buildFullControls,
 } from "@/library/field-defs";
+import { enrichComponentConfig } from "@/library/component-profiles";
 
 export type LibraryComponentMeta = Omit<LibraryComponentDef, "preview">;
 
@@ -93,7 +93,7 @@ export const CORE_COMPONENT_META: readonly LibraryComponentMeta[] = [
     trigger: "hover",
     properties: ["transform", "color"],
     tags: ["outline", "fill", "hover"],
-    defaults: { label: "Split Fill", accent: "#f2f0ec", duration: 240, easing: "ease-out", radius: 6 },
+    defaults: { label: "Split Fill", accent: "#8fa2ff", duration: 240, easing: "ease-out", radius: 6 },
     controls: [LABEL_FIELD, ACCENT_FIELD, DURATION_FIELD(), EASING_FIELD, RADIUS_FIELD],
   },
   {
@@ -203,7 +203,7 @@ export const CORE_COMPONENT_META: readonly LibraryComponentMeta[] = [
     trigger: "click",
     properties: ["transform"],
     tags: ["segmented", "tabs", "switch"],
-    defaults: { accent: "#f2f0ec", duration: 220, easing: "ease-out" },
+    defaults: { accent: "#8fa2ff", duration: 220, easing: "ease-out" },
     controls: [ACCENT_FIELD, DURATION_FIELD(), EASING_FIELD],
   },
   {
@@ -500,7 +500,7 @@ export const CORE_COMPONENT_META: readonly LibraryComponentMeta[] = [
     trigger: "click",
     properties: ["clip-path"],
     tags: ["tabs", "clip-path", "emil"],
-    defaults: { accent: "#f2f0ec", duration: 240, easing: "ease-out" },
+    defaults: { accent: "#8fa2ff", duration: 240, easing: "ease-out" },
     controls: [ACCENT_FIELD, DURATION_FIELD(), EASING_FIELD],
   },
   {
@@ -632,7 +632,7 @@ export const CORE_COMPONENT_META: readonly LibraryComponentMeta[] = [
     trigger: "loop",
     properties: ["transform"],
     tags: ["skeleton", "loading", "placeholder"],
-    defaults: { accent: "#f2f0ec", speed: 1, intensity: 1 },
+    defaults: { accent: "#8fa2ff", speed: 1, intensity: 1 },
     controls: LOOP_CONTROLS,
   },
   {
@@ -665,7 +665,7 @@ export const CORE_COMPONENT_META: readonly LibraryComponentMeta[] = [
     trigger: "loop",
     properties: ["transform", "opacity"],
     tags: ["typing", "chat", "dots"],
-    defaults: { accent: "#f2f0ec", speed: 1, intensity: 1 },
+    defaults: { accent: "#8fa2ff", speed: 1, intensity: 1 },
     controls: LOOP_CONTROLS,
   },
   {
@@ -819,7 +819,7 @@ export const CORE_COMPONENT_META: readonly LibraryComponentMeta[] = [
     trigger: "hover",
     properties: ["text"],
     tags: ["scramble", "decode", "mono"],
-    defaults: { text: "VEXEL STUDIO", accent: "#f2f0ec" },
+    defaults: { text: "VEXEL STUDIO", accent: "#8fa2ff" },
     controls: [TEXT_FIELD, ACCENT_FIELD],
   },
   {
@@ -929,7 +929,7 @@ export const CORE_COMPONENT_META: readonly LibraryComponentMeta[] = [
     trigger: "hover",
     properties: ["opacity"],
     tags: ["tooltip", "toolbar", "emil"],
-    defaults: { accent: "#f2f0ec" },
+    defaults: { accent: "#8fa2ff" },
     controls: [ACCENT_FIELD],
   },
   {
@@ -1216,10 +1216,7 @@ const RAW_COMPONENT_META: readonly LibraryComponentMeta[] = [
 ];
 
 export const ALL_COMPONENT_META: readonly LibraryComponentMeta[] =
-  RAW_COMPONENT_META.map((item) => ({
-    ...item,
-    controls: buildFullControls(item.category, item.controls),
-  }));
+  RAW_COMPONENT_META.map((item) => enrichComponentConfig(item));
 
 export { EXTENDED_COMPONENT_META, PACKS_EXT_META };
 

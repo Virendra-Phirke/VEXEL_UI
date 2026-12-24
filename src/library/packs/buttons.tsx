@@ -3,7 +3,7 @@
 import { useRef, useState, type ComponentType } from "react";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { cssVars, readEase, readNum, readStr } from "@/library/packs/shared";
+import { contrastInk, cssVars, readEase, readNum, readStr } from "@/library/packs/shared";
 
 function MagneticButton({ config }: ComponentPreviewProps) {
   const ref = useRef<HTMLButtonElement | null>(null);
@@ -43,15 +43,17 @@ function MagneticButton({ config }: ComponentPreviewProps) {
 }
 
 function ShimmerButton({ config }: ComponentPreviewProps) {
+  const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <button
       type="button"
       style={{
         ...cssVars(config),
         borderRadius: `${readNum(config, "radius", 8)}px`,
-        backgroundColor: readStr(config, "accent", "#8fa2ff"),
+        backgroundColor: accent,
+        color: contrastInk(accent),
       }}
-      className="fx-press-btn fx-shimmer-track relative overflow-hidden px-5 py-2.5 text-sm font-medium text-stage"
+      className="fx-press-btn fx-shimmer-track relative overflow-hidden px-5 py-2.5 text-sm font-medium"
     >
       {readStr(config, "label", "Shimmer Sweep")}
     </button>
@@ -168,10 +170,11 @@ function TactilePressButton({ config }: ComponentPreviewProps) {
         style={{
           borderRadius: `${readNum(config, "radius", 8)}px`,
           backgroundColor: accent,
+          color: contrastInk(accent),
           transform: pressed ? `translateY(${depth}px)` : "translateY(0)",
           transition: `transform 100ms ${readEase(config)}`,
         }}
-        className="relative px-5 py-2 text-sm font-medium text-stage"
+        className="relative px-5 py-2 text-sm font-medium"
       >
         {readStr(config, "label", "Keycap Press")}
       </button>
@@ -215,17 +218,21 @@ function SpotlightButton({ config }: ComponentPreviewProps) {
 }
 
 function SplitFillButton({ config }: ComponentPreviewProps) {
+  const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <button
       type="button"
       style={{
         ...cssVars(config),
         borderRadius: `${readNum(config, "radius", 6)}px`,
-        borderColor: readStr(config, "accent", "#8fa2ff"),
+        borderColor: accent,
       }}
       className="fx-press-btn fx-split-fill group relative overflow-hidden border bg-transparent px-5 py-2.5 text-sm font-medium text-foreground"
     >
-      <span className="relative transition-colors duration-200 group-hover:text-stage">
+      <span
+        style={{ "--fx-on-accent": contrastInk(accent) } as React.CSSProperties}
+        className="relative transition-colors duration-200 group-hover:text-[var(--fx-on-accent)]"
+      >
         {readStr(config, "label", "Split Fill")}
       </span>
     </button>
@@ -239,15 +246,14 @@ function ArrowSlideButton({ config }: ComponentPreviewProps) {
       type="button"
       style={{
         borderRadius: `${readNum(config, "radius", 999)}px`,
-        backgroundColor: "#f2f0ec",
         transition: `transform ${readNum(config, "duration", 180)}ms ${readEase(config)}`,
       }}
-      className="fx-press-btn group inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-stage"
+      className="fx-press-btn group inline-flex items-center gap-2 bg-foreground px-5 py-2.5 text-sm font-medium text-stage"
     >
       <span>{readStr(config, "label", "Continue")}</span>
       <span
-        style={{ backgroundColor: accent }}
-        className="relative inline-flex h-5 w-5 items-center justify-center overflow-hidden rounded-full text-stage"
+        style={{ backgroundColor: accent, color: contrastInk(accent) }}
+        className="relative inline-flex h-5 w-5 items-center justify-center overflow-hidden rounded-full"
       >
         <ArrowRight className="h-3 w-3 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-5" aria-hidden="true" />
         <ArrowRight className="absolute h-3 w-3 -translate-x-5 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0" aria-hidden="true" />

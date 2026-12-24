@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { ArrowLeft, ArrowUp, Compass, Home, Plus, Settings, User } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readStr } from "@/library/packs/shared";
+import { contrastInk, readStr } from "@/library/packs/shared";
 
 function LayoutSplitPaneHandle({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
@@ -21,7 +21,7 @@ function LayoutDrawerTab({ config }: ComponentPreviewProps) {
   return (
     <div className="flex items-center">
       <div className="h-12 w-24 rounded-l border border-border-strong bg-stage" />
-      <span style={{ backgroundColor: accent }} className="rounded-r px-1 py-3 font-mono text-[8px] font-bold text-stage">⋮</span>
+      <span style={{ backgroundColor: accent }} className="rounded-r px-1 py-3 font-mono text-[8px] font-bold text-[#0a0b0e]">⋮</span>
     </div>
   );
 }
@@ -53,7 +53,7 @@ function LayoutFabCluster({ config }: ComponentPreviewProps) {
     <div className="flex items-center gap-2">
       {open && <span className="h-7 w-7 rounded-full border border-border-strong bg-stage" />}
       {open && <span className="h-7 w-7 rounded-full border border-border-strong bg-stage" />}
-      <button type="button" onClick={() => setOpen((o) => !o)} style={{ backgroundColor: accent }} aria-label="Toggle FAB" className="flex h-9 w-9 items-center justify-center rounded-full text-stage">
+      <button type="button" onClick={() => setOpen((o) => !o)} style={{ backgroundColor: accent }} aria-label="Toggle FAB" className="flex h-9 w-9 items-center justify-center rounded-full text-[#0a0b0e]">
         <Plus className={`h-4 w-4 transition-transform ${open ? "rotate-45" : ""}`} />
       </button>
     </div>
@@ -198,7 +198,7 @@ function LayoutRoadmapBar({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="flex w-44 gap-1 font-mono text-[8px]">
-      <span style={{ backgroundColor: accent }} className="flex-1 rounded py-1 text-center font-medium text-stage">Q1</span>
+      <span style={{ backgroundColor: accent }} className="flex-1 rounded py-1 text-center font-medium text-[#0a0b0e]">Q1</span>
       <span className="flex-1 rounded bg-surface-elevated py-1 text-center text-foreground">Q2</span>
       <span className="flex-1 rounded bg-border py-1 text-center text-muted-foreground">Q3</span>
     </div>
@@ -218,7 +218,7 @@ function LayoutNewsletterBar({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-48 overflow-hidden rounded-md border border-border-strong bg-stage p-0.5">
       <span className="flex-1 px-2 py-1 text-[9px] text-muted-foreground">email@site.com</span>
-      <span style={{ backgroundColor: accent }} className="rounded px-2.5 py-1 font-mono text-[8px] font-medium text-stage">Sub</span>
+      <span style={{ backgroundColor: accent }} className="rounded px-2.5 py-1 font-mono text-[8px] font-medium text-[#0a0b0e]">Sub</span>
     </div>
   );
 }
@@ -265,7 +265,7 @@ function LayoutStickyCtaFooter({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-48 items-center justify-between rounded border-t-2 border-border-strong bg-stage px-2.5 py-2" style={{ borderTopColor: accent }}>
       <span className="text-[9px] text-foreground">Ready to try?</span>
-      <span style={{ backgroundColor: accent }} className="rounded px-2 py-0.5 font-mono text-[8px] font-medium text-stage">Start</span>
+      <span style={{ backgroundColor: accent }} className="rounded px-2 py-0.5 font-mono text-[8px] font-medium text-[#0a0b0e]">Start</span>
     </div>
   );
 }
@@ -291,7 +291,7 @@ function LayoutSegmentedBottomNav({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 rounded-full border border-border-strong bg-stage p-1 font-mono text-[9px]">
       {["Feed", "Shop", "Me"].map((t, idx) => (
-        <button key={t} type="button" onClick={() => setI(idx)} style={{ backgroundColor: i === idx ? accent : "transparent", color: i === idx ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">{t}</button>
+        <button key={t} type="button" onClick={() => setI(idx)} style={{ backgroundColor: i === idx ? accent : "transparent", color: i === idx ? contrastInk(accent) : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">{t}</button>
       ))}
     </div>
   );
@@ -342,7 +342,7 @@ function LayoutKvBadgePair({ config }: ComponentPreviewProps) {
   return (
     <div className="inline-flex overflow-hidden rounded border border-border-strong font-mono text-[9px]">
       <span className="bg-stage px-2 py-1 text-muted-foreground">license</span>
-      <span style={{ backgroundColor: accent }} className="px-2 py-1 font-medium text-stage">MIT</span>
+      <span style={{ backgroundColor: accent }} className="px-2 py-1 font-medium text-[#0a0b0e]">MIT</span>
     </div>
   );
 }
@@ -377,7 +377,7 @@ function LayoutCardDualCta({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-44 gap-1.5 font-mono text-[9px]">
       <span className="flex-1 rounded border border-border-strong py-1 text-center text-foreground">Cancel</span>
-      <span style={{ backgroundColor: accent }} className="flex-1 rounded py-1 text-center font-medium text-stage">Save</span>
+      <span style={{ backgroundColor: accent }} className="flex-1 rounded py-1 text-center font-medium text-[#0a0b0e]">Save</span>
     </div>
   );
 }
@@ -385,7 +385,7 @@ function LayoutCardDualCta({ config }: ComponentPreviewProps) {
 function LayoutCoverBanner({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <div style={{ background: `linear-gradient(120deg, ${accent}55, #11131a)` }} className="flex h-12 w-44 items-end rounded border border-border-strong p-2 font-mono text-[8px] text-foreground">
+    <div style={{ background: `linear-gradient(120deg, ${accent}38, var(--surface-elevated))` }} className="flex h-12 w-44 items-end rounded border border-border-strong p-2 font-mono text-[8px] text-foreground">
       Profile Cover
     </div>
   );
@@ -396,7 +396,7 @@ function LayoutOverlapAvatar({ config }: ComponentPreviewProps) {
   return (
     <div className="flex flex-col items-center">
       <div style={{ background: `linear-gradient(120deg, ${accent}38, var(--stage))` }} className="h-7 w-40 rounded-t border border-border-strong" />
-      <span style={{ backgroundColor: accent }} className="-mt-4 flex h-8 w-8 items-center justify-center rounded-full border-2 border-stage font-mono text-[9px] font-bold text-stage">FX</span>
+      <span style={{ backgroundColor: accent }} className="-mt-4 flex h-8 w-8 items-center justify-center rounded-full border-2 border-stage font-mono text-[9px] font-bold text-[#0a0b0e]">FX</span>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { Bell, BellOff, BellRing, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, FileCode, FileImage, FileText, Headphones, Mic, Repeat, Shield, Volume2 } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readStr } from "@/library/packs/shared";
+import { contrastInk, readStr } from "@/library/packs/shared";
 
 function MiniCalendarGrid({ config }: ComponentPreviewProps) {
   const [day, setDay] = useState(14);
@@ -21,7 +21,7 @@ function MiniCalendarGrid({ config }: ComponentPreviewProps) {
             key={d}
             type="button"
             onClick={() => setDay(d)}
-            style={{ backgroundColor: day === d ? accent : "transparent", color: day === d ? "var(--stage)" : "var(--foreground)" }}
+            style={{ backgroundColor: day === d ? accent : "transparent", color: day === d ? contrastInk(accent) : "var(--foreground)" }}
             className="flex h-5 items-center justify-center rounded font-mono text-[9px] tabular-nums"
           >
             {d}
@@ -313,7 +313,7 @@ function UnitSystemPicker({ config }: ComponentPreviewProps) {
     <div className="relative grid grid-cols-2 rounded-full border border-border-strong bg-stage p-0.5">
       <span style={{ backgroundColor: accent, transform: `translateX(${unit * 100}%)`, transition: "transform 180ms cubic-bezier(0.23,1,0.32,1)" }} className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full" />
       {["px", "rem"].map((u, i) => (
-        <button key={u} type="button" onClick={() => setUnit(i)} className={`relative z-10 px-4 py-1 font-mono text-[10px] ${unit === i ? "font-medium text-stage" : "text-muted-foreground"}`}>{u}</button>
+        <button key={u} type="button" onClick={() => setUnit(i)} className={`relative z-10 px-4 py-1 font-mono text-[10px] ${unit === i ? "font-medium text-[#0a0b0e]" : "text-muted-foreground"}`}>{u}</button>
       ))}
     </div>
   );
@@ -418,7 +418,7 @@ function SprintWeekPicker({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-44 gap-0.5 rounded border border-border-strong bg-stage p-1">
       {["W1", "W2", "W3", "W4"].map((w, i) => (
-        <button key={w} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: i === idx ? accent : "var(--surface-elevated)", color: i === idx ? "var(--stage)" : "var(--muted-foreground)" }} className="flex-1 rounded-xs py-1.5 font-mono text-[9px] font-medium">
+        <button key={w} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: i === idx ? accent : "var(--surface-elevated)", color: i === idx ? contrastInk(accent) : "var(--muted-foreground)" }} className="flex-1 rounded-xs py-1.5 font-mono text-[9px] font-medium">
           {w}
         </button>
       ))}
@@ -539,7 +539,7 @@ function ColumnTogglePicker({ config }: ComponentPreviewProps) {
       {cols.map((c, i) => (
         <button key={c} type="button" onClick={() => setOn((p) => p.map((v, j) => (j === i ? !v : v)))} className="flex w-full items-center gap-2 text-[10px] text-foreground">
           <span style={{ backgroundColor: on[i] ? accent : "transparent", borderColor: accent }} className="flex h-3 w-3 items-center justify-center rounded-[2px] border">
-            {on[i] && <Check className="h-2.5 w-2.5 text-stage" aria-hidden="true" />}
+            {on[i] && <Check className="h-2.5 w-2.5 text-[#0a0b0e]" aria-hidden="true" />}
           </span>
           <span>{c}</span>
         </button>
@@ -651,7 +651,7 @@ function NotificationModePicker({ config }: ComponentPreviewProps) {
   return (
     <div className="flex overflow-hidden rounded-full border border-border-strong bg-stage p-0.5">
       {modes.map(([name, Icon], i) => (
-        <button key={name} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: idx === i ? accent : "transparent", color: idx === i ? "var(--stage)" : "var(--muted-foreground)" }} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[9px]">
+        <button key={name} type="button" onClick={() => setIdx(i)} style={{ backgroundColor: idx === i ? accent : "transparent", color: idx === i ? contrastInk(accent) : "var(--muted-foreground)" }} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[9px]">
           <Icon className="h-2.5 w-2.5" aria-hidden="true" />
           <span>{name}</span>
         </button>

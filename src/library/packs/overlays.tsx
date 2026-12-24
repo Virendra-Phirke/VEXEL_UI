@@ -57,8 +57,8 @@ function InstantTooltip({ config }: ComponentPreviewProps) {
             {show && (
               <span
                 role="tooltip"
-                style={{ backgroundColor: readStr(config, "accent", "#f2f0ec") }}
-                className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-stage"
+                style={{ backgroundColor: readStr(config, "accent", "var(--foreground)") }}
+                className="pointer-events-none absolute bottom-full left-1/2 mb-1.5 -translate-x-1/2 rounded px-2 py-0.5 font-mono text-[10px] whitespace-nowrap text-[#0a0b0e]"
               >
                 {item} action
               </span>
@@ -190,7 +190,7 @@ function DangerConfirmBar({ config }: ComponentPreviewProps) {
         <button
           type="button"
           onClick={() => setArmed(false)}
-          className="px-3 py-1.5 font-mono text-[10px] font-medium text-stage uppercase"
+          className="px-3 py-1.5 font-mono text-[10px] font-medium text-[#0a0b0e] uppercase"
         >
           Confirm
         </button>

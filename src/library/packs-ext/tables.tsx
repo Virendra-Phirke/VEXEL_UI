@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { ArrowDownLeft, ArrowUpDown, ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Database, Eye, EyeOff, Folder, FolderOpen, RotateCcw, ShieldCheck, X } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readStr } from "@/library/packs/shared";
+import { contrastInk, readStr } from "@/library/packs/shared";
 
 function TableSortableHeader({ config }: ComponentPreviewProps) {
   const [dir, setDir] = useState<"asc" | "desc">("asc");
@@ -98,7 +98,7 @@ function TableLeaderboardRow({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-48 items-center justify-between rounded border border-border-strong bg-stage px-3 py-2">
       <span className="inline-flex items-center gap-2">
-        <span style={{ backgroundColor: accent }} className="flex h-5 w-5 items-center justify-center rounded-full font-mono text-[9px] font-bold text-stage">1</span>
+        <span style={{ backgroundColor: accent }} className="flex h-5 w-5 items-center justify-center rounded-full font-mono text-[9px] font-bold text-[#0a0b0e]">1</span>
         <span className="text-xs font-medium text-foreground">Vexel Engine</span>
       </span>
       <span className="font-mono text-[10px] text-success tabular-nums">+4.2%</span>
@@ -139,7 +139,7 @@ function TablePermissionMatrix({ config }: ComponentPreviewProps) {
       <span className="text-foreground">Editor</span>
       <div className="flex gap-2 font-mono text-[9px]">
         {["R", "W", "X"].map((k, i) => (
-          <button key={k} type="button" onClick={() => setPerms((p) => p.map((v, j) => (j === i ? !v : v)))} style={{ backgroundColor: perms[i] ? accent : "var(--border)", color: perms[i] ? "var(--stage)" : "var(--muted-foreground)" }} className="flex h-5 w-5 items-center justify-center rounded-xs font-medium">
+          <button key={k} type="button" onClick={() => setPerms((p) => p.map((v, j) => (j === i ? !v : v)))} style={{ backgroundColor: perms[i] ? accent : "var(--border)", color: perms[i] ? contrastInk(accent) : "var(--muted-foreground)" }} className="flex h-5 w-5 items-center justify-center rounded-xs font-medium">
             {k}
           </button>
         ))}
@@ -168,7 +168,7 @@ function TablePaginationBar({ config }: ComponentPreviewProps) {
     <div className="flex items-center gap-1 font-mono text-[10px]">
       <button type="button" onClick={() => setPage((p) => Math.max(1, p - 1))} aria-label="Previous page" className="flex h-7 w-6 items-center justify-center rounded border border-border bg-stage text-muted-foreground"><ChevronLeft className="h-3 w-3" /></button>
       {[1, 2, 3].map((p) => (
-        <button key={p} type="button" onClick={() => setPage(p)} style={{ backgroundColor: page === p ? accent : "var(--stage)", color: page === p ? "var(--stage)" : "var(--foreground)" }} className="h-7 w-7 rounded border border-border-strong tabular-nums">{p}</button>
+        <button key={p} type="button" onClick={() => setPage(p)} style={{ backgroundColor: page === p ? accent : "var(--stage)", color: page === p ? contrastInk(accent) : "var(--foreground)" }} className="h-7 w-7 rounded border border-border-strong tabular-nums">{p}</button>
       ))}
       <button type="button" onClick={() => setPage((p) => Math.min(3, p + 1))} aria-label="Next page" className="flex h-7 w-6 items-center justify-center rounded border border-border bg-stage text-muted-foreground"><ChevronRight className="h-3 w-3" /></button>
     </div>
@@ -295,7 +295,7 @@ function TableRoleMatrixRow({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-48 items-center justify-between rounded border border-border-strong bg-stage px-2.5 py-1.5">
       <span className="inline-flex items-center gap-2 text-[10px] text-foreground">
-        <span style={{ backgroundColor: accent }} className="flex h-5 w-5 items-center justify-center rounded-full font-mono text-[8px] font-bold text-stage">VK</span>
+        <span style={{ backgroundColor: accent }} className="flex h-5 w-5 items-center justify-center rounded-full font-mono text-[8px] font-bold text-[#0a0b0e]">VK</span>
         <span>viren</span>
       </span>
       <button type="button" onClick={() => setIdx((i) => (i + 1) % roles.length)} className="rounded border border-border px-2 py-0.5 font-mono text-[9px] text-muted-foreground hover:text-foreground">
@@ -495,7 +495,7 @@ function TableSeatMapRow({ config }: ComponentPreviewProps) {
       {[0, 1, 2, 3, 4].map((i) => {
         const active = taken.includes(i);
         return (
-          <button key={i} type="button" onClick={() => setTaken((t) => (t.includes(i) ? t.filter((x) => x !== i) : [...t, i]))} aria-label={`Seat A${i + 1}`} style={{ backgroundColor: active ? accent : "var(--surface-elevated)", borderColor: active ? accent : "var(--border-strong)" }} className="h-5 w-5 rounded-t border font-mono text-[8px] text-stage">
+          <button key={i} type="button" onClick={() => setTaken((t) => (t.includes(i) ? t.filter((x) => x !== i) : [...t, i]))} aria-label={`Seat A${i + 1}`} style={{ backgroundColor: active ? accent : "var(--surface-elevated)", borderColor: active ? accent : "var(--border-strong)", color: active ? contrastInk(accent) : "var(--muted-foreground)" }} className="h-5 w-5 rounded-t border font-mono text-[8px]">
             {i + 1}
           </button>
         );

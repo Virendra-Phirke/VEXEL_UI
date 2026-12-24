@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { AlertCircle, Bell, ChevronDown, Clock, Cpu, Globe, HardDrive, Home, Key, Search, Wrench } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readStr } from "@/library/packs/shared";
+import { contrastInk, readStr } from "@/library/packs/shared";
 
 function DashSidebarItem({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
@@ -32,7 +32,7 @@ function DashWorkspaceSwitcher({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-44 items-center justify-between rounded-md border border-border-strong bg-stage px-2.5 py-1.5">
       <span className="inline-flex items-center gap-2">
-        <span style={{ backgroundColor: accent }} className="flex h-5 w-5 items-center justify-center rounded font-mono text-[9px] font-bold text-stage">F</span>
+        <span style={{ backgroundColor: accent }} className="flex h-5 w-5 items-center justify-center rounded font-mono text-[9px] font-bold text-[#0a0b0e]">F</span>
         <span className="text-[11px] font-medium text-foreground">Vexel Studio</span>
       </span>
       <ChevronDown className="h-3 w-3 text-muted-foreground" />
@@ -54,7 +54,7 @@ function DashBellBadge() {
   return (
     <button type="button" onClick={() => setN((c) => (c === 0 ? 3 : 0))} aria-label="Clear notifications" className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-stage text-foreground">
       <Bell className="h-4 w-4" />
-      {n > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-danger font-mono text-[8px] font-bold text-white tabular-nums">{n}</span>}
+      {n > 0 && <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#c82e2e] font-mono text-[8px] font-bold text-[#fafaf9] tabular-nums">{n}</span>}
     </button>
   );
 }
@@ -64,8 +64,8 @@ function DashUnreadFilter({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="flex gap-1 rounded-full border border-border-strong bg-stage p-0.5 font-mono text-[9px]">
-      <button type="button" onClick={() => setUnread(false)} style={{ backgroundColor: !unread ? accent : "transparent", color: !unread ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">All</button>
-      <button type="button" onClick={() => setUnread(true)} style={{ backgroundColor: unread ? accent : "transparent", color: unread ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">Unread (4)</button>
+      <button type="button" onClick={() => setUnread(false)} style={{ backgroundColor: !unread ? accent : "transparent", color: !unread ? contrastInk(accent) : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">All</button>
+      <button type="button" onClick={() => setUnread(true)} style={{ backgroundColor: unread ? accent : "transparent", color: unread ? contrastInk(accent) : "var(--muted-foreground)" }} className="rounded-full px-3 py-1">Unread (4)</button>
     </div>
   );
 }
@@ -97,7 +97,7 @@ function DashPageHeader({ config }: ComponentPreviewProps) {
         <div className="font-serif text-base leading-none text-foreground">Deployments</div>
         <div className="mt-0.5 font-mono text-[8px] text-muted-foreground">Last 24 hours</div>
       </div>
-      <span style={{ backgroundColor: accent }} className="rounded px-2 py-1 font-mono text-[8px] font-medium text-stage">New</span>
+      <span style={{ backgroundColor: accent }} className="rounded px-2 py-1 font-mono text-[8px] font-medium text-[#0a0b0e]">New</span>
     </div>
   );
 }
@@ -254,7 +254,7 @@ function DashMeetingCard({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-48 items-center justify-between rounded border border-border-strong bg-stage px-2.5 py-2">
       <span className="text-[10px] font-medium text-foreground">Daily Sync</span>
-      <span style={{ backgroundColor: accent }} className="rounded-full px-2.5 py-0.5 font-mono text-[8px] font-medium text-stage">Join</span>
+      <span style={{ backgroundColor: accent }} className="rounded-full px-2.5 py-0.5 font-mono text-[8px] font-medium text-[#0a0b0e]">Join</span>
     </div>
   );
 }
@@ -403,7 +403,7 @@ function DashLogFilter({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 font-mono text-[9px]">
       {["ALL", "INFO", "WARN", "ERR"].map((k) => (
-        <button key={k} type="button" onClick={() => setLv(k)} style={{ backgroundColor: lv === k ? accent : "var(--stage)", color: lv === k ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded border border-border-strong px-2 py-1">{k}</button>
+        <button key={k} type="button" onClick={() => setLv(k)} style={{ backgroundColor: lv === k ? accent : "var(--stage)", color: lv === k ? contrastInk(accent) : "var(--muted-foreground)" }} className="rounded border border-border-strong px-2 py-1">{k}</button>
       ))}
     </div>
   );

@@ -116,7 +116,7 @@ function CollaboratorCursor({ config }: ComponentPreviewProps) {
       />
       <span
         style={{ backgroundColor: accent }}
-        className="ml-2 rounded-full px-2 py-0.5 font-mono text-[9px] font-medium text-stage"
+        className="ml-2 rounded-full px-2 py-0.5 font-mono text-[9px] font-medium text-[#0a0b0e]"
       >
         {readStr(config, "label", "Maya")}
       </span>

@@ -8,7 +8,11 @@ export default function NotFound() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader variant="solid" />
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-5 py-24 text-center">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-5 py-24 text-center focus:outline-none"
+      >
         <p className="font-mono text-xs tracking-[0.22em] text-signal uppercase">
           404 · Not Found
         </p>

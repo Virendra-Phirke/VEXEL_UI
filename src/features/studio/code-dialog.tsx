@@ -128,7 +128,7 @@ function CodeDialogContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="code-dialog-title"
-        className="flex max-h-[88svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border-strong bg-surface shadow-[0_32px_90px_rgba(0,0,0,0.85)]"
+        className="flex max-h-[88svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">

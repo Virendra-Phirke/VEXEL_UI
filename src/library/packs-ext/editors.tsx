@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { AlignCenter, AlignLeft, AlignRight, Bold, ChevronDown, Code2, Eye, EyeOff, FlipHorizontal, Grid3X3, Italic, Layers, Link2, List, Lock, Magnet, MessageSquare, Quote, Redo2, Undo2, Unlock } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readStr } from "@/library/packs/shared";
+import { contrastInk, readStr } from "@/library/packs/shared";
 
 function EditorFormattingToolbar({ config }: ComponentPreviewProps) {
   const [on, setOn] = useState([true, false, false]);
@@ -40,7 +40,7 @@ function EditorHeadingPicker({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 rounded border border-border-strong bg-stage p-1 font-mono text-[9px]">
       {["H1", "H2", "H3", "P"].map((tag) => (
-        <button key={tag} type="button" onClick={() => setH(tag)} style={{ backgroundColor: h === tag ? accent : "transparent", color: h === tag ? "var(--stage)" : "var(--muted-foreground)" }} className="rounded px-2 py-1">
+        <button key={tag} type="button" onClick={() => setH(tag)} style={{ backgroundColor: h === tag ? accent : "transparent", color: h === tag ? contrastInk(accent) : "var(--muted-foreground)" }} className="rounded px-2 py-1">
           {tag}
         </button>
       ))}
@@ -354,7 +354,7 @@ function EditorRevisionPill({ config }: ComponentPreviewProps) {
 function EditorCommentPin({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <div style={{ backgroundColor: accent }} className="inline-flex h-7 w-7 items-center justify-center rounded-full rounded-bl-none text-stage">
+    <div style={{ backgroundColor: accent }} className="inline-flex h-7 w-7 items-center justify-center rounded-full rounded-bl-none text-[#0a0b0e]">
       <MessageSquare className="h-3.5 w-3.5" />
     </div>
   );
@@ -365,7 +365,7 @@ function EditorCursorPresence({ config }: ComponentPreviewProps) {
   return (
     <div className="flex items-start gap-1">
       <span style={{ borderColor: `${accent} transparent transparent transparent` }} className="h-0 w-0 -rotate-45 border-t-[10px] border-r-[6px] border-l-[6px]" />
-      <span style={{ backgroundColor: accent }} className="mt-1.5 rounded-full px-2 py-0.5 font-mono text-[8px] font-medium text-stage">Maya</span>
+      <span style={{ backgroundColor: accent }} className="mt-1.5 rounded-full px-2 py-0.5 font-mono text-[8px] font-medium text-[#0a0b0e]">Maya</span>
     </div>
   );
 }
@@ -406,7 +406,7 @@ function EditorExportScalePills({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1 font-mono text-[9px]">
       {["1×", "2×", "3×", "SVG"].map((x) => (
-        <button key={x} type="button" onClick={() => setS(x)} style={{ backgroundColor: s === x ? accent : "var(--stage)", color: s === x ? "var(--stage)" : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1">{x}</button>
+        <button key={x} type="button" onClick={() => setS(x)} style={{ backgroundColor: s === x ? accent : "var(--stage)", color: s === x ? contrastInk(accent) : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1">{x}</button>
       ))}
     </div>
   );
@@ -417,8 +417,8 @@ function EditorPreviewToggle({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="grid grid-cols-2 overflow-hidden rounded border border-border-strong bg-stage font-mono text-[9px]">
-      <button type="button" onClick={() => setPrev(false)} style={{ backgroundColor: !prev ? accent : "transparent", color: !prev ? "var(--stage)" : "var(--muted-foreground)" }} className="px-3 py-1">Edit</button>
-      <button type="button" onClick={() => setPrev(true)} style={{ backgroundColor: prev ? accent : "transparent", color: prev ? "var(--stage)" : "var(--muted-foreground)" }} className="px-3 py-1">Preview</button>
+      <button type="button" onClick={() => setPrev(false)} style={{ backgroundColor: !prev ? accent : "transparent", color: !prev ? contrastInk(accent) : "var(--muted-foreground)" }} className="px-3 py-1">Edit</button>
+      <button type="button" onClick={() => setPrev(true)} style={{ backgroundColor: prev ? accent : "transparent", color: prev ? contrastInk(accent) : "var(--muted-foreground)" }} className="px-3 py-1">Preview</button>
     </div>
   );
 }

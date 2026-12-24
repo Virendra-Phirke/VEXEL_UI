@@ -328,10 +328,10 @@ function ChartTreemapTiles({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="grid h-14 w-44 grid-cols-3 gap-1">
-      <button type="button" onClick={() => setSel(0)} style={{ backgroundColor: accent, opacity: sel === 0 ? 1 : 0.55 }} className="col-span-2 rounded-xs font-mono text-[9px] text-stage">58%</button>
+      <button type="button" onClick={() => setSel(0)} style={{ backgroundColor: accent, opacity: sel === 0 ? 1 : 0.55 }} className="col-span-2 rounded-xs font-mono text-[9px] text-[#0a0b0e]">58%</button>
       <div className="grid grid-rows-2 gap-1">
-        <button type="button" onClick={() => setSel(1)} style={{ backgroundColor: "#34d399", opacity: sel === 1 ? 1 : 0.5 }} className="rounded-xs font-mono text-[8px] text-stage">26%</button>
-        <button type="button" onClick={() => setSel(2)} style={{ backgroundColor: "#e0ad52", opacity: sel === 2 ? 1 : 0.5 }} className="rounded-xs font-mono text-[8px] text-stage">16%</button>
+        <button type="button" onClick={() => setSel(1)} style={{ backgroundColor: "#34d399", opacity: sel === 1 ? 1 : 0.5 }} className="rounded-xs font-mono text-[8px] text-[#0a0b0e]">26%</button>
+        <button type="button" onClick={() => setSel(2)} style={{ backgroundColor: "#e0ad52", opacity: sel === 2 ? 1 : 0.5 }} className="rounded-xs font-mono text-[8px] text-[#0a0b0e]">16%</button>
       </div>
     </div>
   );

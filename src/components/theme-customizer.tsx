@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Moon, RotateCcw, Sun, X } from "lucide-react";
 import {
   formatThemeCss,
@@ -37,14 +37,45 @@ export function ThemeCustomizer() {
   const resetTheme = useThemeStore((s) => s.resetTheme);
 
   const [copied, setCopied] = useState(false);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    const focusables = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      );
+    focusables()[0]?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDrawerOpen(false);
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+        return;
+      }
+      if (event.key === "Tab") {
+        const list = focusables();
+        if (list.length === 0) return;
+        const first = list[0]!;
+        const last = list[list.length - 1]!;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      returnFocusRef.current?.focus();
+    };
   }, [open, setDrawerOpen]);
 
   if (!open) return null;
@@ -67,6 +98,7 @@ export function ThemeCustomizer() {
       }}
     >
       <aside
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="theme-drawer-title"
@@ -92,8 +124,69 @@ export function ThemeCustomizer() {
         </div>
 
         <div className="flux-scroll flex-1 space-y-6 overflow-y-auto px-5 py-5">
+          {/* Accessibility quick toggles */}
+          <section className="space-y-3 border-t border-border pt-5">
+            <h3 className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
+              Accessibility
+            </h3>
+
+            {(
+              [
+                {
+                  id: "a11y-contrast",
+                  label: "High Contrast",
+                  desc: "Sharper borders & AAA muted ink",
+                  checked: Boolean(theme.highContrast),
+                  onToggle: () => updateTheme({ highContrast: !theme.highContrast }),
+                },
+                {
+                  id: "a11y-motion",
+                  label: "Reduce Motion",
+                  desc: "Pause animations across site",
+                  checked: theme.speedScale === 0,
+                  onToggle: () => updateTheme({ speedScale: theme.speedScale === 0 ? 1 : 0 }),
+                },
+                {
+                  id: "a11y-text",
+                  label: "Comfortable Text",
+                  desc: "Larger type & looser line spacing",
+                  checked: Boolean(theme.comfortableText),
+                  onToggle: () => updateTheme({ comfortableText: !theme.comfortableText }),
+                },
+              ] as const
+            ).map((opt) => (
+              <div key={opt.id} className="flex items-center justify-between gap-3">
+                <div>
+                  <label htmlFor={opt.id} className="block text-xs font-medium text-foreground">
+                    {opt.label}
+                  </label>
+                  <p className="text-[11px] text-muted-foreground">{opt.desc}</p>
+                </div>
+                <button
+                  id={opt.id}
+                  type="button"
+                  role="switch"
+                  aria-checked={opt.checked}
+                  onClick={opt.onToggle}
+                  className={cn(
+                    "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+                    opt.checked ? "bg-signal" : "bg-border-strong",
+                  )}
+                >
+                  <span
+                    style={{
+                      transform: opt.checked ? "translateX(16px)" : "translateX(0px)",
+                      transition: "transform 160ms cubic-bezier(0.23,1,0.32,1)",
+                    }}
+                    className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-surface shadow"
+                  />
+                </button>
+              </div>
+            ))}
+          </section>
+
           {/* Dark / Light quick switch */}
-          <section className="space-y-2.5">
+          <section className="space-y-2.5 border-t border-border pt-5">
             <h3 className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
               Appearance
             </h3>
@@ -182,7 +275,9 @@ export function ThemeCustomizer() {
                   style={{ backgroundColor: hex }}
                   className={cn(
                     "h-5 w-5 rounded-full border transition-transform hover:scale-110",
-                    theme.signal.toLowerCase() === hex ? "scale-110 border-white" : "border-black/25",
+                    theme.signal.toLowerCase() === hex
+                      ? "scale-110 border-foreground ring-2 ring-signal/50"
+                      : "border-border-strong",
                   )}
                 />
               ))}

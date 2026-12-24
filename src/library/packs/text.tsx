@@ -66,7 +66,7 @@ function CipherScrambleText({ config }: ComponentPreviewProps) {
       type="button"
       onPointerEnter={trigger}
       onClick={trigger}
-      style={{ color: readStr(config, "accent", "#f2f0ec") }}
+      style={{ color: readStr(config, "accent", "var(--foreground)") }}
       className="font-mono text-sm font-medium tracking-[0.18em] uppercase"
     >
       {display}
@@ -190,7 +190,7 @@ function SheenHeadingText({ config }: ComponentPreviewProps) {
   return (
     <span
       style={{
-        backgroundImage: `linear-gradient(110deg, #f2f0ec 35%, ${accent} 50%, #f2f0ec 65%)`,
+        backgroundImage: `linear-gradient(110deg, var(--foreground) 35%, ${accent} 50%, var(--foreground) 65%)`,
         backgroundSize: "240% 100%",
         WebkitBackgroundClip: "text",
         backgroundClip: "text",

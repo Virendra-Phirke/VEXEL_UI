@@ -6,7 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Light/Dark Contrast & Theme Audit Fixes**:
+  - Fixed invisible ivory-on-ivory text on `ArrowSlideButton` (and ~60 accent-filled pills/buttons/tabs/checkboxes/seats across 22 packs) in Light Mode by switching `bg-foreground text-stage` where appropriate and adding a WCAG luminance helper `contrastInk(hex)` in `src/library/packs/shared.tsx`.
+  - Fixed hardcoded `#f2f0ec`, `#23232b`, `#26262f`, `#3f3f4a`, `#11131a`, `to-black`, `text-white`, and `rgba(242,240,236,...)` traps across `buttons`, `navigation`, `text`, `feedback`, `overlays`, `toggles`, `media-players`, `layout-shells`, `motion-fx`, `charts`, `tables`, `studio-canvas-stage`, `code-dialog`, `export-dialog`, and `catalog-meta.ts` defaults.
+  - Deduplicated field definitions in `src/library/packs/shared.tsx` by re-exporting from `src/library/field-defs.ts` (Ponytail cleanup).
+  - Improved active accent swatch rings (`ring-2 ring-signal/50`) and stage footer readout contrast (`opacity-75`).
+  - Added automated contrast & dark-only trap regression test in `tests/unit/library.test.ts`.
+
 ### Added
+- **Tailored Per-Component Theme & Config Profiles Across All 656 Components**:
+  - Created `src/library/component-profiles.ts` assigning every component (`0..655`) unique semantic accent colors, timing, easing, radius, scale, opacity, and domain-specific controls per category (`sliders`, `pickers`, `charts`, `tables`, `code`, `media-players`, `commerce`, `editors`, `dashboards`, `onboarding`, `motion-fx`, `layout-shells`, plus all 18 core categories).
+  - Wired live preview bindings in `component-docs-view.tsx` and `src/app/globals.css` (`padding`, `gap`, `glowStrength`, `blurAmount`, `elevation`, `errorState`, `uppercase`, `fontVariant`, `fontSize`, `lineHeight`, `letterSpacing`, `fontWeight`, `direction`, `loopMode`, `syntaxTheme`, `alignment`, `paused`, `disabled`).
+  - Expanded `tests/unit/library.test.ts` to loop through all 656 components asserting `>= 10` controls each, valid typed defaults, `>= 20` distinct accents, and `>= 500` unique config profiles.
+- **Accessibility (WCAG 2.2 AA) Upgrades**:
+  - Added keyboard skip-to-main-content link (`.vx-skip-link`) in `src/app/layout.tsx` and `#main-content` landmarks across `/`, `/presets`, `/components`, `/components/[slug]`, `/not-found`, and all legal/docs pages.
+  - Added focus trapping, `Escape` dismissal, and focus restoration in `ThemeCustomizer` (`src/components/theme-customizer.tsx`) and the mobile sidebar drawer (`src/features/library/components-browser-shell.tsx`).
+  - Added live **Accessibility** controls inside Theme Studio (**High Contrast** AAA borders/muted ink, **Reduce Motion** toggle, **Comfortable Text** scale & line/word spacing) persisted via `theme-store.ts` and styled in `src/app/globals.css`.
+  - Added `@media (forced-colors: active)` support for Windows High Contrast mode, `aria-current="page"` on active header nav links, `aria-pressed` on the Light/Dark toggle, `aria-controls`/`role="region"` wiring on FAQ and sidebar accordions, and polite `aria-live` status announcements in `ComponentDocsView`.
 - **Full Light & Dark Theme Compatibility + Complete Per-Component Configurability**:
   - Added 3 curated Light Mode presets (`Alabaster Studio`, `Porcelain Rose`, `Sage Linen`) alongside `Archival Paper` (11 total presets: 7 dark, 4 light) in `src/stores/theme-store.ts`.
   - Added 1-click Sun/Moon Light/Dark theme switcher right inside `SiteHeader` and theme-adaptive syntax-highlighting tokens (`--code-bg`, `--code-kw`, `--code-str`, `--code-type`, `--code-var`, `--code-num`, `--danger`, `--success`) in `src/app/globals.css` and `code-highlighter.tsx`.

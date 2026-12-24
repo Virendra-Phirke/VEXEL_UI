@@ -29,7 +29,11 @@ export function LegalPageShell({
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader variant="solid" />
 
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-12 md:px-10 md:py-16">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[1280px] flex-1 px-5 py-12 focus:outline-none md:px-10 md:py-16"
+      >
         <header className="mb-10 border-b border-border pb-8">
           <Link
             href="/"

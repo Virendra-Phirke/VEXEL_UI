@@ -377,7 +377,7 @@ function FxOrigamiFold({ config }: ComponentPreviewProps) {
 function FxRibbonUnfold({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <div style={{ backgroundColor: accent }} className="relative px-4 py-1 font-mono text-[9px] font-bold text-stage">
+    <div style={{ backgroundColor: accent }} className="relative px-4 py-1 font-mono text-[9px] font-bold text-[#0a0b0e]">
       FEATURED
     </div>
   );
@@ -446,7 +446,7 @@ function FxStarfieldDrift() {
 function FxCrtScanline({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#34d399");
   return (
-    <div style={{ backgroundImage: "repeating-linear-gradient(0deg,rgba(255,255,255,0.08) 0px,rgba(255,255,255,0.08) 1px,transparent 1px,transparent 3px)" }} className="flex h-12 w-36 items-center justify-center rounded border border-border-strong bg-stage font-mono text-[9px]">
+    <div style={{ backgroundImage: "repeating-linear-gradient(0deg,color-mix(in srgb,var(--foreground) 9%,transparent) 0px,color-mix(in srgb,var(--foreground) 9%,transparent) 1px,transparent 1px,transparent 3px)" }} className="flex h-12 w-36 items-center justify-center rounded border border-border-strong bg-stage font-mono text-[9px]">
       <span style={{ color: accent }}>CRT MODE</span>
     </div>
   );

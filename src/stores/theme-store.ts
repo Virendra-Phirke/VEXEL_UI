@@ -21,6 +21,8 @@ export interface ThemeTokens {
   radius: number;
   speedScale: number;
   fontPreset: FontPresetId;
+  highContrast?: boolean;
+  comfortableText?: boolean;
 }
 
 export const THEME_PRESETS: readonly ThemeTokens[] = [
@@ -256,6 +258,8 @@ export function applyThemeToDocument(theme: ThemeTokens): void {
   root.dataset.themeMode = theme.mode;
   root.dataset.fontPreset = theme.fontPreset;
   root.dataset.motion = theme.speedScale === 0 ? "reduced" : "normal";
+  root.dataset.highContrast = theme.highContrast ? "true" : "false";
+  root.dataset.comfortableText = theme.comfortableText ? "true" : "false";
 }
 
 export function formatThemeCss(theme: ThemeTokens): string {

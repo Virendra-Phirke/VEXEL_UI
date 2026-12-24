@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PanelLeft, X } from "lucide-react";
 import type { CategoryId } from "@/library/types";
@@ -18,6 +18,26 @@ export function ComponentsBrowserShell({ activeSlug }: ComponentsBrowserShellPro
   const router = useRouter();
   const searchParams = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const trigger = mobileTriggerRef.current;
+    const drawer = mobileDrawerRef.current;
+    drawer?.querySelector<HTMLElement>('button, a[href], input')?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      trigger?.focus();
+    };
+  }, [mobileOpen]);
 
   const rawView = searchParams.get("view");
   const rawCat = searchParams.get("category") as CategoryId | null;
@@ -71,7 +91,13 @@ export function ComponentsBrowserShell({ activeSlug }: ComponentsBrowserShellPro
             onClick={() => setMobileOpen(false)}
             className="flex-1 bg-black/70 backdrop-blur-xs"
           />
-          <div className="relative flex h-full w-[280px] max-w-[85vw] flex-col border-l border-border-strong bg-background shadow-2xl">
+          <div
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Component navigation menu"
+            className="relative flex h-full w-[280px] max-w-[85vw] flex-col border-l border-border-strong bg-background shadow-2xl"
+          >
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
@@ -93,11 +119,17 @@ export function ComponentsBrowserShell({ activeSlug }: ComponentsBrowserShellPro
       )}
 
       {/* Main content pane */}
-      <main className="min-w-0 flex-1 px-5 py-7 md:px-10 md:py-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="min-w-0 flex-1 px-5 py-7 focus:outline-none md:px-10 md:py-10"
+      >
         {/* Mobile sidebar trigger */}
         <div className="mb-5 flex items-center justify-between lg:hidden">
           <button
+            ref={mobileTriggerRef}
             type="button"
+            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
             className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-foreground"
           >

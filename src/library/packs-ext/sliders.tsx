@@ -13,7 +13,7 @@ function PrecisionRangeFader({ config }: ComponentPreviewProps) {
       <div className="relative h-5">
         <span
           style={{ left: `${val}%`, backgroundColor: accent }}
-          className="pointer-events-none absolute top-0 -translate-x-1/2 rounded px-1.5 py-0.5 font-mono text-[9px] font-medium text-stage tabular-nums"
+          className="pointer-events-none absolute top-0 -translate-x-1/2 rounded px-1.5 py-0.5 font-mono text-[9px] font-medium tabular-nums text-[#0a0b0e]"
         >
           {val}
         </span>
@@ -735,7 +735,7 @@ function PlaybackRateSlider({ config }: ComponentPreviewProps) {
         className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(25%-1px)] rounded-full"
       />
       {rates.map((r, i) => (
-        <button key={r} type="button" onClick={() => setIdx(i)} className={`relative z-10 px-2.5 py-1 font-mono text-[10px] ${idx === i ? "font-medium text-stage" : "text-muted-foreground"}`}>
+        <button key={r} type="button" onClick={() => setIdx(i)} className={`relative z-10 px-2.5 py-1 font-mono text-[10px] ${idx === i ? "font-medium text-[#0a0b0e]" : "text-muted-foreground"}`}>
           {r}
         </button>
       ))}

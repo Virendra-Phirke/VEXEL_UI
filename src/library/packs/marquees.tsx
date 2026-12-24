@@ -135,7 +135,7 @@ function DiagonalTapeRibbon({ config }: ComponentPreviewProps) {
     <div className="relative flex h-20 w-48 items-center justify-center overflow-hidden rounded-md border border-border-strong bg-stage">
       <div
         style={{ backgroundColor: accent }}
-        className="fx-marquee-group w-64 -rotate-6 py-1 text-stage"
+        className="fx-marquee-group w-64 -rotate-6 py-1 text-[#0a0b0e]"
       >
         <div
           style={{ animation: `fx-marquee-x ${dur}ms linear infinite` }}

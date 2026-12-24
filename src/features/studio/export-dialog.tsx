@@ -105,7 +105,7 @@ function ExportDialogContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="export-dialog-title"
-        className="w-full max-w-md rounded-xl border border-border-strong bg-surface p-6 shadow-[0_32px_90px_rgba(0,0,0,0.85)]"
+        className="w-full max-w-md rounded-xl border border-border-strong bg-surface p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

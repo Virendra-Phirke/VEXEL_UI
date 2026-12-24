@@ -143,7 +143,7 @@ function ElasticHandle({ config }: ComponentPreviewProps) {
           pillRef.current.style.transform = "translate3d(0,0,0)";
         }}
         style={{ backgroundColor: readStr(config, "accent", "#8fa2ff") }}
-        className="cursor-grab touch-none rounded-full px-4 py-1.5 font-mono text-[10px] font-medium text-stage uppercase select-none active:cursor-grabbing"
+        className="cursor-grab touch-none rounded-full px-4 py-1.5 font-mono text-[10px] font-medium text-[#0a0b0e] uppercase select-none active:cursor-grabbing"
       >
         Drag Me
       </div>

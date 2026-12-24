@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { Check, ChevronRight, Folder, FolderOpen, FileCode2, Plus } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readNum, readStr } from "@/library/packs/shared";
+import { contrastInk, readNum, readStr } from "@/library/packs/shared";
 
 function AnimatedNodeBeam({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
@@ -224,7 +224,7 @@ function PipelineStageFlow({ config }: ComponentPreviewProps) {
             <span
               style={{
                 backgroundColor: done ? accent : "var(--surface-elevated)",
-                color: done ? "var(--stage)" : "var(--muted-foreground)",
+                color: done ? contrastInk(accent) : "var(--muted-foreground)",
                 transition: "background-color 180ms ease",
               }}
               className="flex h-6 w-6 items-center justify-center rounded-full font-mono text-[9px]"

@@ -3,7 +3,7 @@
 import { useState, type ComponentType } from "react";
 import { Check, CreditCard, Gift, Heart, Minus, Plus, ShieldCheck, ShoppingBag, Tag, Truck } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
-import { readStr } from "@/library/packs/shared";
+import { contrastInk, readStr } from "@/library/packs/shared";
 
 function CommerceProductQuickCard({ config }: ComponentPreviewProps) {
   const accent = readStr(config, "accent", "#8fa2ff");
@@ -47,7 +47,7 @@ function CommerceSizePills({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1.5">
       {["XS", "S", "M", "L", "XL"].map((s) => (
-        <button key={s} type="button" onClick={() => setSz(s)} style={{ borderColor: sz === s ? accent : "var(--border-strong)", backgroundColor: sz === s ? accent : "var(--stage)", color: sz === s ? "var(--stage)" : "var(--foreground)" }} className="h-7 w-7 rounded font-mono text-[9px] font-medium">
+        <button key={s} type="button" onClick={() => setSz(s)} style={{ borderColor: sz === s ? accent : "var(--border-strong)", backgroundColor: sz === s ? accent : "var(--stage)", color: sz === s ? contrastInk(accent) : "var(--foreground)" }} className="h-7 w-7 rounded font-mono text-[9px] font-medium">
           {s}
         </button>
       ))}
@@ -71,7 +71,7 @@ function CommerceAddToCartMorph({ config }: ComponentPreviewProps) {
   const [added, setAdded] = useState(false);
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
-    <button type="button" onClick={() => { setAdded(true); setTimeout(() => setAdded(false), 1200); }} style={{ backgroundColor: added ? "#34d399" : accent }} className="fx-press-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-medium text-stage">
+    <button type="button" onClick={() => { setAdded(true); setTimeout(() => setAdded(false), 1200); }} style={{ backgroundColor: added ? "#34d399" : accent }} className="fx-press-btn inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-medium text-[#0a0b0e]">
       {added ? <Check className="h-3.5 w-3.5" /> : <ShoppingBag className="h-3.5 w-3.5" />}
       <span>{added ? "Added" : "Add to Bag"}</span>
     </button>
@@ -167,7 +167,7 @@ function CommerceCompareCheck({ config }: ComponentPreviewProps) {
   return (
     <button type="button" onClick={() => setOn((o) => !o)} className="inline-flex items-center gap-2 rounded border border-border-strong bg-stage px-3 py-1.5 text-[10px] text-foreground">
       <span style={{ backgroundColor: on ? accent : "transparent", borderColor: accent }} className="flex h-3.5 w-3.5 items-center justify-center rounded-xs border">
-        {on && <Check className="h-2.5 w-2.5 text-stage" />}
+        {on && <Check className="h-2.5 w-2.5 text-[#0a0b0e]" />}
       </span>
       <span>Compare specs</span>
     </button>
@@ -352,7 +352,7 @@ function CommerceTipPills({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1.5">
       {["10%", "15%", "20%", "Custom"].map((t) => (
-        <button key={t} type="button" onClick={() => setTip(t)} style={{ backgroundColor: tip === t ? accent : "var(--stage)", color: tip === t ? "var(--stage)" : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1 font-mono text-[9px]">
+        <button key={t} type="button" onClick={() => setTip(t)} style={{ backgroundColor: tip === t ? accent : "var(--stage)", color: tip === t ? contrastInk(accent) : "var(--foreground)" }} className="rounded border border-border-strong px-2 py-1 font-mono text-[9px]">
           {t}
         </button>
       ))}
@@ -408,7 +408,7 @@ function CommerceWaitlistBar({ config }: ComponentPreviewProps) {
   return (
     <div className="flex w-48 overflow-hidden rounded-full border border-border-strong bg-stage p-0.5">
       <span className="flex-1 px-2.5 py-1 text-[9px] text-muted-foreground">you@studio.io</span>
-      <button type="button" onClick={() => setJoined(true)} style={{ backgroundColor: joined ? "#34d399" : accent }} className="rounded-full px-2.5 py-1 font-mono text-[9px] font-medium text-stage">
+      <button type="button" onClick={() => setJoined(true)} style={{ backgroundColor: joined ? "#34d399" : accent }} className="rounded-full px-2.5 py-1 font-mono text-[9px] font-medium text-[#0a0b0e]">
         {joined ? "In" : "Join"}
       </button>
     </div>

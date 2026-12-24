@@ -45,7 +45,7 @@ function RollCounterBadge({ config }: ComponentPreviewProps) {
       <span
         key={n}
         style={{ backgroundColor: readStr(config, "accent", "#8fa2ff") }}
-        className="fx-pop-now inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[10px] font-medium text-stage tabular-nums"
+        className="fx-pop-now inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#0a0b0e] tabular-nums"
       >
         {n}
       </span>
@@ -173,7 +173,7 @@ function RibbonCornerBadge({ config }: ComponentPreviewProps) {
     <div className="relative h-20 w-40 overflow-hidden rounded-lg border border-border-strong bg-surface-elevated p-3">
       <span
         style={{ backgroundColor: accent }}
-        className="absolute top-3 -right-7 w-24 rotate-45 py-0.5 text-center font-mono text-[9px] font-medium tracking-[0.1em] text-stage uppercase"
+        className="absolute top-3 -right-7 w-24 rotate-45 py-0.5 text-center font-mono text-[9px] font-medium tracking-[0.1em] uppercase text-[#0a0b0e]"
       >
         {readStr(config, "label", "New")}
       </span>

@@ -74,7 +74,7 @@ function EmptyStatePlate({ config }: ComponentPreviewProps) {
       <p className="text-xs font-medium text-foreground">No drafts yet</p>
       <span
         style={{ backgroundColor: accent }}
-        className="mt-2 inline-block rounded-full px-3 py-0.5 font-mono text-[9px] font-medium text-stage uppercase"
+        className="mt-2 inline-block rounded-full px-3 py-0.5 font-mono text-[9px] font-medium uppercase text-[#0a0b0e]"
       >
         Create one
       </span>
@@ -94,7 +94,7 @@ function InlineConsentBar({ config }: ComponentPreviewProps) {
         type="button"
         onClick={() => setAccepted((v) => !v)}
         style={{ backgroundColor: accepted ? accent : "var(--foreground)" }}
-        className="fx-press-btn rounded-full px-2.5 py-1 font-mono text-[9px] font-medium text-stage uppercase"
+        className="fx-press-btn rounded-full px-2.5 py-1 font-mono text-[9px] font-medium text-[#0a0b0e] uppercase"
       >
         {accepted ? "OK" : "Allow"}
       </button>

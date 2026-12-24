@@ -4,6 +4,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { LIBRARY_CATEGORIES } from "@/library/categories";
 import { generateComponentSnippet } from "@/library/codegen";
+import { contrastInk } from "@/library/packs/shared";
 import {
   ALL_COMPONENT_META,
   CORE_COMPONENT_META,
@@ -57,8 +58,32 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
       expect(keys.has("radius")).toBe(true);
       expect(keys.has("scale")).toBe(true);
       expect(keys.has("opacity")).toBe(true);
+      expect(item.controls.length).toBeGreaterThanOrEqual(10);
       expect(getComponentMetaBySlug(item.slug)).toBe(item);
     }
+
+    // Verify all 656 components receive diverse, valid, tailored config profiles
+    const accents = new Set<string>();
+    const signatures = new Set<string>();
+    for (const item of ALL_COMPONENT_META) {
+      if (typeof item.defaults.accent === "string") accents.add(item.defaults.accent.toLowerCase());
+      signatures.add(`${item.category}:${JSON.stringify(item.defaults)}`);
+      for (const field of item.controls) {
+        const val = item.defaults[field.key];
+        if (val === undefined) continue;
+        if (field.type === "range" && typeof val === "number") {
+          expect(Number.isFinite(val)).toBe(true);
+        }
+        if (field.type === "select" && field.options) {
+          expect(field.options.some((o) => o.value === val)).toBe(true);
+        }
+        if (field.type === "boolean") {
+          expect(typeof val).toBe("boolean");
+        }
+      }
+    }
+    expect(accents.size).toBeGreaterThanOrEqual(20);
+    expect(signatures.size).toBeGreaterThanOrEqual(500);
 
     for (const category of LIBRARY_CATEGORIES) {
       expect(getCategoryCount(category.id)).toBeGreaterThanOrEqual(6);
@@ -118,6 +143,29 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
       if (!file.endsWith(".tsx")) continue;
       const src = fs.readFileSync(path.join(extDir, file), "utf8");
       expect(src).not.toMatch(/\btransition-all\b|transition:\s*["'`]all\b/i);
+    }
+  });
+
+  it("computes WCAG-safe ink colors and avoids hardcoded dark-only traps across all 30 packs", () => {
+    expect(contrastInk("#f2f0ec")).toBe("#0a0b0e");
+    expect(contrastInk("#8fa2ff")).toBe("#0a0b0e");
+    expect(contrastInk("#fff")).toBe("#0a0b0e");
+    expect(contrastInk("#141416")).toBe("#f8f9fb");
+    expect(contrastInk("#2e4fbf")).toBe("#f8f9fb");
+    expect(contrastInk("invalid")).toBe("#0a0b0e");
+
+    const dirs = [
+      path.resolve(process.cwd(), "src/library/packs"),
+      path.resolve(process.cwd(), "src/library/packs-ext"),
+    ];
+    for (const dir of dirs) {
+      for (const file of fs.readdirSync(dir)) {
+        if (!file.endsWith(".tsx") || file === "shared.tsx") continue;
+        const src = fs.readFileSync(path.join(dir, file), "utf8");
+        expect(src).not.toMatch(/backgroundColor:\s*"#f2f0ec"/);
+        expect(src).not.toMatch(/\bbg-black\b/);
+        expect(src).not.toMatch(/\btext-white\b/);
+      }
     }
   });
 
