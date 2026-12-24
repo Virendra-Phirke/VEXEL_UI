@@ -38,9 +38,34 @@ export function generateComponentSnippet(
   const borderWidth = Number(config.borderWidth ?? 1);
   const paused = Boolean(config.paused ?? false);
   const disabled = Boolean(config.disabled ?? false);
+  const secondaryColor =
+    typeof config.secondaryColor === "string" && config.secondaryColor ? config.secondaryColor : undefined;
+  const glowStrength = typeof config.glowStrength === "number" && config.glowStrength > 0 ? config.glowStrength : 0;
+  const blurAmount = typeof config.blurAmount === "number" && config.blurAmount > 0 ? config.blurAmount : 0;
+  const direction = config.direction === "reverse" ? "reverse" : undefined;
+  const loopMode = typeof config.loopMode === "string" && config.loopMode !== "infinite" ? config.loopMode : undefined;
+  const fontVariant = typeof config.fontVariant === "string" ? config.fontVariant : undefined;
   const surface = typeof config.surface === "string" && config.surface ? config.surface : undefined;
   const ink = typeof config.ink === "string" && config.ink ? config.ink : undefined;
   const label = String(config.label ?? config.text ?? def.name);
+
+  const extraCssLines: string[] = [];
+  if (secondaryColor) extraCssLines.push(`  --fx-secondary: ${secondaryColor};`);
+  if (glowStrength > 0 || blurAmount > 0) {
+    const filters: string[] = [];
+    if (glowStrength > 0) {
+      filters.push(`drop-shadow(0 0 ${glowStrength}px color-mix(in srgb, var(--fx-accent) 55%, transparent))`);
+    }
+    if (blurAmount > 0) filters.push(`blur(${blurAmount}px)`);
+    extraCssLines.push(`  filter: ${filters.join(" ")};`);
+  }
+  if (fontVariant === "mono") extraCssLines.push(`  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;`);
+  if (fontVariant === "serif") extraCssLines.push(`  font-family: var(--font-instrument-serif), Georgia, serif;`);
+  if (direction) extraCssLines.push(`  animation-direction: ${direction};`);
+  if (loopMode === "alternate") extraCssLines.push(`  animation-direction: alternate;`);
+  if (loopMode === "once") extraCssLines.push(`  animation-iteration-count: 1;`);
+  if (paused) extraCssLines.push(`  animation-play-state: paused;`);
+  const extraCss = extraCssLines.length > 0 ? `\n${extraCssLines.join("\n")}` : "";
 
   const css = `/* ${def.name} — GPU-composited micro-interaction (Vexel UI) */
 /* Light & dark theme compatible via semantic CSS tokens. */
@@ -58,7 +83,7 @@ export function generateComponentSnippet(
   transform: scale(${scale});
   transition-property: ${def.properties.join(", ")};
   transition-duration: var(--fx-dur);
-  transition-timing-function: var(--fx-ease);${paused ? "\n  animation-play-state: paused;" : ""}
+  transition-timing-function: var(--fx-ease);${extraCss}
 }
 
 .fx-${def.slug}:disabled {

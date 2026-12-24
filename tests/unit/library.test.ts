@@ -65,25 +65,31 @@ describe("Vexel UI unique component library (656 bespoke components)", () => {
     // Verify all 656 components receive diverse, valid, tailored config profiles
     const accents = new Set<string>();
     const signatures = new Set<string>();
+    const controlCounts: number[] = [];
     for (const item of ALL_COMPONENT_META) {
+      controlCounts.push(item.controls.length);
       if (typeof item.defaults.accent === "string") accents.add(item.defaults.accent.toLowerCase());
       signatures.add(`${item.category}:${JSON.stringify(item.defaults)}`);
       for (const field of item.controls) {
         const val = item.defaults[field.key];
         if (val === undefined) continue;
         if (field.type === "range" && typeof val === "number") {
-          expect(Number.isFinite(val)).toBe(true);
+          expect(Number.isFinite(val), `${item.slug}.${field.key}`).toBe(true);
         }
         if (field.type === "select" && field.options) {
-          expect(field.options.some((o) => o.value === val)).toBe(true);
+          expect(
+            field.options.some((o) => o.value === val),
+            `${item.slug}.${field.key}=${String(val)}`,
+          ).toBe(true);
         }
         if (field.type === "boolean") {
-          expect(typeof val).toBe("boolean");
+          expect(typeof val, `${item.slug}.${field.key}`).toBe("boolean");
         }
       }
     }
-    expect(accents.size).toBeGreaterThanOrEqual(20);
-    expect(signatures.size).toBeGreaterThanOrEqual(500);
+    expect(accents.size).toBeGreaterThanOrEqual(30);
+    expect(signatures.size).toBeGreaterThanOrEqual(620);
+    expect(Math.min(...controlCounts)).toBeGreaterThanOrEqual(10);
 
     for (const category of LIBRARY_CATEGORIES) {
       expect(getCategoryCount(category.id)).toBeGreaterThanOrEqual(6);

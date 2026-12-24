@@ -143,10 +143,12 @@ function getCategoryExtraProfile(
 ): { controls: ConfigField[]; defaults: ConfigValues } {
   const s = item.slug.toLowerCase();
   const baseRadius = [0, 4, 6, 8, 10, 12, 14, 16, 999][hash % 9]!;
-  const pillOk = ["buttons", "badges", "marquees", "pickers", "sliders"].includes(item.category);
+  const pillOk = ["buttons", "badges", "marquees"].includes(item.category) || /pill|badge|dot|chip|knob|dial|vinyl|shutter|volume/.test(s);
   const tunedRadius = baseRadius === 999 && !pillOk ? 10 : baseRadius;
 
-  const baseDuration = 120 + (hash % 12) * 35; // 120ms – 505ms varied
+  // Deterministic per-slug step so all 656 items receive genuinely distinct cadences
+  const baseDuration = 120 + (hash % 39) * 10; // 120ms – 500ms in crisp 10ms steps
+  const longDuration = 800 + (hash % 60) * 20; // 800ms – 1980ms for loops/ambient fx
   const baseEasing =
     item.category === "motion-fx"
       ? (["ease-in-out", "linear", "spring", "ease-out"] as const)[hash % 4]!
@@ -296,7 +298,7 @@ function getCategoryExtraProfile(
           glowStrength: hash % 3 === 0 ? 12 : 0,
           elevation: "flat",
           radius: tunedRadius,
-          duration: 900 + (hash % 8) * 220,
+          duration: longDuration,
           easing: baseEasing,
           paused: false,
         },
@@ -337,6 +339,7 @@ function getCategoryExtraProfile(
           makeSelect("fontWeight", "Weight", [
             { label: "Light (300)", value: "300" },
             { label: "Regular (400)", value: "400" },
+            { label: "Medium (500)", value: "500" },
             { label: "Semibold (600)", value: "600" },
           ]),
           makeRange("blurAmount", "Soft Blur FX", 0, 6, 1, "px"),
@@ -419,10 +422,10 @@ function getCategoryExtraProfile(
         defaults: {
           speed: Number((0.6 + (hash % 8) * 0.2).toFixed(2)),
           glowStrength: 8 + (hash % 4) * 6,
-          blurAmount: hash % 3,
+          blurAmount: 0,
           padding: 0,
           radius: 10 + (hash % 4) * 2,
-          duration: 1600 + (hash % 6) * 400,
+          duration: 1200 + (hash % 50) * 40,
           easing: "ease-in-out",
           paused: false,
         },
@@ -792,9 +795,9 @@ function getCategoryExtraProfile(
           loopMode: (["infinite", "alternate", "infinite"] as const)[hash % 3]!,
           direction: hash % 5 === 0 ? "reverse" : "normal",
           glowStrength: 8 + (hash % 5) * 6,
-          blurAmount: /glitch|chroma|morph|blob/.test(s) ? 1 : 0,
+          blurAmount: 0,
           radius: 6 + (hash % 6) * 3,
-          duration: 900 + (hash % 10) * 280,
+          duration: longDuration,
           easing: baseEasing,
           paused: false,
         },
@@ -837,8 +840,6 @@ export function enrichComponentConfig(item: RawComponentMeta): RawComponentMeta 
   const extra = getCategoryExtraProfile(item, hash);
 
   const semanticAccent = pickPaletteForComponent(item.slug, item.category, hash);
-  const scaleDefault = Number((0.95 + (hash % 4) * 0.05).toFixed(2));
-  const opacityDefault = Number((0.9 + (hash % 3) * 0.05).toFixed(2));
 
   // Merge defaults cleanly: original component defaults preserved where meaningful,
   // enriched with unique semantic accent (when default was generic #8fa2ff), plus tailored fields.
@@ -852,8 +853,8 @@ export function enrichComponentConfig(item: RawComponentMeta): RawComponentMeta 
     ...extra.defaults,
     ...item.defaults,
     accent,
-    scale: scaleDefault,
-    opacity: opacityDefault,
+    scale: 1,
+    opacity: 1,
   };
 
   // Deduplicate controls, keeping original bespoke fields first, then theme colors,

@@ -162,6 +162,10 @@ html[data-motion="reduced"] .vx-reveal {
   filter: blur(var(--fx-blur));
 }
 
+.vx-config-scope[data-fx-glow="true"][data-fx-blur="true"] > * {
+  filter: drop-shadow(0 0 var(--fx-glow) color-mix(in srgb, var(--fx-accent, var(--signal)) 55%, transparent)) blur(var(--fx-blur));
+}
+
 .vx-config-scope[data-fx-elevation="soft"] > * {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
 }

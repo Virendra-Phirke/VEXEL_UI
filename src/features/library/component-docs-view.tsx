@@ -150,23 +150,46 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
 
   const userScale = typeof config.scale === "number" ? config.scale : 1;
   const userOpacity = typeof config.opacity === "number" ? config.opacity : 1;
-  const hasCustomRadius = typeof config.radius === "number";
-  const hasCustomBorder = typeof config.borderWidth === "number";
-  const customPad = typeof config.padding === "number" && config.padding > 0 ? config.padding : undefined;
-  const customGap = typeof config.gap === "number" && config.gap > 0 ? config.gap : undefined;
+  // Apply box-level overrides only when explicitly adjusted away from the component's built-in defaults
+  // so bare/transparent or circular previews never acquire phantom boxes on initial load.
+  const hasCustomRadius = typeof config.radius === "number" && config.radius !== def.defaults.radius;
+  const hasCustomBorder = typeof config.borderWidth === "number" && config.borderWidth !== def.defaults.borderWidth;
+  const customPad =
+    typeof config.padding === "number" && config.padding > 0 && config.padding !== def.defaults.padding
+      ? config.padding
+      : undefined;
+  const customGap =
+    typeof config.gap === "number" && config.gap > 0 && config.gap !== def.defaults.gap
+      ? config.gap
+      : undefined;
   const glowPx = typeof config.glowStrength === "number" && config.glowStrength > 0 ? config.glowStrength : 0;
   const blurPx = typeof config.blurAmount === "number" && config.blurAmount > 0 ? config.blurAmount : 0;
-  const elevation = typeof config.elevation === "string" ? config.elevation : undefined;
+  const elevation =
+    typeof config.elevation === "string" && config.elevation !== def.defaults.elevation
+      ? config.elevation
+      : undefined;
   const isError = config.errorState === true;
-  const isUppercase = config.uppercase === true;
+  const isUppercase = config.uppercase === true && config.uppercase !== def.defaults.uppercase;
   const fontVar = typeof config.fontVariant === "string" ? config.fontVariant : undefined;
   const direction = config.direction === "reverse" ? "reverse" : "normal";
   const loopMode = typeof config.loopMode === "string" ? config.loopMode : undefined;
   const syntaxTheme = typeof config.syntaxTheme === "string" ? config.syntaxTheme : undefined;
-  const userFontSize = typeof config.fontSize === "number" ? config.fontSize : undefined;
-  const userLineHeight = typeof config.lineHeight === "number" ? config.lineHeight : undefined;
-  const userTracking = typeof config.letterSpacing === "number" && config.letterSpacing > 0 ? config.letterSpacing : undefined;
-  const userWeight = typeof config.fontWeight === "string" ? config.fontWeight : undefined;
+  const userFontSize =
+    typeof config.fontSize === "number" && config.fontSize !== def.defaults.fontSize
+      ? config.fontSize
+      : undefined;
+  const userLineHeight =
+    typeof config.lineHeight === "number" && config.lineHeight !== def.defaults.lineHeight
+      ? config.lineHeight
+      : undefined;
+  const userTracking =
+    typeof config.letterSpacing === "number" && config.letterSpacing > 0 && config.letterSpacing !== def.defaults.letterSpacing
+      ? config.letterSpacing
+      : undefined;
+  const userWeight =
+    typeof config.fontWeight === "string" && config.fontWeight !== def.defaults.fontWeight
+      ? config.fontWeight
+      : undefined;
   const customSurface =
     typeof config.surface === "string" && config.surface.length > 0 ? config.surface : undefined;
   const customInk =
@@ -359,6 +382,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                     setConfig({ ...def.defaults });
                     setReplayKey((k) => k + 1);
                     setCopyMenuOpen(false);
+                    announce("Configuration reset to defaults.");
                   }}
                   className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-muted-foreground hover:bg-surface hover:text-foreground"
                 >
@@ -578,6 +602,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                   onClick={() => {
                     setConfig({ ...def.defaults });
                     setReplayKey((k) => k + 1);
+                    announce("Configuration reset to defaults.");
                   }}
                   className="inline-flex items-center gap-1 font-mono text-[10px] text-muted-foreground uppercase hover:text-foreground"
                 >
