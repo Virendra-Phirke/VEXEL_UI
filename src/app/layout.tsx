@@ -29,12 +29,12 @@ export const metadata: Metadata = {
     template: "%s · Vexel UI",
   },
   description:
-    "656 distinct GPU-composited animated UI components across 30 categories, live theming, copy-ready TSX/CSS, and a deterministic Canvas 2D background studio.",
+    "976 distinct GPU-composited animated UI components and hand-drawn SVG doodles across 38 categories, live theming, copy-ready TSX/CSS, and a deterministic Canvas 2D background studio.",
   applicationName: "Vexel UI",
   openGraph: {
     title: "Vexel UI — Animated Components & Generative Studio",
     description:
-      "656 distinct GPU-composited animated UI components with live docs preview, configuration, and copy-ready TSX/CSS.",
+      "976 distinct GPU-composited animated UI components and hand-drawn SVG doodles with live docs preview, configuration, and copy-ready TSX/CSS.",
     siteName: "Vexel UI",
     type: "website",
   },
@@ -48,6 +48,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${instrumentSerif.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-signal/25 selection:text-foreground">
