@@ -1,0 +1,108 @@
+"use client";
+
+import type { ComponentType } from "react";
+import type { CategoryId, ComponentPreviewProps, LibraryComponentDef } from "@/library/types";
+import {
+  ALL_COMPONENT_META,
+  CORE_COMPONENT_META,
+  getCategoryCount,
+  getComponentMetaBySlug,
+} from "@/library/catalog-meta";
+import { BUTTON_PREVIEWS } from "@/library/packs/buttons";
+import { TOGGLE_PREVIEWS } from "@/library/packs/toggles";
+import { INPUT_PREVIEWS } from "@/library/packs/inputs";
+import { CARD_PREVIEWS } from "@/library/packs/cards";
+import { NAVIGATION_PREVIEWS } from "@/library/packs/navigation";
+import { FEEDBACK_PREVIEWS } from "@/library/packs/feedback";
+import { BADGE_PREVIEWS } from "@/library/packs/badges";
+import { TEXT_PREVIEWS } from "@/library/packs/text";
+import { OVERLAY_PREVIEWS } from "@/library/packs/overlays";
+import { CURSOR_PREVIEWS } from "@/library/packs/cursors";
+import { MEDIA_PREVIEWS } from "@/library/packs/media";
+import { BACKGROUND_PREVIEWS } from "@/library/packs/backgrounds";
+import { MARQUEE_PREVIEWS } from "@/library/packs/marquees";
+import { METRIC_PREVIEWS } from "@/library/packs/metrics";
+import { SOCIAL_PREVIEWS } from "@/library/packs/social";
+import { TIMELINE_PREVIEWS } from "@/library/packs/timelines";
+import { CALLOUT_PREVIEWS } from "@/library/packs/callouts";
+import { DIVIDER_PREVIEWS } from "@/library/packs/dividers";
+import { SLIDER_PREVIEWS } from "@/library/packs-ext/sliders";
+import { PICKER_PREVIEWS } from "@/library/packs-ext/pickers";
+import { CHART_PREVIEWS } from "@/library/packs-ext/charts";
+import { TABLE_PREVIEWS } from "@/library/packs-ext/tables";
+import { CODE_PREVIEWS } from "@/library/packs-ext/code-ui";
+import { MEDIA_PLAYER_PREVIEWS } from "@/library/packs-ext/media-players";
+import { COMMERCE_PREVIEWS } from "@/library/packs-ext/commerce";
+import { EDITOR_PREVIEWS } from "@/library/packs-ext/editors";
+import { DASHBOARD_PREVIEWS } from "@/library/packs-ext/dashboards";
+import { ONBOARDING_PREVIEWS } from "@/library/packs-ext/onboarding";
+import { MOTION_FX_PREVIEWS } from "@/library/packs-ext/motion-fx";
+import { LAYOUT_SHELL_PREVIEWS } from "@/library/packs-ext/layout-shells";
+
+const ALL_PREVIEWS: Record<string, ComponentType<ComponentPreviewProps>> = {
+  ...BUTTON_PREVIEWS,
+  ...TOGGLE_PREVIEWS,
+  ...INPUT_PREVIEWS,
+  ...CARD_PREVIEWS,
+  ...NAVIGATION_PREVIEWS,
+  ...FEEDBACK_PREVIEWS,
+  ...BADGE_PREVIEWS,
+  ...TEXT_PREVIEWS,
+  ...OVERLAY_PREVIEWS,
+  ...CURSOR_PREVIEWS,
+  ...MEDIA_PREVIEWS,
+  ...BACKGROUND_PREVIEWS,
+  ...MARQUEE_PREVIEWS,
+  ...METRIC_PREVIEWS,
+  ...SOCIAL_PREVIEWS,
+  ...TIMELINE_PREVIEWS,
+  ...CALLOUT_PREVIEWS,
+  ...DIVIDER_PREVIEWS,
+  ...SLIDER_PREVIEWS,
+  ...PICKER_PREVIEWS,
+  ...CHART_PREVIEWS,
+  ...TABLE_PREVIEWS,
+  ...CODE_PREVIEWS,
+  ...MEDIA_PLAYER_PREVIEWS,
+  ...COMMERCE_PREVIEWS,
+  ...EDITOR_PREVIEWS,
+  ...DASHBOARD_PREVIEWS,
+  ...ONBOARDING_PREVIEWS,
+  ...MOTION_FX_PREVIEWS,
+  ...LAYOUT_SHELL_PREVIEWS,
+};
+
+export const ALL_LIBRARY_COMPONENTS: readonly LibraryComponentDef[] =
+  ALL_COMPONENT_META.map((meta) => {
+    const preview = ALL_PREVIEWS[meta.slug];
+    if (!preview) {
+      throw new Error(`Missing preview component for slug: ${meta.slug}`);
+    }
+    return { ...meta, preview };
+  });
+
+const BY_SLUG = new Map<string, LibraryComponentDef>(
+  ALL_LIBRARY_COMPONENTS.map((item) => [item.slug, item]),
+);
+
+const BY_CATEGORY = new Map<CategoryId, LibraryComponentDef[]>();
+for (const item of ALL_LIBRARY_COMPONENTS) {
+  const bucket = BY_CATEGORY.get(item.category);
+  if (bucket) bucket.push(item);
+  else BY_CATEGORY.set(item.category, [item]);
+}
+
+export function getComponentBySlug(slug: string): LibraryComponentDef | undefined {
+  return BY_SLUG.get(slug);
+}
+
+export function getComponentsByCategory(category: CategoryId): readonly LibraryComponentDef[] {
+  return BY_CATEGORY.get(category) ?? [];
+}
+
+export {
+  ALL_COMPONENT_META,
+  CORE_COMPONENT_META,
+  getCategoryCount,
+  getComponentMetaBySlug,
+};

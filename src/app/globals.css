@@ -1,0 +1,243 @@
+@import "tailwindcss";
+@import "../library/runtime.css";
+
+:root {
+  color-scheme: dark;
+  --background: #08080a;
+  --stage: #050507;
+  --surface: #0e0e11;
+  --surface-elevated: #16161b;
+  --border: #23232b;
+  --border-strong: #32323e;
+  --foreground: #f2f0ec;
+  --muted-foreground: #9d9a94;
+  --accent: #f2f0ec;
+  --accent-subtle: #1d1d24;
+  --signal: #8fa2ff;
+  --danger: #f06464;
+  --success: #52c48c;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --fx-radius-scale: 8px;
+  --fx-speed-scale: 1;
+}
+
+html[data-font-preset="sans"] .font-serif {
+  font-family: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+html[data-font-preset="mono"] .font-serif {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-stage: var(--stage);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-signal: var(--signal);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  a {
+    cursor: pointer;
+  }
+}
+
+/* Composite-only scroll reveal primitives */
+.vx-reveal {
+  transition-property: transform, opacity, clip-path;
+  transition-duration: 620ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.vx-reveal[data-reveal="rise"][data-shown="false"] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.vx-reveal[data-reveal="clip"][data-shown="false"] {
+  opacity: 0.25;
+  clip-path: inset(0 0 10% 0 round 12px);
+  transform: translateY(10px);
+}
+
+.vx-reveal[data-reveal="settle"][data-shown="false"] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.vx-reveal[data-shown="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  clip-path: inset(0 0 0% 0 round 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .vx-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Precision instrument button press feedback */
+.flux-press {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.flux-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Precision fader input */
+input[type="range"].flux-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].flux-slider:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+input[type="range"].flux-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+
+input[type="range"].flux-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  margin-top: -5px;
+  background: var(--foreground);
+  border: 2px solid var(--surface);
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  input[type="range"].flux-slider:hover::-webkit-slider-thumb {
+    transform: scale(1.18);
+    background: var(--signal);
+  }
+}
+
+input[type="range"].flux-slider::-moz-range-track {
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+
+input[type="range"].flux-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--foreground);
+  border: 2px solid var(--surface);
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+
+/* Subtle darkroom scrollbars inside Studio panels */
+.flux-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.flux-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.flux-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.flux-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+
+@keyframes flux-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.flux-enter {
+  animation: flux-enter 560ms var(--ease-out) both;
+}
+
+.flux-enter-delay-1 {
+  animation-delay: 70ms;
+}
+
+.flux-enter-delay-2 {
+  animation-delay: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flux-enter,
+  .flux-enter-delay-1,
+  .flux-enter-delay-2 {
+    animation: none;
+  }
+
+  .flux-press:active:not(:disabled) {
+    transform: none;
+  }
+}
