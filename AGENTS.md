@@ -1,84 +1,43 @@
-# AGENTS.md — FLUX Studio Development Rules
+# AGENTS.md — Vexel UI Development Rules
 
 This file is mandatory reading for every AI agent and engineer working in this repository.
 
 ## Project Summary
 
-FLUX Studio is a browser-based generative art platform built with Next.js App Router, React, TypeScript (strict mode), Tailwind CSS, shadcn/ui, Motion, GSAP, Canvas 2D (+ Web Workers / OffscreenCanvas), Zustand, Zod, Neon PostgreSQL, Drizzle ORM, and OpenAuth by SST.
+**Vexel UI** is a darkroom animated UI component library and generative Canvas 2D studio built with Next.js App Router, React, TypeScript (strict mode), Tailwind CSS v4, Zustand, Zod, Drizzle ORM, and Neon PostgreSQL.
 
-**Current Phase:** Phase 0 — Foundation & Documentation (rendering engine and authentication are intentionally NOT implemented yet).
+- **656 structurally distinct UI components** across **30 categories** (`src/library/`).
+- **Animate-UI-style Docs Workbench** (`/components` and `/components/[slug]`) + paginated Grid View (`/components?view=grid`).
+- **Global Theme Studio** (`src/stores/theme-store.ts`, `src/components/theme-customizer.tsx`).
+- **Canvas 2D Background Studio** (`/studio` & `/presets`, framework-independent `src/engine/`).
+- **Legal & Documentation Pages** (`/docs`, `/about`, `/changelog`, `/privacy`, `/terms`, `/cookies`, `/license`, `/security`).
 
 ## Mandatory Rules
 
-1. **Read before modifying.** Read this file and the relevant documents in `/docs` before changing any feature or contract.
-2. **Preserve the approved stack.** Never replace OpenAuth (no Better Auth, Auth.js, Clerk, etc.), Drizzle ORM, Neon PostgreSQL, Next.js App Router, Tailwind CSS, or Zod without explicit written approval.
-3. **Minimal dependencies.** Do not install unnecessary packages or multiple libraries for identical purposes.
-4. **No fake functionality.** Do not create placeholder buttons, stubs, or interactions that appear functional but do nothing.
-5. **No mock data in production paths.** Use real validated server queries; keep test fixtures strictly inside `tests/`.
-6. **No dynamic code execution.** Never use `eval`, `new Function`, or execute user-provided JavaScript or untrusted SVG markup.
-7. **Server-only secrets.** Never expose `DATABASE_URL`, `APP_SESSION_SECRET`, `APP_ENCRYPTION_KEY`, `OPENAUTH_CLIENT_SECRET`, or provider credentials to Client Components or `NEXT_PUBLIC_*` variables.
-8. **Never bypass auth or ownership checks.** Every protected operation follows: Validate Input -> Authenticate Session -> Resolve Internal User -> Authorize Resource -> Execute -> Return Minimal Typed Result.
-9. **Accessibility over decoration.** Respect `prefers-reduced-motion`, keyboard navigation, focus states, ARIA semantics, and WCAG AA contrast.
-10. **Intentional creative design.** Build a minimal, dark editorial creative-tool aesthetic—never generic AI dashboard templates.
-11. **Strict TypeScript.** Maintain `strict: true`, `noUncheckedIndexedAccess: true`, explicit error handling, and Zod validation at every external boundary (API inputs, Server Action inputs, env vars, imported JSON, persisted JSONB configs).
-12. **Test major features.** Add Vitest unit/integration tests and Playwright + axe-core E2E tests as features land.
-13. **Keep docs synchronized.** Update the corresponding `/docs/*.md` file and `CHANGELOG.md` whenever architecture, schema, API, or rendering contracts change.
-14. **Never silently alter contracts.** Do not modify database schemas, OpenAuth subject/session contracts, or `ArtworkConfig` contracts without documenting the migration path and updating callers.
-15. **Do not apply production migrations from unreviewed code.** Keep Neon branches separated (`development`, `preview`, `production`).
+1. **Read before modifying.** Read this file and inspect affected modules before editing.
+2. **Zero color clones.** Do not inflate component counts with color-swapped duplicates; parameterize color, speed, duration, easing, and radius inside the Configurator and Theme Studio.
+3. **Minimal dependencies.** Do not install unnecessary packages or duplicate libraries.
+4. **No fake functionality.** No placeholder buttons, dead controls, or mock production data.
+5. **No dynamic code execution.** Never use `eval`, `new Function`, or `dangerouslySetInnerHTML` with untrusted markup.
+6. **Server-only secrets.** Never expose `DATABASE_URL`, `APP_SESSION_SECRET`, `APP_ENCRYPTION_KEY`, `OPENAUTH_CLIENT_SECRET`, or provider credentials to Client Components or `NEXT_PUBLIC_*`.
+7. **Accessibility & composite motion.** Respect `prefers-reduced-motion`, keyboard navigation, focus states, valid HTML5 nesting (no `<div>`/`<p>` inside `<button>`), and composite-only transitions (never `transition: all` / `transition-all`).
+8. **Strict TypeScript.** Maintain `strict: true`, `noUncheckedIndexedAccess: true`, and Zod validation at external boundaries.
+9. **Keep `src/engine/` pure.** Zero React, Next.js, or database imports inside `src/engine/`.
+10. **Verify every change.** Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` before claiming completion.
+11. **Preserve stable storage keys.** Keep existing `localStorage` keys (`flux-ui:theme:v1`, `flux-studio:local-drafts:v1`) intact unless a migration path is provided.
+12. **Do not apply production database migrations** from unreviewed code.
 
-## Architecture Boundaries
+## Architecture Map
 
-- **`auth-server/`** — Independent OpenAuth OAuth 2.0 authorization server (`@openauthjs/openauth`). Must NOT be bundled into Next.js if its runtime/storage requirements diverge. Uses separate durable KV storage (never `MemoryStorage` in production).
-- **`src/app/`** — Next.js App Router pages, layouts, metadata, and Route Handlers (`src/app/api/`). Thin entry points only.
-- **`src/actions/`** — Server Actions for internal authenticated mutations. No business logic inside React components.
-- **`src/dal/`** — Server-only Data Access Layer using Drizzle ORM. All queries must enforce ownership/visibility scoping.
-- **`src/services/`** — Server-side domain logic (user resolution, session management, encryption, project lifecycle, export orchestration).
-- **`src/schemas/`** — Zod schemas for environment variables, API/action payloads, and versioned artwork configurations.
-- **`src/db/`** — Drizzle client (`index.ts`) and schema (`schema.ts`). Never import in Client Components.
-- **`src/engine/`** — Framework-independent generative rendering engine (zero React imports).
-- **`src/features/`** — Feature modules (`studio/`, `projects/`, `presets/`, `gallery/`, `auth/`).
-- **`src/components/`** — Shared UI primitives (`ui/` for shadcn/ui) and layout components.
-- **`src/stores/`** — Zustand client UI state (never store auth tokens in client state or browser storage).
-- **`src/lib/`** — Shared utilities and server-only helpers (`env.ts`, `utils.ts`).
-
-## Required Workflow for Every Task
-
-1. Read `AGENTS.md`.
-2. Read the relevant `/docs/*.md` files.
-3. Inspect the existing implementation and affected modules.
-4. State a concise implementation plan before coding.
-5. Implement the smallest complete change that satisfies the task.
-6. Run verification checks:
-   - `npm run typecheck`
-   - `npm run lint`
-   - `npm test` (once tests exist)
-   - `npm run build`
-7. Fix any regressions introduced.
-8. Update docs when decisions or contracts change.
-9. Report modified files, commands run, verification results, and unresolved issues.
-
-Never claim a feature or check passed unless you actually ran and verified it.
-
-## Priority Rule
-
-Prioritize the working generative rendering engine and creative editor (Phases 2–3) over decorative landing-page animations.
-
-## Documentation Map
-
-| File | Purpose |
-| --- | --- |
-| `docs/01-PRODUCT-REQUIREMENTS.md` | Product scope, MVP vs Post-MVP, personas, success metrics |
-| `docs/02-UI-UX-DESIGN-SYSTEM.md` | Visual identity, tokens, screens, Studio layout, accessibility |
-| `docs/03-SYSTEM-ARCHITECTURE.md` | High-level system architecture, module boundaries, data flow |
-| `docs/04-DATABASE-SCHEMA.md` | Neon PostgreSQL + Drizzle schema, constraints, indexes, migrations |
-| `docs/05-OPENAUTH-INTEGRATION.md` | Two-component OpenAuth server + Next.js client & opaque session design |
-| `docs/06-SECURITY-THREAT-MODEL.md` | Threats, trust boundaries, controls, CSP/headers, security test plan |
-| `docs/07-RENDERING-ENGINE.md` | Framework-agnostic rendering pipeline, algorithms, `ArtworkConfig` |
-| `docs/08-ANIMATION-SPECIFICATION.md` | Motion vs GSAP vs Lenis rules, reduced motion, cleanup |
-| `docs/09-API-SPECIFICATION.md` | Server Actions, Route Handlers, request/response & error contracts |
-| `docs/10-TESTING-STRATEGY.md` | Unit, integration, E2E, accessibility, performance, security tests |
-| `docs/11-DEPLOYMENT-OPERATIONS.md` | Vercel, OpenAuth server, Neon branches, env vars, observability |
-| `docs/12-IMPLEMENTATION-ROADMAP.md` | Phased plan (0–8), dependencies, acceptance criteria |
+- `src/app/` — Next.js App Router pages, legal/docs routes, `sitemap.ts`, `robots.ts`, `not-found.tsx`, `error.tsx`, `loading.tsx`, and `/api/health`.
+- `src/library/` — 656 unique components across 30 categories (`packs/` core 18 categories + `packs-ext/` 12 categories), server-safe metadata (`catalog-meta.ts`, `extended-meta.ts`, `packs-ext-meta.ts`), `codegen.ts`, and `runtime.css`.
+- `src/engine/` — Framework-independent Canvas 2D rendering engine (`flow-field`, `particles`, `waves`), PRNG, scheduler, PNG/JSON export, and standalone codegen.
+- `src/features/` — Feature modules (`library/`, `studio/`, `presets/`).
+- `src/components/` — Shared layout chrome (`site-header`, `site-footer`, `legal-page-shell`, `theme-customizer`, `viewport-stage`, `scroll-progress-rail`, `scroll-reveal`, `canvas-preview`).
+- `src/stores/` — Zustand stores (`studio-store.ts`, `theme-store.ts`).
+- `src/db/` & `drizzle/` — Drizzle ORM schema and local SQL migration (Neon PostgreSQL ready).
+- `src/schemas/` & `src/lib/` — Zod validation schemas, env helpers, local draft persistence, utilities.
+- `tests/unit/` — Vitest unit suites (library uniqueness/AST/codegen, engine boundary, background codegen, env, schema, theme).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

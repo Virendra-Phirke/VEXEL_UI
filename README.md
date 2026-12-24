@@ -1,41 +1,176 @@
-# FLUX Studio
+<p align="center">
+  <img src="public/images/vexel-hero-banner.jpg" alt="Vexel UI — Darkroom animated UI component library and generative Canvas 2D studio" width="100%" />
+</p>
 
-FLUX Studio is a browser-based generative art platform built with Next.js App Router, React, TypeScript (strict mode), Tailwind CSS, Canvas 2D (+ planned Web Workers / OffscreenCanvas / optional WebGL), Zustand, Zod, Neon PostgreSQL, Drizzle ORM, and OpenAuth by SST.
+<h1 align="center">Vexel UI</h1>
 
-> **Project Status:** **Phase 0 — Foundation & Documentation.**  
-> The rendering engine (`src/engine/`) and OpenAuth integration (`auth-server/`, `src/app/api/auth/`) are intentionally not implemented yet pending review of this foundation.
+<p align="center">
+  <strong>656 distinct, GPU-composited animated UI components across 30 categories — paired with a live docs workbench, global Theme Studio, and deterministic Canvas 2D background studio.</strong>
+</p>
 
-## Documentation
+<p align="center">
+  <img alt="Components" src="https://img.shields.io/badge/components-656%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Categories" src="https://img.shields.io/badge/categories-30-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-f2f0ec?style=flat-square&labelColor=0e0f14" />
+  <img alt="React" src="https://img.shields.io/badge/React-19.3-f2f0ec?style=flat-square&labelColor=0e0f14" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-52c48c?style=flat-square&labelColor=0e0f14" />
+  <img alt="Reduced Motion" src="https://img.shields.io/badge/a11y-reduced--motion%20ready-52c48c?style=flat-square&labelColor=0e0f14" />
+</p>
 
-Start with [AGENTS.md](AGENTS.md), then review the architecture specs in [`docs/`](docs/):
+---
 
-1. [Product Requirements](docs/01-PRODUCT-REQUIREMENTS.md)
-2. [UI/UX Design System](docs/02-UI-UX-DESIGN-SYSTEM.md)
-3. [System Architecture](docs/03-SYSTEM-ARCHITECTURE.md)
-4. [Database Schema](docs/04-DATABASE-SCHEMA.md)
-5. [OpenAuth Integration](docs/05-OPENAUTH-INTEGRATION.md)
-6. [Security Threat Model](docs/06-SECURITY-THREAT-MODEL.md)
-7. [Rendering Engine](docs/07-RENDERING-ENGINE.md)
-8. [Animation Specification](docs/08-ANIMATION-SPECIFICATION.md)
-9. [API Specification](docs/09-API-SPECIFICATION.md)
-10. [Testing Strategy](docs/10-TESTING-STRATEGY.md)
-11. [Deployment & Operations](docs/11-DEPLOYMENT-OPERATIONS.md)
-12. [Implementation Roadmap](docs/12-IMPLEMENTATION-ROADMAP.md)
+## Overview
 
-## Quick Commands
+**Vexel UI** is a darkroom editorial UI component library and creative toolkit built for smooth, zero-bloat web interfaces. Unlike catalogs that pad their numbers with color-swapped duplicates, **every single one of the 656 entries has its own distinct structure, layout, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
 
-```bash
-npm install
-npm run dev          # Local development server
-npm run typecheck    # TypeScript strict check
-npm run lint         # ESLint
-npm test             # Vitest unit tests
-npm run build        # Production build
-npm run db:generate  # Generate Drizzle SQL migrations (local)
+### Highlights
+
+- **656 structurally distinct components** spanning 30 curated categories.
+- **Docs Workbench (`/components` & `/components/[slug]`)** featuring a persistent category sidebar, live obsidian preview stage, replay/configure/fullscreen controls, XSS-safe syntax-highlighted code panel, props & motion tables, `Copy page` dropdown, and `←` / `→` keyboard navigation.
+- **Paginated Grid Catalog (`/components?view=grid`)** with instant search (`/` shortcut), trigger filters, and shared `IntersectionObserver` off-screen animation pausing.
+- **Global Theme Studio** accessible from the header on every page — 8 dark/light presets, custom accent/surface pickers, radius scale, motion speed scale (`0×` instant pause), heading font switcher, and copyable `:root` CSS variables.
+- **Canvas 2D BG Studio (`/studio` & `/presets`)** with deterministic seeded **Flow Field**, **Particle System**, and **Wave Generator** algorithms, high-res PNG/JSON export, local browser drafts, and zero-dependency React, Vanilla JS, and HTML background code export.
+- **Strict Motion & Safety Discipline** — composite-only animations (`transform`, `opacity`, `clip-path`, `stroke-dashoffset`), zero `transition: all`, zero `eval`/`new Function`, valid HTML5 `<button>` nesting enforced by AST tests, and automatic `prefers-reduced-motion` support.
+- **Complete Site Routes** — `/`, `/components`, `/components/[slug]`, `/studio`, `/presets`, `/docs`, `/about`, `/changelog`, `/privacy`, `/terms`, `/cookies`, `/license`, `/security`, `/sitemap.xml`, `/robots.txt`, plus custom `404`, error boundary, and loading states.
+
+---
+
+## Docs Workbench Preview
+
+<p align="center">
+  <img src="public/images/vexel-workbench-preview.jpg" alt="Concept visual illustrating the Vexel UI darkroom documentation workbench with left sidebar, radial dial preview stage, replay/config controls, and syntax-highlighted TSX snippet" width="100%" />
+</p>
+
+<sub>Concept visual illustrating the Vexel UI docs workbench layout: collapsible category sidebar, centered live preview stage with replay/config controls, and syntax-highlighted TSX/CSS code output below.</sub>
+
+---
+
+## Component Catalog (656 Unique Across 30 Categories)
+
+| Category | Count | Highlights |
+| --- | ---: | --- |
+| **Buttons & CTAs** | 12 | Magnetic Pull, Border Beam, Hold to Confirm, Shimmer Sweep, Tactile Keycap |
+| **Toggles & Checks** | 10 | Spring Switch, Morph Checkbox, Sun / Moon Flip, Segmented Pill, Heart Pop |
+| **Inputs & Forms** | 10 | Floating Label, OTP Slots, Expanding Search, Tag Chips, Password Meter |
+| **Cards & Surfaces** | 10 | 3D Tilt Card, Spotlight Border, 3D Flip Plate, Stacked Deck, Foil Reflect |
+| **Navigation & Tabs** | 10 | Clip-Path Tabs, Sliding Pill Tabs, Magnify Dock, Indicator Rail, Command Trigger |
+| **Loaders & Feedback** | 10 | Orbital Dots, Harmonic Bar Wave, Arc Gauge, Radar Sweep, Skeleton Shimmer |
+| **Badges & Chips** | 9 | Live Beacon, Beam Outline Pill, Keycap Pair, Avatar Halo, Corner Ribbon |
+| **Kinetic Typography** | 10 | Cipher Scramble, Word Cycle, Blur Reveal, Circular Text, Stagger Fade |
+| **Overlays & Accordions** | 8 | Grid Accordion, Origin Popover, Slide Drawer, Modal, Toast Stack |
+| **Pointer & Spatial FX** | 7 | Hairline Crosshair, Elastic Drag Handle, Spotlight Mask, Parallax Stack |
+| **Media & Reveals** | 6 | Compare Slider Clip, Zoom Loupe, Shutter Frame, Tilt Gallery |
+| **Ambient Surfaces** | 6 | Pulse Dot Grid, Aurora Gradient, Hairline Mesh, Generative Canvas Portal |
+| **Marquees & Tickers** | 8 | Dual-direction Logo Ticker, Vertical Stream, Tape Marquee |
+| **Metrics & Data** | 8 | Spark Bar Tile, KPI Delta Counter, Uptime Strip, Mini Gauges |
+| **Avatars & Social** | 8 | Avatar Stack Fan, Presence Rings, Reaction Bars, Profile Mention |
+| **Lists & Timelines** | 8 | Animated Node Beam, Activity Feed, Command Rows, Step Connectors |
+| **Alerts & Callouts** | 8 | Status Banners, Inline Notices, Dropzones, Empty-State Plates |
+| **Dividers & Chrome** | 8 | Traveling Beam Divider, Tick Rulers, Corner Marks, Window Chrome |
+| **Sliders & Dials** | 40 | Bipolar Fader, Dual Range, Radial Knob, 3-Band EQ, Kelvin Strip, Aperture Scale |
+| **Pickers & Selectors** | 40 | Calendar Grid, Clock Face, Swatch Matrix, Aspect Ratios, Easing Curves, 9-Point Anchor |
+| **Charts & Plots** | 40 | Radar, Hex Radar, Candlestick, OHLC, Heatmap, Waffle, Treemap, Marimekko, Box-Whisker |
+| **Tables & Data Rows** | 40 | Sortable Header, Diff Hunk, Bulk Action Bar, Permission Matrix, Seat Map, Ticker Row |
+| **Code & Dev Tools** | 40 | Diff Hunk, JSON Tree, Terminal Prompt, JWT Segments, Hex Dump, Fold Gutter, Coverage |
+| **Audio & Players** | 40 | Spinning Vinyl, Cassette Reels, Waveform Scrubber, 10-Band EQ, Drum Sequencer, Piano |
+| **Commerce & Pricing** | 40 | Add-to-Cart Morph, Size Pills, Free-Ship Meter, Seat Calc, Perforated Receipt, Drop Clock |
+| **Editor Toolbars** | 40 | Formatting Strip, Table Insert Grid, Bezier Handles, Gradient Stops, Layer Rows, Rulers |
+| **App & Dashboards** | 40 | Workspace Switcher, Pomodoro Ring, Habit Grid, CPU Gauge, Feature Flag, Health Matrix |
+| **Onboarding & Flows** | 40 | Setup Checklist, Tour Beacon, OAuth Row, NPS Scale, Backup Codes, Changelog Card |
+| **Kinetic Motion FX** | 50 | Newton Cradle, Double Helix, Domino Cascade, ECG Stroke, Isometric Cube, Morph Blob |
+| **Layouts & Shells** | 50 | Split Pane, Bento 2+1, Masonry Frame, Mobile 4-Up Tabs, Pull Quote Rail, Masthead |
+| **Total** | **656** | **30 categories · 0 color clones** |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js `16.5` (App Router, Turbopack), React `19.3` |
+| Language | TypeScript `5.9` (`strict: true`, `noUncheckedIndexedAccess: true`) |
+| Styling | Tailwind CSS `4.3` + custom GPU-composited keyframes (`src/library/runtime.css`) |
+| Typography | `Instrument Serif`, `Instrument Sans`, `JetBrains Mono` (via `next/font/google`) |
+| State & Validation | Zustand `5.1`, Zod `4.6` |
+| Icons | Lucide React |
+| Graphics Engine | Framework-independent Canvas 2D (`src/engine/`) with Mulberry32 PRNG & typed spatial hash buffers |
+| Data Layer (Ready) | Drizzle ORM `0.45` + Neon PostgreSQL (`src/db/`, local migration in `drizzle/`) |
+| Testing | Vitest `5.1` (AST boundary guards, uniqueness checks, codegen validation, theme & env tests) |
+
+---
+
+## Project Structure
+
+```text
+├── public/images/          # README & brand visuals
+├── drizzle/                # Generated SQL migrations (Neon PostgreSQL)
+├── src/
+│   ├── app/                # Next.js App Router pages, legal/docs routes, SEO & API health
+│   ├── components/         # SiteHeader, SiteFooter, ThemeCustomizer, ViewportStage, scroll primitives
+│   ├── db/                 # Drizzle ORM client & schema
+│   ├── engine/             # Pure Canvas 2D rendering engine (zero React imports)
+│   ├── features/
+│   │   ├── library/        # Docs Workbench, sidebar, syntax highlighter, catalog, landing sections
+│   │   ├── presets/        # Curated procedural background plates
+│   │   └── studio/         # Canvas 2D BG Studio workspace & export dialogs
+│   ├── lib/                # Env helpers, local draft storage, reduced-motion hook, utilities
+│   ├── library/
+│   │   ├── packs/          # 18 core component preview packs (156 components)
+│   │   ├── packs-ext/      # 12 extended component preview packs (500 components)
+│   │   ├── catalog-meta.ts # Combined server-safe metadata (656 entries)
+│   │   ├── codegen.ts      # Parameterized TSX + CSS snippet generator
+│   │   ├── registry.ts     # Client preview lookup registry
+│   │   └── runtime.css     # Composite-only keyframe & reduced-motion runtime
+│   ├── schemas/            # Zod schemas (artwork configs & env validation)
+│   └── stores/             # Zustand client stores (studio & theme)
+├── tests/unit/             # Vitest test suites
+├── AGENTS.md               # Repository engineering rules
+├── CHANGELOG.md            # Release history
+├── CONTRIBUTING.md         # Contribution guide
+├── SECURITY.md             # Security posture & disclosure policy
+└── package.json
 ```
 
-> Do not run database migrations against production until reviewed. See [docs/04-DATABASE-SCHEMA.md](docs/04-DATABASE-SCHEMA.md).
+---
+
+## Getting Started
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Start local development server
+npm run dev
+```
+
+Open **http://localhost:3000** (or pass `-- --port 3005` if port `3000` is busy).
+
+### Verification Commands
+
+```bash
+npm run typecheck    # next typegen && tsc --noEmit
+npm run lint         # ESLint across repository
+npm test             # Vitest unit, AST, and codegen suites
+npm run build        # Production Next.js build
+npm run db:check     # Validate Drizzle schema config
+```
+
+### Environment Variables
+
+No environment variables are required to run Vexel UI, browse all 656 components, customize themes, or use the Canvas 2D BG Studio locally. If configuring optional database or auth services later, copy `.env.example` to `.env.local` and supply server-only credentials (never commit `.env.local`).
+
+---
+
+## Documentation & Policies
+
+- [Contributing Guide](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [Development Rules](AGENTS.md)
+- In-app routes: `/docs`, `/about`, `/changelog`, `/privacy`, `/terms`, `/cookies`, `/license`, `/security`
+
+---
 
 ## License
 
-TBD (proprietary or open-source license to be confirmed by project owner).
+Exported TSX/CSS snippets and generated Canvas 2D background artwork are free to use and modify in personal and commercial projects. See the in-app `/license` page for full details and open-source dependency attributions.
