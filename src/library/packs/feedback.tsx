@@ -218,6 +218,73 @@ function UploadArrowLoader({ config }: ComponentPreviewProps) {
   );
 }
 
+function PrismReticleLoader({ config }: ComponentPreviewProps) {
+  const accent = readStr(config, "accent", "#8fa2ff");
+  const speed = Math.max(0.25, readNum(config, "speed", 1));
+  const label = readStr(config, "label", "Calibrating");
+  const spinDur = Math.round(1150 / speed);
+  const revDur = Math.round(2200 / speed);
+  const outerDur = Math.round(9000 / speed);
+  const orbitDur = Math.round(1600 / speed);
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex flex-col items-center justify-center gap-3 text-foreground"
+    >
+      <div aria-hidden="true" className="relative flex h-16 w-16 items-center justify-center">
+        <span
+          style={{
+            background: `radial-gradient(circle, ${accent}44 0%, transparent 68%)`,
+            animation: `vx-loader-pulse ${Math.round(1800 / speed)}ms ease-in-out infinite`,
+          }}
+          className="absolute inset-0 rounded-full"
+        />
+        <span
+          style={{ animation: `vx-loader-spin ${outerDur}ms linear infinite` }}
+          className="absolute inset-0 rounded-full border border-dashed border-border-strong"
+        />
+        <span
+          style={{
+            background: `conic-gradient(from 0deg, transparent 0deg, transparent 210deg, ${accent} 340deg, var(--foreground) 360deg)`,
+            WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px))",
+            mask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px))",
+            animation: `vx-loader-spin ${spinDur}ms cubic-bezier(0.55,0.12,0.35,0.88) infinite`,
+          }}
+          className="absolute inset-1 rounded-full"
+        />
+        <span
+          style={{
+            borderTopColor: accent,
+            borderBottomColor: accent,
+            animation: `vx-loader-spin-rev ${revDur}ms linear infinite`,
+          }}
+          className="absolute inset-2.5 rounded-full border border-transparent"
+        />
+        <span
+          style={{ animation: `vx-loader-spin ${orbitDur}ms linear infinite` }}
+          className="absolute inset-1"
+        >
+          <span
+            style={{ backgroundColor: accent, boxShadow: `0 0 10px ${accent}` }}
+            className="absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full"
+          />
+        </span>
+        <span
+          style={{
+            borderColor: accent,
+            animation: `vx-loader-core ${Math.round(2100 / speed)}ms ease-in-out infinite`,
+          }}
+          className="h-2.5 w-2.5 rotate-45 rounded-[2px] border bg-foreground"
+        />
+      </div>
+      <span className="font-mono text-[9px] tracking-[0.18em] text-muted-foreground uppercase">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 export const FEEDBACK_PREVIEWS: Record<string, ComponentType<ComponentPreviewProps>> = {
   "orbital-dots-loader": OrbitalDots,
   "bar-wave-loader": BarWave,
@@ -229,4 +296,5 @@ export const FEEDBACK_PREVIEWS: Record<string, ComponentType<ComponentPreviewPro
   "radar-sweep-loader": RadarSweep,
   "check-draw-success": CheckDrawLoader,
   "upload-arrow-loader": UploadArrowLoader,
+  "prism-reticle-loader": PrismReticleLoader,
 };

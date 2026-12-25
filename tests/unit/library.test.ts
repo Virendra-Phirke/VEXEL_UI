@@ -33,10 +33,10 @@ function getSyntaxDiagnostics(source: string, fileName: string): ts.Diagnostic[]
   );
 }
 
-describe("Vexel UI unique component library (1,439 bespoke components)", () => {
-  it("contains 1,439 unique, distinct components across all 59 categories with zero duplicates", () => {
+describe("Vexel UI unique component library (1,440 bespoke components)", () => {
+  it("contains 1,440 unique, distinct components across all 59 categories with zero duplicates", () => {
     expect(LIBRARY_CATEGORIES.length).toBe(59);
-    expect(CORE_COMPONENT_META.length).toBe(108);
+    expect(CORE_COMPONENT_META.length).toBe(109);
     expect(EXTENDED_COMPONENT_META.length).toBe(48);
     expect(PACKS_EXT_META.length).toBe(500);
     expect(DOODLES_COMPONENT_META.length).toBe(320);
@@ -44,7 +44,7 @@ describe("Vexel UI unique component library (1,439 bespoke components)", () => {
     expect(PACKS_EXTRA_META.length).toBe(120);
     expect(PACKS_PORTFOLIO_META.length).toBe(64);
     expect(PACKS_SUITE_META.length).toBe(39);
-    expect(ALL_COMPONENT_META.length).toBe(1439);
+    expect(ALL_COMPONENT_META.length).toBe(1440);
 
     const slugs = new Set<string>();
     const names = new Set<string>();
@@ -166,7 +166,7 @@ describe("Vexel UI unique component library (1,439 bespoke components)", () => {
     }
   });
 
-  it("generates syntactically valid, reduced-motion-safe TSX and CSS for all 1,439 components", () => {
+  it("generates syntactically valid, reduced-motion-safe TSX and CSS for all 1,440 components", () => {
     for (const item of ALL_COMPONENT_META) {
       const snippet = generateComponentSnippet(item, item.defaults);
       expect(getSyntaxDiagnostics(snippet.tsx, snippet.filename)).toEqual([]);

@@ -707,6 +707,17 @@ export const CORE_COMPONENT_META: readonly LibraryComponentMeta[] = [
     controls: LOOP_CONTROLS,
   },
   {
+    slug: "prism-reticle-loader",
+    name: "Optical Prism Reticle",
+    category: "feedback",
+    description: "Vexel UI's signature concentric reticle loader with conic sweep, counter-ring, orbiting node, and rotating core.",
+    trigger: "loop",
+    properties: ["transform", "opacity"],
+    tags: ["loader", "prism", "reticle", "splash", "brand"],
+    defaults: { label: "Calibrating", accent: "#8fa2ff", speed: 1, intensity: 1 },
+    controls: [LABEL_FIELD, ...LOOP_CONTROLS],
+  },
+  {
     slug: "live-beacon-badge",
     name: "Live Beacon",
     category: "badges",
