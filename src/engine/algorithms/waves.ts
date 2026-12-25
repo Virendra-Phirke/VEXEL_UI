@@ -79,12 +79,13 @@ export class WaveGeneratorAlgorithm implements GenerativeAlgorithm {
   private rebuildStyleCache(config: WavesConfig): void {
     this.paletteRgb = config.palette.map(parseHexColor);
     const layers = config.parameters.particleCount;
+    const fillOpacity = config.parameters.fillOpacity ?? 0.07;
     this.fillStyles = new Array(layers);
     this.strokeStyles = new Array(layers);
     for (let layer = 0; layer < layers; layer++) {
       const t = layers === 1 ? 0.5 : layer / (layers - 1);
       const color = samplePaletteRgb(this.paletteRgb, t);
-      const fillAlpha = 0.035 + (1 - Math.abs(t - 0.5) * 2) * 0.035;
+      const fillAlpha = fillOpacity * (0.5 + (1 - Math.abs(t - 0.5) * 2) * 0.5);
       const strokeAlpha = 0.34 + 0.56 * Math.sin(t * Math.PI * 0.85 + 0.15);
       this.fillStyles[layer] = rgbToRgbaString(color, fillAlpha);
       this.strokeStyles[layer] = rgbToRgbaString(color, strokeAlpha);
@@ -109,8 +110,11 @@ export class WaveGeneratorAlgorithm implements GenerativeAlgorithm {
     const resFactor = this.resFactor;
     const segments = this.segments;
     const invSegments = 1 / segments;
-    const topMargin = this.height * 0.14;
-    const span = this.height * 0.72;
+    const verticalSpan = this.config.parameters.verticalSpan ?? 0.72;
+    const phaseSpread = this.config.parameters.phaseSpread ?? 0.35;
+    const renderMode = this.config.parameters.renderMode ?? "hybrid";
+    const topMargin = this.height * ((1 - verticalSpan) * 0.5);
+    const span = this.height * verticalSpan;
     const baseAmp = amplitude * resFactor * 0.7;
     const pointsX = this.pointsX;
     const pointsY = this.pointsY;
@@ -124,7 +128,7 @@ export class WaveGeneratorAlgorithm implements GenerativeAlgorithm {
     for (let layer = 0; layer < layers; layer++) {
       const t = layers === 1 ? 0.5 : layer / (layers - 1);
       const baseY = topMargin + t * span;
-      const phase = this.elapsed * (0.65 + t * 0.55) + this.phaseOffsets[layer]! * 0.35;
+      const phase = this.elapsed * (0.65 + t * 0.55) + this.phaseOffsets[layer]! * phaseSpread;
       const freq = (1.6 + t * 1.4) * scale;
       const freq2pi = Math.PI * 2 * freq;
       const freq4pi = Math.PI * 4 * freq * 0.63;
@@ -145,26 +149,30 @@ export class WaveGeneratorAlgorithm implements GenerativeAlgorithm {
         pointsY[s] = baseY + (harmonic + organic) * baseAmp * envelope;
       }
 
-      // Fill translucent horizon wash behind the contour first, then replay cached vertices
-      ctx.beginPath();
-      ctx.moveTo(pointsX[0]!, pointsY[0]!);
-      for (let s = 1; s <= segments; s++) {
-        ctx.lineTo(pointsX[s]!, pointsY[s]!);
+      if (renderMode !== "lines") {
+        // Fill translucent horizon wash behind the contour first
+        ctx.beginPath();
+        ctx.moveTo(pointsX[0]!, pointsY[0]!);
+        for (let s = 1; s <= segments; s++) {
+          ctx.lineTo(pointsX[s]!, pointsY[s]!);
+        }
+        ctx.lineTo(this.width, this.height);
+        ctx.lineTo(0, this.height);
+        ctx.closePath();
+        ctx.fillStyle = this.fillStyles[layer]!;
+        ctx.fill();
       }
-      ctx.lineTo(this.width, this.height);
-      ctx.lineTo(0, this.height);
-      ctx.closePath();
-      ctx.fillStyle = this.fillStyles[layer]!;
-      ctx.fill();
 
-      ctx.beginPath();
-      ctx.moveTo(pointsX[0]!, pointsY[0]!);
-      for (let s = 1; s <= segments; s++) {
-        ctx.lineTo(pointsX[s]!, pointsY[s]!);
+      if (renderMode !== "filled") {
+        ctx.beginPath();
+        ctx.moveTo(pointsX[0]!, pointsY[0]!);
+        for (let s = 1; s <= segments; s++) {
+          ctx.lineTo(pointsX[s]!, pointsY[s]!);
+        }
+        ctx.strokeStyle = this.strokeStyles[layer]!;
+        ctx.lineWidth = Math.max(0.6, strokeWidth * resFactor * (0.72 + t * 0.45));
+        ctx.stroke();
       }
-      ctx.strokeStyle = this.strokeStyles[layer]!;
-      ctx.lineWidth = Math.max(0.6, strokeWidth * resFactor * (0.72 + t * 0.45));
-      ctx.stroke();
     }
   }
 

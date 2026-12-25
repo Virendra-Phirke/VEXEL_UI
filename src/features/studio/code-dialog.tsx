@@ -18,21 +18,10 @@ interface CodeDialogProps {
 }
 
 const FORMAT_OPTIONS: readonly { id: CodeFormat; label: string; hint: string }[] = [
-  {
-    id: "react",
-    label: "React / Next.js",
-    hint: "Self-contained <FluxBackground /> component with cleanup and reduced-motion support.",
-  },
-  {
-    id: "vanilla",
-    label: "Vanilla JS",
-    hint: "Zero-dependency ES module exporting mountFluxBackground(canvas) -> dispose.",
-  },
-  {
-    id: "html",
-    label: "HTML Embed",
-    hint: "Drop-in page with full inline styles and script — works with no build step.",
-  },
+  { id: "react", label: "React / Next.js", hint: "Self-contained component with cleanup and optional Finish FX overlays." },
+  { id: "vanilla", label: "Vanilla JS", hint: "Zero-dependency ES module exporting mountFluxBackground(canvas) -> dispose." },
+  { id: "html", label: "HTML Embed", hint: "Drop-in page with full inline styles and script — no build step required." },
+  { id: "json", label: "JSON Config", hint: "Portable validated config you can re-import anytime by dropping onto the canvas." },
 ];
 
 export function CodeDialog({ open, onClose, config, title }: CodeDialogProps) {
@@ -54,6 +43,11 @@ function CodeDialogContent({
 }: Omit<CodeDialogProps, "open">) {
   const [format, setFormat] = useState<CodeFormat>("react");
   const [placement, setPlacement] = useState<BackgroundPlacement>("fixed");
+  const [componentName, setComponentName] = useState(
+    title.includes("Untitled") ? "FluxBackground" : `${title}Background`,
+  );
+  const [includeFx, setIncludeFx] = useState(true);
+  const [respectReducedMotion, setRespectReducedMotion] = useState(true);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
 
@@ -70,13 +64,14 @@ function CodeDialogContent({
       generateBackgroundCode(config, {
         format,
         placement,
-        componentName: title.includes("Untitled") ? "FluxBackground" : `${title}Background`,
+        componentName,
+        includeFx,
+        respectReducedMotion,
       }),
-    [config, format, placement, title],
+    [config, format, placement, componentName, includeFx, respectReducedMotion],
   );
 
-  const activeHint =
-    FORMAT_OPTIONS.find((opt) => opt.id === format)?.hint ?? "";
+  const activeHint = FORMAT_OPTIONS.find((opt) => opt.id === format)?.hint ?? "";
 
   const handleCopy = async () => {
     setCopyError(null);
@@ -128,15 +123,11 @@ function CodeDialogContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="code-dialog-title"
-        className="flex max-h-[88svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
+        className="flex max-h-[90svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
       >
-        {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
           <div>
-            <h2
-              id="code-dialog-title"
-              className="font-serif text-2xl font-normal text-foreground"
-            >
+            <h2 id="code-dialog-title" className="font-serif text-2xl font-normal text-foreground">
               Copy background code
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -157,7 +148,7 @@ function CodeDialogContent({
           </button>
         </div>
 
-        {/* Controls */}
+        {/* Format Tabs & Placement */}
         <div className="flex flex-col gap-3 border-b border-border bg-surface-elevated/40 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div role="tablist" aria-label="Code output format" className="flex flex-wrap gap-1.5">
             {FORMAT_OPTIONS.map((opt) => {
@@ -186,7 +177,7 @@ function CodeDialogContent({
             })}
           </div>
 
-          {format !== "vanilla" && (
+          {format !== "vanilla" && format !== "json" && (
             <div
               role="group"
               aria-label="Background positioning"
@@ -222,9 +213,44 @@ function CodeDialogContent({
           )}
         </div>
 
+        {/* Granular export options */}
+        {format !== "json" && (
+          <div className="flex flex-wrap items-center gap-4 border-b border-border px-6 py-2.5 text-xs">
+            {format === "react" && (
+              <label className="flex items-center gap-2 text-muted-foreground">
+                <span className="font-mono text-[10px] uppercase">Name</span>
+                <input
+                  type="text"
+                  value={componentName}
+                  onChange={(e) => setComponentName(e.target.value)}
+                  className="h-7 w-40 rounded border border-border bg-stage px-2 font-mono text-[11px] text-foreground focus:border-signal focus:outline-none"
+                />
+              </label>
+            )}
+            <label className="flex cursor-pointer items-center gap-1.5 text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={includeFx}
+                onChange={(e) => setIncludeFx(e.target.checked)}
+                className="accent-signal"
+              />
+              <span>Include Finish FX</span>
+            </label>
+            <label className="flex cursor-pointer items-center gap-1.5 text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={respectReducedMotion}
+                onChange={(e) => setRespectReducedMotion(e.target.checked)}
+                className="accent-signal"
+              />
+              <span>Respect reduced motion</span>
+            </label>
+          </div>
+        )}
+
         <p className="border-b border-border px-6 py-2 text-xs text-muted-foreground">
           {activeHint}{" "}
-          {placement === "container" && format !== "vanilla"
+          {placement === "container" && format !== "vanilla" && format !== "json"
             ? "Parent element needs position: relative."
             : null}
         </p>
@@ -237,19 +263,15 @@ function CodeDialogContent({
         </div>
 
         {copyError && (
-          <p
-            role="alert"
-            className="border-t border-danger/40 bg-danger/10 px-6 py-2 text-xs text-danger"
-          >
+          <p role="alert" className="border-t border-danger/40 bg-danger/10 px-6 py-2 text-xs text-danger">
             {copyError}
           </p>
         )}
 
-        {/* Footer actions */}
+        {/* Footer */}
         <div className="flex flex-col gap-3 border-t border-border bg-surface px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <span className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase tabular-nums">
-            {result.filename} · {result.lineCount} lines ·{" "}
-            {(result.bytes / 1024).toFixed(1)} KB
+            {result.filename} · {result.lineCount} lines · {(result.bytes / 1024).toFixed(1)} KB
           </span>
 
           <div className="flex items-center gap-2">

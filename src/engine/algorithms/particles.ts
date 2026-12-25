@@ -8,7 +8,7 @@ import {
   type RgbColor,
 } from "@/engine/color";
 
-const MAX_LINKS_PER_PARTICLE = 5;
+const MAX_LINKS_PER_PARTICLE = 8;
 const MAX_LINKABLE_PARTICLES = 1600;
 
 export class ParticleSystemAlgorithm implements GenerativeAlgorithm {
@@ -235,6 +235,9 @@ export class ParticleSystemAlgorithm implements GenerativeAlgorithm {
     if (!this.ctx || !this.config) return;
     const ctx = this.ctx;
     const { particleCount, scale, linkDistance, trailFade } = this.config.parameters;
+    const maxLinks = Math.min(MAX_LINKS_PER_PARTICLE, Math.max(1, this.config.parameters.maxLinks ?? 5));
+    const nodeShape = this.config.parameters.nodeShape ?? "circle";
+    const linkWidth = this.config.parameters.linkWidth ?? 0.7;
 
     if (this.needsInitialFill) {
       this.fillBackground(1);
@@ -290,11 +293,11 @@ export class ParticleSystemAlgorithm implements GenerativeAlgorithm {
         const minX = Math.max(0, gx - 1);
         const maxX = Math.min(cols - 1, gx + 1);
 
-        for (let cy = minY; cy <= maxY && linksForPoint < MAX_LINKS_PER_PARTICLE; cy++) {
+        for (let cy = minY; cy <= maxY && linksForPoint < maxLinks; cy++) {
           const rowOffset = cy * cols;
-          for (let cx = minX; cx <= maxX && linksForPoint < MAX_LINKS_PER_PARTICLE; cx++) {
+          for (let cx = minX; cx <= maxX && linksForPoint < maxLinks; cx++) {
             let j = gridHead[rowOffset + cx]!;
-            while (j !== -1 && linksForPoint < MAX_LINKS_PER_PARTICLE) {
+            while (j !== -1 && linksForPoint < maxLinks) {
               if (j > i) {
                 const dx = xArr[j]! - xi;
                 const dy = yArr[j]! - yi;
@@ -314,7 +317,7 @@ export class ParticleSystemAlgorithm implements GenerativeAlgorithm {
         }
       }
 
-      ctx.lineWidth = Math.max(0.5, 0.7 * resFactor);
+      ctx.lineWidth = Math.max(0.3, linkWidth * resFactor);
       for (let tier = 0; tier < 3; tier++) {
         const count = tierCounts[tier]!;
         if (count === 0) continue;
@@ -354,8 +357,18 @@ export class ParticleSystemAlgorithm implements GenerativeAlgorithm {
         const r = this.radius[idx]! * rMult;
         const px = this.x[idx]!;
         const py = this.y[idx]!;
-        ctx.moveTo(px + r, py);
-        ctx.arc(px, py, r, 0, Math.PI * 2);
+        if (nodeShape === "square") {
+          ctx.rect(px - r, py - r, r * 2, r * 2);
+        } else if (nodeShape === "diamond") {
+          ctx.moveTo(px, py - r * 1.25);
+          ctx.lineTo(px + r * 1.05, py);
+          ctx.lineTo(px, py + r * 1.25);
+          ctx.lineTo(px - r * 1.05, py);
+          ctx.closePath();
+        } else {
+          ctx.moveTo(px + r, py);
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+        }
         idx = colorNext[idx]!;
       }
       ctx.fill();

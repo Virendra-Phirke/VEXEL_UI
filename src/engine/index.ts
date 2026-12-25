@@ -15,6 +15,14 @@ export {
 } from "@/engine/codegen";
 export { createPrng, SeededNoise2D } from "@/engine/prng";
 export {
+  buildFinishCssFilter,
+  buildMirrorCssTransform,
+  compositeFinishedCanvas,
+  DEFAULT_FINISH_FX,
+  isDefaultFinishFx,
+  resolveFinishFx,
+} from "@/engine/finish";
+export {
   interpolateRgb,
   isLightColor,
   parseHexColor,
@@ -25,5 +33,9 @@ export type {
   AlgorithmDefinition,
   EngineMetrics,
   GenerativeAlgorithm,
+  ParameterGroup,
+  ParameterRangeDescriptor,
+  ParameterSelectDescriptor,
   ParameterSliderDescriptor,
+  ParameterToggleDescriptor,
 } from "@/engine/types";

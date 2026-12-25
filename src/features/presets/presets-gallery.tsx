@@ -57,7 +57,7 @@ export function PresetsGallery() {
                   : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
               )}
             >
-              {algo.name} ({count})
+              {algo.shortName} ({count})
             </button>
           );
         })}
@@ -74,7 +74,7 @@ export function PresetsGallery() {
                 config={preset.config}
                 width={440}
                 height={330}
-                steps={preset.category === "waves" ? 20 : 64}
+                steps={preset.category === "flow-field" || preset.category === "particles" ? 64 : 20}
                 label={`${preset.name} generative preset preview`}
                 className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.02]"
               />
@@ -101,7 +101,7 @@ export function PresetsGallery() {
                     {preset.config.palette.slice(0, 5).map((hex) => (
                       <span
                         key={hex}
-                        className="h-3 w-3 rounded-full border border-white/15"
+                        className="h-3 w-3 rounded-full border border-border-strong"
                         style={{ backgroundColor: hex }}
                       />
                     ))}

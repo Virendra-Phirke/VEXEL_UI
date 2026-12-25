@@ -63,15 +63,44 @@ describe("color and filename utilities", () => {
 });
 
 describe("artwork config validation and security limits", () => {
-  it("validates every curated preset and algorithm default config", () => {
+  it("validates every curated preset, all 9 algorithm default configs, and optional finish FX", () => {
+    expect(Object.keys(ALGORITHM_REGISTRY)).toHaveLength(9);
+    expect(STUDIO_PRESETS.length).toBeGreaterThanOrEqual(24);
+    const ids = new Set<string>();
     for (const preset of STUDIO_PRESETS) {
-      expect(artworkConfigSchema.safeParse(preset.config).success).toBe(true);
+      expect(ids.has(preset.id), `duplicate preset id: ${preset.id}`).toBe(false);
+      ids.add(preset.id);
+      expect(artworkConfigSchema.safeParse(preset.config).success, preset.id).toBe(true);
     }
     for (const algo of Object.values(ALGORITHM_REGISTRY)) {
-      expect(artworkConfigSchema.safeParse(algo.createDefaultConfig()).success).toBe(
-        true,
-      );
+      const def = algo.createDefaultConfig();
+      expect(artworkConfigSchema.safeParse(def).success, algo.id).toBe(true);
+      expect(algo.parameters.length).toBeGreaterThanOrEqual(9);
+      // Confirm legacy configs without optional fx field still validate
+      const withoutFx = { ...def };
+      delete withoutFx.fx;
+      expect(artworkConfigSchema.safeParse(withoutFx).success).toBe(true);
     }
+    // Reject out-of-range FX fields
+    expect(
+      artworkConfigSchema.safeParse({
+        ...STUDIO_PRESETS[0]!.config,
+        fx: {
+          opacity: 2,
+          blendMode: "screen",
+          rotation: 0,
+          blur: 0,
+          contrast: 1,
+          saturate: 1,
+          brightness: 1,
+          vignette: 0,
+          grain: 0,
+          glow: 0,
+          scanlines: 0,
+          mirror: "none",
+        },
+      }).success,
+    ).toBe(false);
   });
 
   it("rejects malicious, oversized, and out-of-bounds JSON imports", () => {

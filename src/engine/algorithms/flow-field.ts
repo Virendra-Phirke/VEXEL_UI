@@ -113,10 +113,11 @@ export class FlowFieldAlgorithm implements GenerativeAlgorithm {
   private rebuildPalette(config: FlowFieldConfig): void {
     this.bgRgb = parseHexColor(config.canvas.background);
     this.paletteRgb = config.palette.map(parseHexColor);
+    const strokeAlpha = config.parameters.strokeAlpha ?? 0.56;
     const bucketCount = Math.max(24, config.palette.length * 6);
     this.paletteBuckets = Array.from({ length: bucketCount }, (_, i) => {
       const color = samplePaletteRgb(this.paletteRgb, i / (bucketCount - 1));
-      return rgbToRgbaString(color, 0.56);
+      return rgbToRgbaString(color, strokeAlpha);
     });
     if (this.bucketHead.length !== bucketCount) {
       this.bucketHead = new Int32Array(bucketCount);
@@ -163,6 +164,8 @@ export class FlowFieldAlgorithm implements GenerativeAlgorithm {
     this.elapsed += dt;
 
     const { scale, speed, noiseStrength, particleCount } = this.config.parameters;
+    const octaves = this.config.parameters.octaves ?? 3;
+    const angleBias = ((this.config.parameters.angleOffset ?? 0) * Math.PI) / 180;
     const timeDrift = this.elapsed * 0.045;
     const driftY = timeDrift * 0.6;
     const stepLength = speed * 1.45 * stepFactor * Math.max(0.75, Math.min(2, this.width / 1000));
@@ -178,7 +181,7 @@ export class FlowFieldAlgorithm implements GenerativeAlgorithm {
       px[i] = cx;
       py[i] = cy;
 
-      const angle = noise.fbm(cx * scale + timeDrift, cy * scale - driftY, 3) * angleMult;
+      const angle = noise.fbm(cx * scale + timeDrift, cy * scale - driftY, octaves) * angleMult + angleBias;
       const nx = cx + Math.cos(angle) * stepLength;
       const ny = cy + Math.sin(angle) * stepLength;
       const nextLife = life[i]! + stepFactor;
@@ -227,7 +230,7 @@ export class FlowFieldAlgorithm implements GenerativeAlgorithm {
     }
 
     const ctx = this.ctx;
-    ctx.lineCap = "round";
+    ctx.lineCap = this.config.parameters.lineCap ?? "round";
     ctx.lineWidth = strokeWidth * this.dprScale;
 
     for (let b = 0; b < bucketCount; b++) {

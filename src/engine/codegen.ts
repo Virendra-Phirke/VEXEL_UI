@@ -1,18 +1,20 @@
+import { artworkConfigSchema, type ArtworkConfig } from "@/schemas/artwork-config";
 import {
-  artworkConfigSchema,
-  type ArtworkConfig,
-  type FlowFieldConfig,
-  type ParticlesConfig,
-  type WavesConfig,
-} from "@/schemas/artwork-config";
+  buildFinishCssFilter,
+  buildMirrorCssTransform,
+  isDefaultFinishFx,
+  resolveFinishFx,
+} from "@/engine/finish";
 
-export type CodeFormat = "react" | "vanilla" | "html";
+export type CodeFormat = "react" | "vanilla" | "html" | "json";
 export type BackgroundPlacement = "fixed" | "container";
 
 export interface GenerateCodeOptions {
   format: CodeFormat;
   placement?: BackgroundPlacement;
   componentName?: string;
+  includeFx?: boolean;
+  respectReducedMotion?: boolean;
 }
 
 export interface GeneratedCodeResult {
@@ -35,7 +37,7 @@ function safeIdentifier(raw: string | undefined): string {
 }
 
 function serializeConfigLiteral(config: ArtworkConfig): string {
-  // Always escape "<" so embedded JSON can never break out of an HTML <script> tag.
+  // Escape "<" so embedded JSON can never break out of an HTML <script> tag.
   return JSON.stringify(config, null, 2).replace(/</g, "\\u003c");
 }
 
@@ -68,21 +70,16 @@ function createNoise2D(seed) {
   for (let i = 0; i < 256; i++) p[i] = i;
   for (let i = 255; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    const tmp = p[i];
-    p[i] = p[j];
-    p[j] = tmp;
+    const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
   }
   const perm = new Uint8Array(512);
   for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
   const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
   const lerp = (a, b, t) => a + (b - a) * t;
   const sample = (x, y) => {
-    const xi = Math.floor(x) & 255;
-    const yi = Math.floor(y) & 255;
-    const xf = x - Math.floor(x);
-    const yf = y - Math.floor(y);
-    const u = fade(xf);
-    const v = fade(yf);
+    const xi = Math.floor(x) & 255, yi = Math.floor(y) & 255;
+    const xf = x - Math.floor(x), yf = y - Math.floor(y);
+    const u = fade(xf), v = fade(yf);
     const gAA = grads[perm[perm[xi] + yi] & 7];
     const gAB = grads[perm[perm[xi] + yi + 1] & 7];
     const gBA = grads[perm[perm[xi + 1] + yi] & 7];
@@ -95,9 +92,7 @@ function createNoise2D(seed) {
     let value = 0, amp = 0.5, freq = 1, norm = 0;
     for (let i = 0; i < octaves; i++) {
       value += sample(x * freq, y * freq) * amp;
-      norm += amp;
-      amp *= 0.5;
-      freq *= 2.02;
+      norm += amp; amp *= 0.5; freq *= 2.02;
     }
     return value / norm;
   };
@@ -112,14 +107,17 @@ function rgba(c, a) {
   return \`rgba(\${c.r}, \${c.g}, \${c.b}, \${Math.max(0, Math.min(1, a)).toFixed(3)})\`;
 }
 
+function isLightHex(hex) {
+  const c = parseHex(hex);
+  return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255 > 0.55;
+}
+
 function samplePalette(palette, t) {
   if (palette.length <= 1) return palette[0] || { r: 242, g: 240, b: 236 };
   const w = ((t % 1) + 1) % 1;
   const s = w * (palette.length - 1);
-  const i = Math.floor(s);
-  const f = s - i;
-  const a = palette[i];
-  const b = palette[Math.min(i + 1, palette.length - 1)];
+  const i = Math.floor(s), f = s - i;
+  const a = palette[i], b = palette[Math.min(i + 1, palette.length - 1)];
   return {
     r: Math.round(a.r + (b.r - a.r) * f),
     g: Math.round(a.g + (b.g - a.g) * f),
@@ -127,12 +125,7 @@ function samplePalette(palette, t) {
   };
 }`;
 
-  const rendererBody =
-    config.algorithm === "flow-field"
-      ? buildFlowFieldRunner(config)
-      : config.algorithm === "particles"
-        ? buildParticlesRunner(config)
-        : buildWavesRunner(config);
+  const rendererBody = getRendererRunner(config.algorithm);
 
   return `${sharedHelpers}
 
@@ -142,430 +135,430 @@ const WARMUP_STEPS = ${warmup};
 ${rendererBody}`;
 }
 
-function buildFlowFieldRunner(_config: FlowFieldConfig): string {
-  void _config;
-  return `function createRenderer(canvas, config) {
+function getRendererRunner(algorithm: ArtworkConfig["algorithm"]): string {
+  switch (algorithm) {
+    case "flow-field":
+      return `function createRenderer(canvas, config) {
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) return { update() {}, render() {}, resize() {} };
-
   const TAU = Math.PI * 2;
   const noise = createNoise2D(config.seed);
   const rand = createPrng(config.seed ^ 0x9e3779b9);
   const bgRgb = parseHex(config.canvas.background);
   const paletteRgb = config.palette.map(parseHex);
+  const strokeAlpha = config.parameters.strokeAlpha ?? 0.56;
+  const octaves = config.parameters.octaves ?? 3;
+  const angleBias = ((config.parameters.angleOffset ?? 0) * Math.PI) / 180;
   const bucketCount = Math.max(24, config.palette.length * 6);
-  const buckets = Array.from({ length: bucketCount }, (_, i) =>
-    rgba(samplePalette(paletteRgb, i / (bucketCount - 1)), 0.56),
-  );
-
+  const buckets = Array.from({ length: bucketCount }, (_, i) => rgba(samplePalette(paletteRgb, i / (bucketCount - 1)), strokeAlpha));
   const count = config.parameters.particleCount;
-  const x = new Float32Array(count);
-  const y = new Float32Array(count);
-  const px = new Float32Array(count);
-  const py = new Float32Array(count);
-  const life = new Float32Array(count);
-  const maxLife = new Float32Array(count);
-  const colorIdx = new Uint16Array(count);
-
-  let width = Math.max(1, canvas.width);
-  let height = Math.max(1, canvas.height);
-  let elapsed = 0;
-  let needsFill = true;
-
+  const x = new Float32Array(count), y = new Float32Array(count), px = new Float32Array(count), py = new Float32Array(count);
+  const life = new Float32Array(count), maxLife = new Float32Array(count), colorIdx = new Uint16Array(count);
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0, needsFill = true;
   const spawn = (i, randomAge) => {
-    const sx = rand() * width;
-    const sy = rand() * height;
-    const ml = 70 + rand() * 190;
-    x[i] = px[i] = sx;
-    y[i] = py[i] = sy;
-    maxLife[i] = ml;
-    life[i] = randomAge ? rand() * ml : 0;
-    const norm = ((sx / width) * 0.65 + (sy / height) * 0.35 + rand() * 0.14) % 1;
-    colorIdx[i] = Math.min(bucketCount - 1, Math.max(0, Math.floor(norm * bucketCount)));
+    const sx = rand() * width, sy = rand() * height, ml = 70 + rand() * 190;
+    x[i] = px[i] = sx; y[i] = py[i] = sy; maxLife[i] = ml; life[i] = randomAge ? rand() * ml : 0;
+    colorIdx[i] = Math.min(bucketCount - 1, Math.max(0, Math.floor((((sx / width) * 0.65 + (sy / height) * 0.35 + rand() * 0.14) % 1) * bucketCount)));
   };
-
   for (let i = 0; i < count; i++) spawn(i, true);
-
-  const fillBg = (alpha) => {
-    ctx.fillStyle = alpha >= 1 ? config.canvas.background : rgba(bgRgb, alpha);
-    ctx.fillRect(0, 0, width, height);
-  };
-
+  const fillBg = (a) => { ctx.fillStyle = a >= 1 ? config.canvas.background : rgba(bgRgb, a); ctx.fillRect(0, 0, width, height); };
   fillBg(1);
-
   return {
     update(dt) {
-      const clamped = Math.min(Math.max(dt, 0.001), 0.05);
-      const stepFactor = clamped * 60;
-      elapsed += clamped;
+      const clamped = Math.min(Math.max(dt, 0.001), 0.05), sf = clamped * 60; elapsed += clamped;
       const { scale, speed, noiseStrength } = config.parameters;
-      const drift = elapsed * 0.045;
-      const stepLen = speed * 1.45 * stepFactor * Math.max(0.75, Math.min(2, width / 1000));
+      const drift = elapsed * 0.045, stepLen = speed * 1.45 * sf * Math.max(0.75, Math.min(2, width / 1000));
       for (let i = 0; i < count; i++) {
-        const cx = x[i];
-        const cy = y[i];
-        px[i] = cx;
-        py[i] = cy;
-        const angle = noise(cx * scale + drift, cy * scale - drift * 0.6, 3) * TAU * noiseStrength;
-        const nx = cx + Math.cos(angle) * stepLen;
-        const ny = cy + Math.sin(angle) * stepLen;
-        const nextLife = life[i] + stepFactor;
-        if (nextLife >= maxLife[i] || nx < -4 || nx > width + 4 || ny < -4 || ny > height + 4) {
-          spawn(i, false);
-        } else {
-          x[i] = nx;
-          y[i] = ny;
-          life[i] = nextLife;
-        }
+        const cx = x[i], cy = y[i]; px[i] = cx; py[i] = cy;
+        const ang = noise(cx * scale + drift, cy * scale - drift * 0.6, octaves) * TAU * noiseStrength + angleBias;
+        const nx = cx + Math.cos(ang) * stepLen, ny = cy + Math.sin(ang) * stepLen, nl = life[i] + sf;
+        if (nl >= maxLife[i] || nx < -4 || nx > width + 4 || ny < -4 || ny > height + 4) spawn(i, false);
+        else { x[i] = nx; y[i] = ny; life[i] = nl; }
       }
     },
     render() {
-      if (needsFill) {
-        fillBg(1);
-        needsFill = false;
-      } else {
-        fillBg(config.parameters.trailFade);
-      }
-      const dprScale = Math.max(1, width / Math.max(1, canvas.clientWidth || width));
-      ctx.lineCap = "round";
-      ctx.lineWidth = config.parameters.strokeWidth * Math.min(dprScale, 2);
+      if (needsFill) { fillBg(1); needsFill = false; } else fillBg(config.parameters.trailFade);
+      ctx.lineCap = config.parameters.lineCap ?? "round";
+      ctx.lineWidth = config.parameters.strokeWidth * Math.min(2, Math.max(1, width / Math.max(1, canvas.clientWidth || width)));
       const lists = Array.from({ length: bucketCount }, () => []);
-      for (let i = 0; i < count; i++) {
-        const dx = x[i] - px[i];
-        const dy = y[i] - py[i];
-        if (dx * dx + dy * dy < 0.01) continue;
-        lists[colorIdx[i]].push(i);
-      }
+      for (let i = 0; i < count; i++) if ((x[i] - px[i]) ** 2 + (y[i] - py[i]) ** 2 >= 0.01) lists[colorIdx[i]].push(i);
       for (let b = 0; b < bucketCount; b++) {
-        const list = lists[b];
-        if (!list.length) continue;
-        ctx.beginPath();
-        ctx.strokeStyle = buckets[b];
-        for (let j = 0; j < list.length; j++) {
-          const idx = list[j];
-          ctx.moveTo(px[idx], py[idx]);
-          ctx.lineTo(x[idx], y[idx]);
-        }
+        if (!lists[b].length) continue;
+        ctx.beginPath(); ctx.strokeStyle = buckets[b];
+        for (let j = 0; j < lists[b].length; j++) { const idx = lists[b][j]; ctx.moveTo(px[idx], py[idx]); ctx.lineTo(x[idx], y[idx]); }
         ctx.stroke();
       }
     },
-    resize(nextW, nextH) {
-      const w = Math.max(1, Math.floor(nextW));
-      const h = Math.max(1, Math.floor(nextH));
+    resize(nw, nh) {
+      const w = Math.max(1, Math.floor(nw)), h = Math.max(1, Math.floor(nh));
       if (w === width && h === height) return;
-      const sx = w / width;
-      const sy = h / height;
-      width = w;
-      height = h;
-      canvas.width = w;
-      canvas.height = h;
-      for (let i = 0; i < count; i++) {
-        x[i] = px[i] = x[i] * sx;
-        y[i] = py[i] = y[i] * sy;
-      }
+      const sx = w / width, sy = h / height; width = w; height = h; canvas.width = w; canvas.height = h;
+      for (let i = 0; i < count; i++) { x[i] = px[i] = x[i] * sx; y[i] = py[i] = y[i] * sy; }
       needsFill = true;
     },
   };
 }`;
-}
 
-function buildParticlesRunner(_config: ParticlesConfig): string {
-  void _config;
-  return `function createRenderer(canvas, config) {
+    case "particles":
+      return `function createRenderer(canvas, config) {
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) return { update() {}, render() {}, resize() {} };
-
   const noise = createNoise2D(config.seed ^ 0x517cc1b7);
   const rand = createPrng(config.seed);
   const bgRgb = parseHex(config.canvas.background);
   const paletteRgb = config.palette.map(parseHex);
   const count = config.parameters.particleCount;
+  const maxLinks = config.parameters.maxLinks ?? 5;
+  const nodeShape = config.parameters.nodeShape ?? "circle";
+  const linkWidth = config.parameters.linkWidth ?? 0.7;
   const colorCount = Math.max(12, paletteRgb.length * 3);
-  const dotColors = Array.from({ length: colorCount }, (_, i) =>
-    rgba(samplePalette(paletteRgb, i / Math.max(1, colorCount - 1)), 0.92),
-  );
-
-  const x = new Float32Array(count);
-  const y = new Float32Array(count);
-  const vx = new Float32Array(count);
-  const vy = new Float32Array(count);
-  const radius = new Float32Array(count);
-  const colorIdx = new Uint16Array(count);
-
-  let width = Math.max(1, canvas.width);
-  let height = Math.max(1, canvas.height);
-  let elapsed = 0;
-  let needsFill = true;
-
-  const cx0 = width / 2;
-  const cy0 = height / 2;
+  const dotColors = Array.from({ length: colorCount }, (_, i) => rgba(samplePalette(paletteRgb, i / Math.max(1, colorCount - 1)), 0.92));
+  const x = new Float32Array(count), y = new Float32Array(count), vx = new Float32Array(count), vy = new Float32Array(count);
+  const radius = new Float32Array(count), colorIdx = new Uint16Array(count);
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0, needsFill = true;
   const spread = Math.min(width, height) * 0.48;
   for (let i = 0; i < count; i++) {
     if (rand() < 0.55) {
-      const theta = rand() * Math.PI * 2;
-      const r = spread * (0.2 + Math.sqrt(rand()) * 0.8);
-      x[i] = cx0 + Math.cos(theta) * r;
-      y[i] = cy0 + Math.sin(theta) * r;
-      const tangent = (rand() < 0.5 ? 1 : -1) * (0.25 + rand() * 0.55);
-      vx[i] = -Math.sin(theta) * tangent;
-      vy[i] = Math.cos(theta) * tangent;
-    } else {
-      x[i] = rand() * width;
-      y[i] = rand() * height;
-      vx[i] = (rand() - 0.5) * 0.85;
-      vy[i] = (rand() - 0.5) * 0.85;
-    }
-    radius[i] = 0.7 + Math.pow(rand(), 2) * 2.4;
-    colorIdx[i] = Math.floor(rand() * colorCount);
+      const th = rand() * Math.PI * 2, r = spread * (0.2 + Math.sqrt(rand()) * 0.8), tan = (rand() < 0.5 ? 1 : -1) * (0.25 + rand() * 0.55);
+      x[i] = width / 2 + Math.cos(th) * r; y[i] = height / 2 + Math.sin(th) * r; vx[i] = -Math.sin(th) * tan; vy[i] = Math.cos(th) * tan;
+    } else { x[i] = rand() * width; y[i] = rand() * height; vx[i] = (rand() - 0.5) * 0.85; vy[i] = (rand() - 0.5) * 0.85; }
+    radius[i] = 0.7 + Math.pow(rand(), 2) * 2.4; colorIdx[i] = Math.floor(rand() * colorCount);
   }
-
-  const fillBg = (alpha) => {
-    ctx.fillStyle = alpha >= 1 ? config.canvas.background : rgba(bgRgb, alpha);
-    ctx.fillRect(0, 0, width, height);
-  };
-
+  const fillBg = (a) => { ctx.fillStyle = a >= 1 ? config.canvas.background : rgba(bgRgb, a); ctx.fillRect(0, 0, width, height); };
   fillBg(1);
-
   return {
     update(dt) {
-      const clamped = Math.min(Math.max(dt, 0.001), 0.05);
-      const step = clamped * 60;
-      elapsed += clamped;
-      const { speed, noiseStrength } = config.parameters;
-      const cx = width / 2;
-      const cy = height / 2;
-      const maxSpeed = 2.6 * speed;
+      const clamped = Math.min(Math.max(dt, 0.001), 0.05), step = clamped * 60; elapsed += clamped;
+      const { speed, noiseStrength } = config.parameters; const cx = width / 2, cy = height / 2, maxSpd = 2.6 * speed;
       for (let i = 0; i < count; i++) {
         let px = x[i], py = y[i], pvx = vx[i], pvy = vy[i];
         if (noiseStrength > 0) {
-          const angle = noise(px * 0.0022 + elapsed * 0.06, py * 0.0022 - elapsed * 0.04, 2) * Math.PI * 4;
-          pvx += Math.cos(angle) * noiseStrength * 0.022 * step;
-          pvy += Math.sin(angle) * noiseStrength * 0.022 * step;
+          const ang = noise(px * 0.0022 + elapsed * 0.06, py * 0.0022 - elapsed * 0.04, 2) * Math.PI * 4;
+          pvx += Math.cos(ang) * noiseStrength * 0.022 * step; pvy += Math.sin(ang) * noiseStrength * 0.022 * step;
         }
-        const dx = cx - px;
-        const dy = cy - py;
-        const dist = Math.hypot(dx, dy) + 1;
-        const pull = dist > Math.min(width, height) * 0.42 ? 0.0005 : 0.00004;
-        pvx = (pvx + dx * pull * step) * Math.pow(0.992, step);
-        pvy = (pvy + dy * pull * step) * Math.pow(0.992, step);
-        const mag = Math.hypot(pvx, pvy);
-        if (mag > maxSpeed) {
-          pvx = (pvx / mag) * maxSpeed;
-          pvy = (pvy / mag) * maxSpeed;
-        }
-        px += pvx * speed * step;
-        py += pvy * speed * step;
-        if (px < -12) px = width + 12;
-        if (px > width + 12) px = -12;
-        if (py < -12) py = height + 12;
-        if (py > height + 12) py = -12;
+        const dx = cx - px, dy = cy - py, pull = Math.hypot(dx, dy) + 1 > Math.min(width, height) * 0.42 ? 0.0005 : 0.00004;
+        pvx = (pvx + dx * pull * step) * Math.pow(0.992, step); pvy = (pvy + dy * pull * step) * Math.pow(0.992, step);
+        const mag = Math.hypot(pvx, pvy); if (mag > maxSpd) { pvx = (pvx / mag) * maxSpd; pvy = (pvy / mag) * maxSpd; }
+        px = (px + pvx * speed * step + width + 24) % (width + 24) - 12; py = (py + pvy * speed * step + height + 24) % (height + 24) - 12;
         x[i] = px; y[i] = py; vx[i] = pvx; vy[i] = pvy;
       }
     },
     render() {
-      if (needsFill) {
-        fillBg(1);
-        needsFill = false;
-      } else {
-        fillBg(config.parameters.trailFade);
-      }
-      const resFactor = Math.max(0.75, Math.min(2.2, width / 1000));
-      const maxLink = config.parameters.linkDistance * resFactor;
+      if (needsFill) { fillBg(1); needsFill = false; } else fillBg(config.parameters.trailFade);
+      const rf = Math.max(0.75, Math.min(2.2, width / 1000)), maxLink = config.parameters.linkDistance * rf;
       if (maxLink > 4 && count <= 1600) {
-        const cols = Math.max(1, Math.ceil(width / maxLink));
-        const rows = Math.max(1, Math.ceil(height / maxLink));
+        const cols = Math.max(1, Math.ceil(width / maxLink)), rows = Math.max(1, Math.ceil(height / maxLink));
         const grid = new Map();
         for (let i = 0; i < count; i++) {
-          const gx = Math.min(cols - 1, Math.max(0, Math.floor(x[i] / maxLink)));
-          const gy = Math.min(rows - 1, Math.max(0, Math.floor(y[i] / maxLink)));
-          const key = gy * cols + gx;
-          let list = grid.get(key);
-          if (!list) { list = []; grid.set(key, list); }
-          list.push(i);
+          const key = Math.min(rows - 1, Math.max(0, Math.floor(y[i] / maxLink))) * cols + Math.min(cols - 1, Math.max(0, Math.floor(x[i] / maxLink)));
+          let l = grid.get(key); if (!l) { l = []; grid.set(key, l); } l.push(i);
         }
+        ctx.lineWidth = Math.max(0.3, linkWidth * rf); ctx.beginPath(); ctx.strokeStyle = rgba(paletteRgb[0] || { r: 160, g: 180, b: 255 }, 0.16);
         const maxSq = maxLink * maxLink;
-        const tier2Sq = (maxLink * 0.34) * (maxLink * 0.34);
-        const tier1Sq = (maxLink * 0.67) * (maxLink * 0.67);
-        const primary = paletteRgb[0] || { r: 160, g: 180, b: 255 };
-        const secondary = paletteRgb[Math.min(1, paletteRgb.length - 1)] || primary;
-        const tiers = [[], [], []];
-        const alphas = [0.06, 0.14, 0.28];
         for (let i = 0; i < count; i++) {
-          const xi = x[i], yi = y[i];
-          const gx = Math.min(cols - 1, Math.max(0, Math.floor(xi / maxLink)));
-          const gy = Math.min(rows - 1, Math.max(0, Math.floor(yi / maxLink)));
+          const xi = x[i], yi = y[i], gx = Math.min(cols - 1, Math.max(0, Math.floor(xi / maxLink))), gy = Math.min(rows - 1, Math.max(0, Math.floor(yi / maxLink)));
           let links = 0;
-          for (let oy = -1; oy <= 1 && links < 5; oy++) {
-            const cy = gy + oy;
-            if (cy < 0 || cy >= rows) continue;
-            for (let ox = -1; ox <= 1 && links < 5; ox++) {
-              const cx = gx + ox;
-              if (cx < 0 || cx >= cols) continue;
-              const bucket = grid.get(cy * cols + cx);
-              if (!bucket) continue;
-              for (let k = 0; k < bucket.length && links < 5; k++) {
-                const j = bucket[k];
-                if (j <= i) continue;
-                const dSq = (x[j] - xi) ** 2 + (y[j] - yi) ** 2;
-                if (dSq < maxSq) {
-                  tiers[dSq < tier2Sq ? 2 : dSq < tier1Sq ? 1 : 0].push([i, j]);
-                  links++;
-                }
-              }
+          for (let oy = -1; oy <= 1 && links < maxLinks; oy++) for (let ox = -1; ox <= 1 && links < maxLinks; ox++) {
+            const b = grid.get((gy + oy) * cols + (gx + ox)); if (!b) continue;
+            for (let k = 0; k < b.length && links < maxLinks; k++) {
+              const j = b[k]; if (j <= i) continue;
+              if ((x[j] - xi) ** 2 + (y[j] - yi) ** 2 < maxSq) { ctx.moveTo(xi, yi); ctx.lineTo(x[j], y[j]); links++; }
             }
           }
         }
-        ctx.lineWidth = Math.max(0.5, 0.7 * resFactor);
-        for (let t = 0; t < 3; t++) {
-          if (!tiers[t].length) continue;
-          ctx.beginPath();
-          ctx.strokeStyle = rgba(t === 2 ? secondary : primary, alphas[t]);
-          for (let p = 0; p < tiers[t].length; p++) {
-            const pair = tiers[t][p];
-            ctx.moveTo(x[pair[0]], y[pair[0]]);
-            ctx.lineTo(x[pair[1]], y[pair[1]]);
-          }
-          ctx.stroke();
-        }
+        ctx.stroke();
       }
       const buckets = Array.from({ length: colorCount }, () => []);
       for (let i = 0; i < count; i++) buckets[colorIdx[i]].push(i);
       for (let c = 0; c < colorCount; c++) {
         if (!buckets[c].length) continue;
-        ctx.beginPath();
-        ctx.fillStyle = dotColors[c];
+        ctx.beginPath(); ctx.fillStyle = dotColors[c];
         for (let j = 0; j < buckets[c].length; j++) {
-          const idx = buckets[c][j];
-          const r = radius[idx] * config.parameters.scale * 0.58 * resFactor;
-          ctx.moveTo(x[idx] + r, y[idx]);
-          ctx.arc(x[idx], y[idx], r, 0, Math.PI * 2);
+          const idx = buckets[c][j], r = radius[idx] * config.parameters.scale * 0.58 * rf, px = x[idx], py = y[idx];
+          if (nodeShape === "square") ctx.rect(px - r, py - r, r * 2, r * 2);
+          else if (nodeShape === "diamond") { ctx.moveTo(px, py - r * 1.25); ctx.lineTo(px + r * 1.05, py); ctx.lineTo(px, py + r * 1.25); ctx.lineTo(px - r * 1.05, py); ctx.closePath(); }
+          else { ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, Math.PI * 2); }
         }
         ctx.fill();
       }
     },
-    resize(nextW, nextH) {
-      const w = Math.max(1, Math.floor(nextW));
-      const h = Math.max(1, Math.floor(nextH));
+    resize(nw, nh) {
+      const w = Math.max(1, Math.floor(nw)), h = Math.max(1, Math.floor(nh));
       if (w === width && h === height) return;
-      const sx = w / width;
-      const sy = h / height;
-      width = w;
-      height = h;
-      canvas.width = w;
-      canvas.height = h;
-      for (let i = 0; i < count; i++) {
-        x[i] *= sx;
-        y[i] *= sy;
-      }
+      const sx = w / width, sy = h / height; width = w; height = h; canvas.width = w; canvas.height = h;
+      for (let i = 0; i < count; i++) { x[i] *= sx; y[i] *= sy; }
       needsFill = true;
     },
   };
 }`;
-}
 
-function buildWavesRunner(_config: WavesConfig): string {
-  void _config;
-  return `function createRenderer(canvas, config) {
+    case "waves":
+      return `function createRenderer(canvas, config) {
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) return { update() {}, render() {}, resize() {} };
-
-  const noise = createNoise2D(config.seed);
-  const rand = createPrng(config.seed ^ 0x2545f491);
-  const paletteRgb = config.palette.map(parseHex);
-  const layers = config.parameters.particleCount;
+  const noise = createNoise2D(config.seed), rand = createPrng(config.seed ^ 0x2545f491);
+  const paletteRgb = config.palette.map(parseHex), layers = config.parameters.particleCount;
   const phases = Float32Array.from({ length: layers }, () => rand() * Math.PI * 2);
-
-  const pointsX = new Float32Array(0);
-  let pointsXBuf = pointsX;
-  let pointsYBuf = new Float32Array(0);
-  let segments = 120;
-  let resFactor = 1;
-  let width = Math.max(1, canvas.width);
-  let height = Math.max(1, canvas.height);
-  let elapsed = 0;
-
-  const rebuildCache = () => {
-    resFactor = Math.max(0.65, Math.min(2.2, height / 750));
-    segments = Math.max(80, Math.min(220, Math.floor(width / 6)));
-    pointsXBuf = new Float32Array(segments + 1);
-    pointsYBuf = new Float32Array(segments + 1);
-    for (let s = 0; s <= segments; s++) pointsXBuf[s] = (s / segments) * width;
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  let segs = 120, rf = 1, px = new Float32Array(0), py = new Float32Array(0);
+  const rebuild = () => {
+    rf = Math.max(0.65, Math.min(2.2, height / 750)); segs = Math.max(80, Math.min(220, Math.floor(width / 6)));
+    px = new Float32Array(segs + 1); py = new Float32Array(segs + 1);
+    for (let s = 0; s <= segs; s++) px[s] = (s / segs) * width;
   };
-  rebuildCache();
-
+  rebuild();
   const draw = () => {
     const { scale, noiseStrength, amplitude, strokeWidth } = config.parameters;
-    ctx.fillStyle = config.canvas.background;
-    ctx.fillRect(0, 0, width, height);
-    const invSegments = 1 / segments;
-    const topMargin = height * 0.14;
-    const span = height * 0.72;
-    const baseAmp = amplitude * resFactor * 0.7;
-    const drift = elapsed * 0.12;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-
-    for (let layer = 0; layer < layers; layer++) {
-      const t = layers === 1 ? 0.5 : layer / (layers - 1);
-      const baseY = topMargin + t * span;
-      const color = samplePalette(paletteRgb, t);
-      const phase = elapsed * (0.65 + t * 0.55) + phases[layer] * 0.35;
-      const freq = (1.6 + t * 1.4) * scale;
-
-      for (let s = 0; s <= segments; s++) {
-        const u = s * invSegments;
-        const env = 0.35 + Math.sin(u * Math.PI) * 0.65;
-        const harmonic =
-          Math.sin(u * Math.PI * 2 * freq + phase) * 0.58 +
-          Math.sin(u * Math.PI * 4 * freq * 0.63 - phase * 0.72 + t * 3.1) * 0.28;
-        const organic = noiseStrength > 0
-          ? noise(u * freq * 1.8 + drift, t * 3.4, 2) * noiseStrength * 1.15
-          : 0;
-        pointsYBuf[s] = baseY + (harmonic + organic) * baseAmp * env;
+    const fillOpacity = config.parameters.fillOpacity ?? 0.07, phaseSpread = config.parameters.phaseSpread ?? 0.35;
+    const verticalSpan = config.parameters.verticalSpan ?? 0.72, renderMode = config.parameters.renderMode ?? "hybrid";
+    ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height);
+    const top = height * ((1 - verticalSpan) * 0.5), span = height * verticalSpan, baseAmp = amplitude * rf * 0.7;
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    for (let l = 0; l < layers; l++) {
+      const t = layers === 1 ? 0.5 : l / (layers - 1), baseY = top + t * span, col = samplePalette(paletteRgb, t);
+      const ph = elapsed * (0.65 + t * 0.55) + phases[l] * phaseSpread, freq = (1.6 + t * 1.4) * scale;
+      for (let s = 0; s <= segs; s++) {
+        const u = s / segs, env = 0.35 + Math.sin(u * Math.PI) * 0.65;
+        const harm = Math.sin(u * Math.PI * 2 * freq + ph) * 0.58 + Math.sin(u * Math.PI * 4 * freq * 0.63 - ph * 0.72 + t * 3.1) * 0.28;
+        py[s] = baseY + (harm + (noiseStrength > 0 ? noise(u * freq * 1.8 + elapsed * 0.12, t * 3.4, 2) * noiseStrength * 1.15 : 0)) * baseAmp * env;
       }
-
-      ctx.beginPath();
-      ctx.moveTo(pointsXBuf[0], pointsYBuf[0]);
-      for (let s = 1; s <= segments; s++) ctx.lineTo(pointsXBuf[s], pointsYBuf[s]);
-      ctx.lineTo(width, height);
-      ctx.lineTo(0, height);
-      ctx.closePath();
-      ctx.fillStyle = rgba(color, 0.035 + (1 - Math.abs(t - 0.5) * 2) * 0.035);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(pointsXBuf[0], pointsYBuf[0]);
-      for (let s = 1; s <= segments; s++) ctx.lineTo(pointsXBuf[s], pointsYBuf[s]);
-      ctx.strokeStyle = rgba(color, 0.34 + 0.56 * Math.sin(t * Math.PI * 0.85 + 0.15));
-      ctx.lineWidth = Math.max(0.6, strokeWidth * resFactor * (0.72 + t * 0.45));
-      ctx.stroke();
+      if (renderMode !== "lines") {
+        ctx.beginPath(); ctx.moveTo(px[0], py[0]); for (let s = 1; s <= segs; s++) ctx.lineTo(px[s], py[s]);
+        ctx.lineTo(width, height); ctx.lineTo(0, height); ctx.closePath();
+        ctx.fillStyle = rgba(col, fillOpacity * (0.5 + (1 - Math.abs(t - 0.5) * 2) * 0.5)); ctx.fill();
+      }
+      if (renderMode !== "filled") {
+        ctx.beginPath(); ctx.moveTo(px[0], py[0]); for (let s = 1; s <= segs; s++) ctx.lineTo(px[s], py[s]);
+        ctx.strokeStyle = rgba(col, 0.34 + 0.56 * Math.sin(t * Math.PI * 0.85 + 0.15));
+        ctx.lineWidth = Math.max(0.6, strokeWidth * rf * (0.72 + t * 0.45)); ctx.stroke();
+      }
     }
   };
-
   draw();
+  return { accumulates: false, update(dt) { elapsed += Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; rebuild(); draw(); } };
+}`;
 
+    case "aurora-mesh":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const rand = createPrng(config.seed ^ 0xa3c59ac3), paletteRgb = config.palette.map(parseHex);
+  const count = config.parameters.orbCount;
+  const orbs = Array.from({ length: count }, (_, i) => {
+    const th = (i / count) * Math.PI * 2 + rand() * 0.65, ring = 0.22 + rand() * 0.34;
+    return { cx: 0.5 + Math.cos(th) * ring, cy: 0.5 + Math.sin(th) * ring, ax: 0.08 + rand() * 0.16, ay: 0.08 + rand() * 0.16, fx: 0.25 + rand() * 0.45, fy: 0.22 + rand() * 0.42, px: rand() * Math.PI * 2, py: rand() * Math.PI * 2, rs: 0.72 + rand() * 0.56, col: samplePalette(paletteRgb, count <= 1 ? 0 : i / (count - 1)) };
+  });
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  const draw = () => {
+    const { orbRadius, softness, spread, intensity, wobble } = config.parameters;
+    const blend = config.parameters.blendStyle ?? (isLightHex(config.canvas.background) ? "source-over" : "screen");
+    const sheen = config.parameters.sheen ?? 0.22, maxDim = Math.max(width, height);
+    ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = blend;
+    for (const o of orbs) {
+      const ws = 1 + wobble * 0.28 * Math.sin(elapsed * 0.7 + o.px);
+      const x = (0.5 + (o.cx - 0.5) * (0.45 + spread * 0.9) + Math.sin(elapsed * o.fx + o.px) * o.ax * spread) * width;
+      const y = (0.5 + (o.cy - 0.5) * (0.45 + spread * 0.9) + Math.cos(elapsed * o.fy + o.py) * o.ay * spread) * height;
+      const r = Math.max(12, maxDim * orbRadius * o.rs * ws), a = Math.min(1, 0.52 * intensity);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(o.col, a)); g.addColorStop(Math.max(0.01, (1 - softness) * 0.55), rgba(o.col, a * 0.72)); g.addColorStop(0.68, rgba(o.col, a * 0.2)); g.addColorStop(1, rgba(o.col, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (sheen > 0.01) {
+      ctx.globalCompositeOperation = isLightHex(config.canvas.background) ? "source-over" : "lighter";
+      const bx = (0.5 + Math.sin(elapsed * 0.22) * 0.28) * width, t = orbs[0].col;
+      const sg = ctx.createLinearGradient(bx - width * 0.35, 0, bx + width * 0.35, height);
+      sg.addColorStop(0, rgba(t, 0)); sg.addColorStop(0.5, rgba(t, sheen * 0.14)); sg.addColorStop(1, rgba(t, 0));
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, width, height);
+    }
+    ctx.globalCompositeOperation = "source-over";
+  };
+  draw();
+  return { accumulates: false, update(dt) { elapsed += Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
+
+    case "voronoi-cells":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const rand = createPrng(config.seed ^ 0x6c8e9cf5), bg = parseHex(config.canvas.background), paletteRgb = config.palette.map(parseHex);
+  const n = config.parameters.cellCount;
+  const sx = new Float32Array(n), sy = new Float32Array(n), svx = new Float32Array(n), svy = new Float32Array(n), sr = new Uint8Array(n), sg = new Uint8Array(n), sb = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    sx[i] = rand(); sy[i] = rand(); const a = rand() * Math.PI * 2, sp = 0.04 + rand() * 0.09; svx[i] = Math.cos(a) * sp; svy[i] = Math.sin(a) * sp;
+    const c = samplePalette(paletteRgb, n <= 1 ? 0 : i / (n - 1)); sr[i] = c.r; sg[i] = c.g; sb[i] = c.b;
+  }
+  const off = document.createElement("canvas"), oCtx = off.getContext("2d");
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), bw = 160, bh = 120, img = null;
+  const rebuild = () => {
+    const scale = Math.min(0.45, Math.max(0.15, config.parameters.resolution ?? 0.24)), ratio = height / Math.max(1, width);
+    bw = Math.max(64, Math.min(280, Math.round(width * scale))); bh = Math.max(48, Math.min(Math.round(280 * ratio), Math.round(bw * ratio)));
+    off.width = bw; off.height = bh; img = oCtx.createImageData(bw, bh);
+  };
+  rebuild();
+  const draw = () => {
+    const { edgeSharpness, edgeGlow, contrast } = config.parameters;
+    const metric = config.parameters.metric ?? "euclidean", style = config.parameters.cellStyle ?? "stained", invS = 1 / Math.max(0.005, edgeSharpness), asp = bw / Math.max(1, bh), d = img.data;
+    for (let py = 0; py < bh; py++) for (let px = 0; px < bw; px++) {
+      const ux = ((px + 0.5) / bw) * asp, uy = (py + 0.5) / bh; let d1 = 1e9, d2 = 1e9, k = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = ux - sx[i] * asp, dy = uy - sy[i];
+        const dist = metric === "manhattan" ? (Math.abs(dx) + Math.abs(dy)) * 0.72 : metric === "chebyshev" ? Math.max(Math.abs(dx), Math.abs(dy)) : Math.sqrt(dx * dx + dy * dy);
+        if (dist < d1) { d2 = d1; d1 = dist; k = i; } else if (dist < d2) d2 = dist;
+      }
+      const edge = Math.max(0, 1 - (d2 - d1) * invS), depth = Math.max(0, Math.min(1, 1 - d1 * 2.2 * contrast)), o = (py * bw + px) * 4;
+      const mix = style === "ridge" ? edge * edge * edgeGlow + depth * 0.14 : style === "crystal" ? Math.min(1.25, 0.28 + Math.pow(d2 - d1, 0.55) * 1.2 * contrast + edge * edge * edgeGlow) : 0.26 + depth * 0.56;
+      const glowAdd = style === "stained" ? edge * edgeGlow * 120 : 0;
+      d[o] = Math.min(255, Math.max(0, bg.r + (sr[k] - bg.r) * mix + glowAdd)); d[o + 1] = Math.min(255, Math.max(0, bg.g + (sg[k] - bg.g) * mix + glowAdd)); d[o + 2] = Math.min(255, Math.max(0, bg.b + (sb[k] - bg.b) * mix + glowAdd)); d[o + 3] = 255;
+    }
+    oCtx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, width, height);
+  };
+  draw();
   return {
     accumulates: false,
     update(dt) {
-      elapsed += Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed;
+      const s = Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed;
+      for (let i = 0; i < n; i++) {
+        sx[i] += svx[i] * s; sy[i] += svy[i] * s;
+        if (sx[i] < 0 || sx[i] > 1) { sx[i] = Math.min(1, Math.max(0, sx[i])); svx[i] *= -1; }
+        if (sy[i] < 0 || sy[i] > 1) { sy[i] = Math.min(1, Math.max(0, sy[i])); svy[i] *= -1; }
+      }
     },
     render: draw,
-    resize(nextW, nextH) {
-      const w = Math.max(1, Math.floor(nextW));
-      const h = Math.max(1, Math.floor(nextH));
-      if (w === width && h === height) return;
-      width = w;
-      height = h;
-      canvas.width = w;
-      canvas.height = h;
-      rebuildCache();
-      draw();
-    },
+    resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; rebuild(); draw(); },
   };
 }`;
+
+    case "topography":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const MS = [[],[[3,2]],[[2,1]],[[3,1]],[[0,1]],[[0,3],[2,1]],[[0,2]],[[0,3]],[[0,3]],[[0,2]],[[0,1],[3,2]],[[0,1]],[[3,1]],[[2,1]],[[3,2]],[]];
+  const noise = createNoise2D(config.seed ^ 0x3b9aca07), paletteRgb = config.palette.map(parseHex);
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  const draw = () => {
+    const { levels, scale, strokeWidth } = config.parameters;
+    const oct = config.parameters.octaves ?? 3, major = config.parameters.majorEvery ?? 4, gw = config.parameters.gridSize ?? 52;
+    const gh = Math.max(18, Math.round(gw * (height / Math.max(1, width)))), stride = gw + 1, cw = width / gw, ch = height / gh, asp = width / Math.max(1, height);
+    const field = new Float32Array((gw + 1) * (gh + 1));
+    ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height);
+    for (let gy = 0; gy <= gh; gy++) for (let gx = 0; gx <= gw; gx++) field[gy * stride + gx] = noise((gx / gw) * scale * asp + elapsed * 0.065, (gy / gh) * scale + elapsed * 0.038, oct) * 0.5 + 0.5;
+    if (config.parameters.fillBands) {
+      for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+        const avg = (field[gy * stride + gx] + field[gy * stride + gx + 1] + field[(gy + 1) * stride + gx] + field[(gy + 1) * stride + gx + 1]) * 0.25;
+        ctx.fillStyle = rgba(samplePalette(paletteRgb, Math.min(1, Math.max(0, avg))), 0.14); ctx.fillRect(gx * cw, gy * ch, cw + 0.6, ch + 0.6);
+      }
+    }
+    const rf = Math.max(0.7, Math.min(2, width / 1100)), lop = config.parameters.lineOpacity ?? 0.85;
+    for (let l = 1; l < levels; l++) {
+      const thr = 0.08 + (l / levels) * 0.84, t = l / (levels - 1);
+      ctx.beginPath(); ctx.strokeStyle = rgba(samplePalette(paletteRgb, t), lop * (0.45 + t * 0.55));
+      ctx.lineWidth = Math.max(0.5, strokeWidth * rf * (l % major === 0 ? 1.65 : 0.82));
+      for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+        const r = gy * stride + gx, v0 = field[r], v1 = field[r + 1], v2 = field[r + stride + 1], v3 = field[r + stride];
+        const code = (v0 >= thr ? 8 : 0) | (v1 >= thr ? 4 : 0) | (v2 >= thr ? 2 : 0) | (v3 >= thr ? 1 : 0);
+        if (code === 0 || code === 15) continue;
+        const x0 = gx * cw, y0 = gy * ch;
+        const ex = [x0 + Math.min(1, Math.max(0, (thr - v0) / (v1 - v0 || 1e-6))) * cw, x0 + cw, x0 + Math.min(1, Math.max(0, (thr - v3) / (v2 - v3 || 1e-6))) * cw, x0];
+        const ey = [y0, y0 + Math.min(1, Math.max(0, (thr - v1) / (v2 - v1 || 1e-6))) * ch, y0 + ch, y0 + Math.min(1, Math.max(0, (thr - v0) / (v3 - v0 || 1e-6))) * ch];
+        for (const [a, b] of MS[code]) { ctx.moveTo(ex[a], ey[a]); ctx.lineTo(ex[b], ey[b]); }
+      }
+      ctx.stroke();
+    }
+  };
+  draw();
+  return { accumulates: false, update(dt) { elapsed += Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
+
+    case "dot-matrix":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const rand = createPrng(config.seed ^ 0x1b873593), ox = 0.35 + rand() * 0.3, oy = 0.35 + rand() * 0.3, paletteRgb = config.palette.map(parseHex);
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  const draw = () => {
+    const { columns, waveScale, dotScale } = config.parameters;
+    const rotAmt = ((config.parameters.rotationAmt ?? 36) * Math.PI) / 180, baseA = config.parameters.baseAlpha ?? 0.14;
+    const shape = config.parameters.shape ?? "circle", mode = config.parameters.waveMode ?? "interference", hollow = config.parameters.hollow ?? false;
+    const step = width / columns, rows = Math.max(4, Math.ceil(height / step)), offsetY = (height - (rows - 1) * step) * 0.5, maxR = step * 0.44 * dotScale;
+    const normD = Math.max(1, Math.hypot(width, height) * 0.5), freq = waveScale * 5.2, t = elapsed * 1.4;
+    ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height); ctx.lineWidth = Math.max(1, step * 0.065);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) {
+      const x = step * 0.5 + c * step, y = offsetY + r * step;
+      const wv = mode === "diagonal" ? Math.sin((c / columns + r / rows) * freq * 1.1 - t) : mode === "radial" ? Math.sin((Math.hypot(x - ox * width, y - oy * height) / normD) * freq - t) : (Math.sin((Math.hypot(x - ox * width, y - oy * height) / normD) * freq - t) + Math.sin((Math.hypot(x - (1 - ox) * width, y - (1 - oy) * height) / normD) * freq * 1.15 - t * 0.85)) * 0.5;
+      const n = wv * 0.5 + 0.5, sz = Math.max(1, maxR * (0.22 + n * 0.88)), st = rgba(samplePalette(paletteRgb, n * 0.92), Math.min(1, baseA + n * (1 - baseA)));
+      ctx.save(); ctx.translate(x, y); if (rotAmt) ctx.rotate(wv * rotAmt); ctx.fillStyle = ctx.strokeStyle = st;
+      if (shape === "square") hollow ? ctx.strokeRect(-sz, -sz, sz * 2, sz * 2) : ctx.fillRect(-sz, -sz, sz * 2, sz * 2);
+      else if (shape === "diamond") { ctx.beginPath(); ctx.moveTo(0, -sz * 1.25); ctx.lineTo(sz * 1.05, 0); ctx.lineTo(0, sz * 1.25); ctx.lineTo(-sz * 1.05, 0); ctx.closePath(); hollow ? ctx.stroke() : ctx.fill(); }
+      else if (shape === "plus") { ctx.beginPath(); ctx.moveTo(-sz, 0); ctx.lineTo(sz, 0); ctx.moveTo(0, -sz); ctx.lineTo(0, sz); ctx.stroke(); }
+      else if (shape === "dash") { ctx.beginPath(); ctx.moveTo(-sz * 1.2, 0); ctx.lineTo(sz * 1.2, 0); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.arc(0, 0, sz, 0, Math.PI * 2); hollow ? ctx.stroke() : ctx.fill(); }
+      ctx.restore();
+    }
+  };
+  draw();
+  return { accumulates: false, update(dt) { elapsed += Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
+
+    case "grid-horizon":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const noise = createNoise2D(config.seed ^ 0x45d9f3b), rand = createPrng(config.seed), paletteRgb = config.palette.map(parseHex);
+  const stars = Array.from({ length: 65 }, () => [rand(), rand() * 0.92, 0.6 + rand() * 1.4]);
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  const draw = () => {
+    const { gridDensity, horizonY, fov, ridgeHeight, sunRadius } = config.parameters;
+    const lw = config.parameters.lineWidth ?? 1.25, hy = height * horizonY, vx = width * (0.5 + (config.parameters.vanishX ?? 0));
+    const light = isLightHex(config.canvas.background), p0 = paletteRgb[0], ac = samplePalette(paletteRgb, 0.45), dp = samplePalette(paletteRgb, 0.9), rf = Math.max(0.7, Math.min(2, width / 1000));
+    ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height);
+    const sky = ctx.createLinearGradient(0, Math.max(0, hy - height * 0.45), 0, hy); sky.addColorStop(0, rgba(ac, 0)); sky.addColorStop(1, rgba(ac, light ? 0.2 : 0.28)); ctx.fillStyle = sky; ctx.fillRect(0, 0, width, hy);
+    if ((config.parameters.showStars ?? true) && !light) { ctx.fillStyle = rgba(p0, 0.6); for (let i = 0; i < stars.length; i++) { ctx.globalAlpha = 0.35 + 0.35 * Math.sin(elapsed * 0.9 + i * 2.1); ctx.beginPath(); ctx.arc(stars[i][0] * width, stars[i][1] * hy, stars[i][2] * rf, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
+    if (sunRadius > 0.01) {
+      const sr = Math.min(width, height) * sunRadius, sy = hy - sr * 0.34, sg = ctx.createLinearGradient(vx, sy - sr, vx, hy); sg.addColorStop(0, rgba(p0, 0.95)); sg.addColorStop(0.55, rgba(ac, 0.92)); sg.addColorStop(1, rgba(dp, 0.75));
+      ctx.save(); ctx.beginPath(); ctx.arc(vx, sy, sr, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = sg; ctx.fillRect(vx - sr, sy - sr, sr * 2, sr * 2);
+      if (config.parameters.showSunBands ?? true) { ctx.fillStyle = config.canvas.background; for (let b = 0; b < 6; b++) { const f = (b + 1) / 7; ctx.fillRect(vx - sr, sy + f * sr * 0.92, sr * 2, sr * (0.018 + f * 0.065)); } }
+      ctx.restore();
+    }
+    if (ridgeHeight > 0.02) { ctx.beginPath(); ctx.moveTo(0, hy); for (let i = 0; i <= 84; i++) { const u = i / 84, v = Math.pow(Math.abs(u - 0.5) * 2, 1.35); ctx.lineTo(u * width, hy - Math.abs(noise(u * 4.5 + 0.5, 1.7, 3)) * ridgeHeight * height * 0.28 * (0.28 + v)); } ctx.lineTo(width, hy); ctx.closePath(); ctx.fillStyle = config.canvas.background; ctx.fill(); ctx.strokeStyle = rgba(ac, 0.68); ctx.lineWidth = lw * rf * 0.9; ctx.stroke(); }
+    const gh = Math.max(1, height - hy); ctx.strokeStyle = rgba(ac, 0.62); ctx.lineWidth = lw * rf; ctx.beginPath();
+    const half = Math.ceil(gridDensity * 0.85); for (let i = -half; i <= half; i++) { ctx.moveTo(vx, hy); ctx.lineTo(vx + (i / Math.max(1, gridDensity * 0.28)) * width * fov * 0.48, height); } ctx.stroke();
+    const scroll = (elapsed * 0.42) % 1;
+    for (let r = 0; r < gridDensity; r++) { const persp = Math.pow((r + scroll) / gridDensity, 2.35), y = hy + persp * gh; ctx.strokeStyle = rgba(p0, 0.16 + persp * 0.72); ctx.lineWidth = lw * rf * (0.45 + persp * 0.85); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+  };
+  draw();
+  return { accumulates: false, update(dt) { elapsed += Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
+
+    case "prism-beams":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const rand = createPrng(config.seed ^ 0x85ebca6b), paletteRgb = config.palette.map(parseHex), bc = config.parameters.beamCount;
+  const beams = Array.from({ length: bc }, (_, i) => ({ off: (i / Math.max(1, bc - 1) - 0.5) * 1.15 + (rand() - 0.5) * 0.14, ws: 0.58 + rand() * 0.92, ss: 0.5 + rand() * 0.9, ph: rand() * Math.PI * 2, aj: (rand() - 0.5) * 0.9, col: samplePalette(paletteRgb, bc <= 1 ? 0 : i / (bc - 1)) }));
+  const dust = Array.from({ length: config.parameters.dustCount ?? 40 }, () => ({ x: rand(), y: rand(), vx: (rand() - 0.5) * 0.018, vy: -0.008 - rand() * 0.02, r: 0.7 + rand() * 2.1, ph: rand() * Math.PI * 2 }));
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  const draw = () => {
+    const { angle, beamWidth, dispersion, intensity } = config.parameters, diag = Math.hypot(width, height), light = isLightHex(config.canvas.background), fan = config.parameters.fanSpread ?? 14;
+    ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = light ? "source-over" : "lighter";
+    for (const b of beams) {
+      const bw = Math.max(12, diag * beamWidth * b.ws), a = Math.min(0.95, 0.34 * intensity * (0.72 + 0.28 * Math.sin(elapsed * 0.9 * b.ss + b.ph * 1.4)));
+      ctx.save(); ctx.translate(width * (0.5 + b.off + Math.sin(elapsed * 0.65 * b.ss + b.ph) * 0.065), height * 0.5); ctx.rotate(((angle + b.aj * fan) * Math.PI) / 180);
+      if (dispersion > 0.05 && !light) { const sh = bw * 0.22 * dispersion, lg = ctx.createLinearGradient(-bw * 0.6 - sh, 0, bw * 0.4 - sh, 0); lg.addColorStop(0, "rgba(0,0,0,0)"); lg.addColorStop(0.5, rgba(b.col, a * 0.35)); lg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = lg; ctx.fillRect(-bw - sh, -diag, bw * 2, diag * 2); }
+      const g = ctx.createLinearGradient(-bw * 0.5, 0, bw * 0.5, 0); g.addColorStop(0, rgba(b.col, 0)); g.addColorStop(0.5, rgba(b.col, a)); g.addColorStop(1, rgba(b.col, 0)); ctx.fillStyle = g; ctx.fillRect(-bw * 0.5, -diag, bw, diag * 2); ctx.restore();
+    }
+    const dc = beams[Math.min(1, beams.length - 1)].col, rf = Math.max(0.7, Math.min(2, width / 1000));
+    for (const m of dust) { ctx.fillStyle = rgba(dc, (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * 1.5 + m.ph))) * Math.min(0.85, 0.48 * intensity)); ctx.beginPath(); ctx.arc(m.x * width, m.y * height, m.r * rf, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalCompositeOperation = "source-over";
+  };
+  draw();
+  return { accumulates: false, update(dt) { const s = Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; elapsed += s; for (const m of dust) { m.x = (m.x + m.vx * s + 1) % 1; m.y = (m.y + m.vy * s + 1) % 1; } }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
+  }
 }
 
-function buildMountHelper(): string {
+function buildMountHelper(respectReducedMotion: boolean): string {
   return `export function mountFluxBackground(canvas) {
   const syncSize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -587,7 +580,7 @@ function buildMountHelper(): string {
   }
   if (!accumulates) renderer.render();
 
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prefersReduced = ${respectReducedMotion ? 'window.matchMedia("(prefers-reduced-motion: reduce)").matches' : "false"};
   let rafId = null;
   let last = performance.now();
   let disposed = false;
@@ -644,29 +637,73 @@ export function generateBackgroundCode(
   const config = artworkConfigSchema.parse(rawConfig);
   const placement = options.placement ?? "fixed";
   const componentName = safeIdentifier(options.componentName);
+  const includeFx = options.includeFx ?? true;
+  const respectReducedMotion = options.respectReducedMotion ?? true;
+
+  if (options.format === "json") {
+    const code = `${JSON.stringify(config, null, 2)}\n`;
+    return {
+      code,
+      filename: `vexel-${config.algorithm}-${config.seed}.json`,
+      mimeType: "application/json;charset=utf-8",
+      lineCount: code.split("\n").length,
+      bytes: new TextEncoder().encode(code).byteLength,
+    };
+  }
+
   const runtime = buildCoreRuntime(config);
+  const fx = resolveFinishFx(config.fx);
+  const hasFx = includeFx && !isDefaultFinishFx(fx);
+  const filterCss = hasFx ? buildFinishCssFilter(fx) : "none";
+  const transformCss = hasFx ? buildMirrorCssTransform(fx) : "none";
 
   let code: string;
   let filename: string;
   let mimeType: string;
 
   if (options.format === "react") {
-    const positionStyle =
-      placement === "fixed"
-        ? `{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: -10, pointerEvents: "none", display: "block", backgroundColor: "${config.canvas.background}" }`
-        : `{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", display: "block", backgroundColor: "${config.canvas.background}" }`;
+    const positionParts = [
+      `position: "${placement === "fixed" ? "fixed" : "absolute"}"`,
+      `inset: 0`,
+      `width: "100%"`,
+      `height: "100%"`,
+      ...(placement === "fixed" ? [`zIndex: -10`] : []),
+      `pointerEvents: "none"`,
+      `display: "block"`,
+      `backgroundColor: "${config.canvas.background}"`,
+      ...(hasFx && fx.opacity < 1 ? [`opacity: ${fx.opacity}`] : []),
+      ...(hasFx && fx.blendMode !== "source-over" ? [`mixBlendMode: "${fx.blendMode}"`] : []),
+      ...(hasFx && filterCss !== "none" ? [`filter: "${filterCss}"`] : []),
+      ...(hasFx && transformCss !== "none" ? [`transform: "${transformCss}"`] : []),
+    ];
+
+    const vigOverlay =
+      hasFx && fx.vignette > 0.01
+        ? `\n      <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(circle, rgba(0,0,0,0) 32%, rgba(0,0,0,${fx.vignette.toFixed(2)}) 100%)" }} />`
+        : "";
+    const scanOverlay =
+      hasFx && fx.scanlines > 0.01
+        ? `\n      <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", backgroundImage: "repeating-linear-gradient(to bottom, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 0px, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 1px, transparent 1px, transparent 4px)" }} />`
+        : "";
+
+    const canvasNode = `<canvas ref={canvasRef} aria-hidden="true" className={className} style={{ ${positionParts.join(", ")} }} />`;
+    const bodyJsx =
+      vigOverlay || scanOverlay
+        ? `<div aria-hidden="true" style={{ position: "${placement === "fixed" ? "fixed" : "absolute"}", inset: 0, overflow: "hidden", pointerEvents: "none"${placement === "fixed" ? ", zIndex: -10" : ""} }}>
+      <canvas ref={canvasRef} aria-hidden="true" className={className} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", backgroundColor: "${config.canvas.background}"${hasFx && fx.opacity < 1 ? `, opacity: ${fx.opacity}` : ""}${hasFx && filterCss !== "none" ? `, filter: "${filterCss}"` : ""}${hasFx && transformCss !== "none" ? `, transform: "${transformCss}"` : ""} }} />${vigOverlay}${scanOverlay}
+    </div>`
+        : canvasNode;
 
     code = `// Generated by Vexel Studio — ${config.algorithm} (seed ${config.seed})
 // Drop into any React or Next.js project. Zero external dependencies.
-// ${placement === "fixed" ? "Renders behind your entire page." : "Place inside a parent with position: relative."}
-// @ts-nocheck — untyped compact Canvas 2D runtime generated for portability
+// @ts-nocheck — compact Canvas 2D runtime generated for portability
 "use client";
 
 import { useEffect, useRef } from "react";
 
 ${runtime}
 
-${buildMountHelper().replace(/^export /, "")}
+${buildMountHelper(respectReducedMotion).replace(/^export /, "")}
 
 export function ${componentName}({ className = "" }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -678,12 +715,7 @@ export function ${componentName}({ className = "" }: { className?: string }) {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className={className}
-      style={${positionStyle}}
-    />
+    ${bodyJsx}
   );
 }
 `;
@@ -697,15 +729,19 @@ export function ${componentName}({ className = "" }: { className?: string }) {
 
 ${runtime}
 
-${buildMountHelper()}
+${buildMountHelper(respectReducedMotion)}
 `;
     filename = `flux-${config.algorithm}-${config.seed}.js`;
     mimeType = "application/javascript;charset=utf-8";
   } else {
-    const positionCss =
+    const positionCss = [
       placement === "fixed"
         ? "position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1;"
-        : "position: absolute; inset: 0; width: 100%; height: 100%;";
+        : "position: absolute; inset: 0; width: 100%; height: 100%;",
+      ...(hasFx && fx.opacity < 1 ? [`opacity: ${fx.opacity};`] : []),
+      ...(hasFx && filterCss !== "none" ? [`filter: ${filterCss};`] : []),
+      ...(hasFx && transformCss !== "none" ? [`transform: ${transformCss};`] : []),
+    ].join(" ");
 
     code = `<!doctype html>
 <html lang="en">
@@ -714,34 +750,19 @@ ${buildMountHelper()}
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Vexel Background — ${config.algorithm} #${config.seed}</title>
   <style>
-    html, body {
-      margin: 0;
-      min-height: 100%;
-      background: ${config.canvas.background};
-    }
-    #flux-bg {
-      ${positionCss}
-      display: block;
-      pointer-events: none;
-    }
+    html, body { margin: 0; min-height: 100%; background: ${config.canvas.background}; }
+    #flux-bg { ${positionCss} display: block; pointer-events: none; }${hasFx && fx.vignette > 0.01 ? `\n    #flux-vignette { position: ${placement === "fixed" ? "fixed" : "absolute"}; inset: 0; pointer-events: none; z-index: ${placement === "fixed" ? -1 : 0}; background: radial-gradient(circle, rgba(0,0,0,0) 32%, rgba(0,0,0,${fx.vignette.toFixed(2)}) 100%); }` : ""}${hasFx && fx.scanlines > 0.01 ? `\n    #flux-scanlines { position: ${placement === "fixed" ? "fixed" : "absolute"}; inset: 0; pointer-events: none; z-index: ${placement === "fixed" ? -1 : 0}; background-image: repeating-linear-gradient(to bottom, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 0px, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 1px, transparent 1px, transparent 4px); }` : ""}
   </style>
 </head>
 <body>
-  <canvas id="flux-bg" aria-hidden="true"></canvas>
+  <canvas id="flux-bg" aria-hidden="true"></canvas>${hasFx && fx.vignette > 0.01 ? `\n  <div id="flux-vignette" aria-hidden="true"></div>` : ""}${hasFx && fx.scanlines > 0.01 ? `\n  <div id="flux-scanlines" aria-hidden="true"></div>` : ""}
   <!-- Place your site content here -->
 
   <script>
     (() => {
-${runtime
-  .split("\n")
-  .map((line) => `      ${line}`)
-  .join("\n")}
+${runtime.split("\n").map((line) => `      ${line}`).join("\n")}
 
-${buildMountHelper()
-  .replace(/^export /, "")
-  .split("\n")
-  .map((line) => `      ${line}`)
-  .join("\n")}
+${buildMountHelper(respectReducedMotion).replace(/^export /, "").split("\n").map((line) => `      ${line}`).join("\n")}
 
       const canvas = document.getElementById("flux-bg");
       if (canvas) mountFluxBackground(canvas);

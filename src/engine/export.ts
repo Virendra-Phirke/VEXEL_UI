@@ -4,6 +4,7 @@ import {
   type ArtworkConfig,
 } from "@/schemas/artwork-config";
 import { ALGORITHM_REGISTRY } from "@/engine/registry";
+import { compositeFinishedCanvas } from "@/engine/finish";
 
 const RESERVED_WINDOWS_NAMES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 
@@ -81,12 +82,25 @@ export async function exportArtworkPng(
     }
     if (!accumulates) instance.render();
 
+    const finalCanvas = compositeFinishedCanvas(
+      offscreen,
+      exportConfig.canvas.background,
+      exportConfig.fx,
+      exportConfig.seed,
+      exportConfig.palette[0] ?? "#8fa2ff",
+    );
+
     const blob = await new Promise<Blob>((resolve, reject) => {
-      offscreen.toBlob((result) => {
+      finalCanvas.toBlob((result) => {
         if (result) resolve(result);
         else reject(new Error("Canvas failed to encode PNG blob."));
       }, "image/png");
     });
+
+    if (finalCanvas !== offscreen) {
+      finalCanvas.width = 0;
+      finalCanvas.height = 0;
+    }
 
     triggerBlobDownload(blob, sanitizeFilename(options.filename, "png"));
   } finally {

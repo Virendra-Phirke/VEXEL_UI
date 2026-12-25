@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Code2,
+  Dices,
   Download,
   FilePlus2,
   PanelLeft,
@@ -72,6 +73,7 @@ export function StudioWorkspace() {
   const loadConfig = useStudioStore((s) => s.loadConfig);
   const undo = useStudioStore((s) => s.undo);
   const redo = useStudioStore((s) => s.redo);
+  const randomizeDesign = useStudioStore((s) => s.randomizeDesign);
   const saveDraft = useStudioStore((s) => s.saveDraft);
   const newComposition = useStudioStore((s) => s.newComposition);
 
@@ -244,6 +246,13 @@ export function StudioWorkspace() {
         return;
       }
 
+      if (!mod && event.key.toLowerCase() === "r") {
+        event.preventDefault();
+        randomizeDesign();
+        showToast("Shuffled design & seed");
+        return;
+      }
+
       if (event.key === "Escape") {
         setLeftDrawerOpen(false);
         setRightDrawerOpen(false);
@@ -252,7 +261,7 @@ export function StudioWorkspace() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [codeOpen, exportOpen, handleTogglePlay, redo, saveDraft, showToast, undo]);
+  }, [codeOpen, exportOpen, handleTogglePlay, randomizeDesign, redo, saveDraft, showToast, undo]);
 
   return (
     <div className="flex h-[100svh] w-full flex-col overflow-hidden bg-background text-foreground">
@@ -345,6 +354,19 @@ export function StudioWorkspace() {
           </button>
 
           <span aria-hidden="true" className="mx-1 hidden h-4 w-px bg-border sm:block" />
+
+          <button
+            type="button"
+            onClick={() => {
+              randomizeDesign();
+              showToast("Shuffled design & seed");
+            }}
+            aria-label="Shuffle design parameters and palette (R)"
+            title="Mix / Shuffle Design (R)"
+            className="flux-press inline-flex h-8 w-8 items-center justify-center rounded border border-border text-muted-foreground hover:border-signal/60 hover:text-foreground"
+          >
+            <Dices className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
+          </button>
 
           <button
             type="button"
@@ -458,7 +480,7 @@ export function StudioWorkspace() {
         />
 
         {/* Desktop right inspector */}
-        <div className="hidden w-68 shrink-0 border-l border-border lg:block xl:w-72">
+        <div className="hidden w-72 shrink-0 border-l border-border lg:block xl:w-80">
           <StudioRightInspector />
         </div>
 

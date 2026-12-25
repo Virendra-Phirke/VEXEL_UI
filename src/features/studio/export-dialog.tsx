@@ -116,7 +116,7 @@ function ExportDialogContent({
               Export composition
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Rendered deterministically offscreen from seed #{config.seed}.
+              Rendered deterministically offscreen from seed #{config.seed}, including active Finish FX.
             </p>
           </div>
           <button

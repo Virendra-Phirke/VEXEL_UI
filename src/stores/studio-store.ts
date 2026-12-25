@@ -5,8 +5,11 @@ import {
   MAX_SEED,
   type AlgorithmId,
   type ArtworkConfig,
+  type FinishFxConfig,
 } from "@/schemas/artwork-config";
-import { createAlgorithmConfig } from "@/engine/registry";
+import { ALGORITHM_REGISTRY, createAlgorithmConfig } from "@/engine/registry";
+import { DEFAULT_FINISH_FX, resolveFinishFx } from "@/engine/finish";
+import { isLightColor } from "@/engine/color";
 import {
   cloneConfig,
   createDraftId,
@@ -15,10 +18,9 @@ import {
   saveLocalDraft,
   type LocalDraft,
 } from "@/lib/local-drafts";
-import { STUDIO_PRESETS } from "@/features/presets/catalog";
+import { CURATED_PALETTES, STUDIO_PRESETS } from "@/features/presets/catalog";
 
 const MAX_HISTORY = 60;
-
 const INITIAL_PRESET = STUDIO_PRESETS[0]!;
 
 export type SaveState = "saved" | "unsaved" | "error";
@@ -36,21 +38,40 @@ interface StudioState {
 
   hydrateDrafts: () => void;
   setTitle: (title: string) => void;
-  loadConfig: (config: ArtworkConfig, options?: { title?: string; draftId?: string; resetHistory?: boolean }) => void;
+  loadConfig: (
+    config: ArtworkConfig,
+    options?: { title?: string; draftId?: string; resetHistory?: boolean },
+  ) => void;
   setAlgorithm: (algorithm: AlgorithmId) => void;
-  updateParameter: (key: string, value: number, pushHistory?: boolean) => void;
+  updateParameter: (
+    key: string,
+    value: number | string | boolean,
+    pushHistory?: boolean,
+  ) => void;
+  resetAlgorithmParams: () => void;
+  updateFx: <K extends keyof FinishFxConfig>(
+    key: K,
+    value: FinishFxConfig[K],
+    pushHistory?: boolean,
+  ) => void;
+  resetFx: () => void;
   commitHistorySnapshot: (snapshot: ArtworkConfig) => void;
   setSeed: (seed: number) => void;
   randomizeSeed: () => void;
+  randomizeDesign: () => void;
   setCanvasSize: (width: number, height: number) => void;
   setBackground: (hex: string) => void;
+  toggleGroundPolarity: () => void;
   setPalette: (palette: string[], background?: string) => void;
   updatePaletteColor: (index: number, hex: string) => void;
   addPaletteColor: () => void;
   removePaletteColor: (index: number) => void;
+  reversePalette: () => void;
+  shufflePalette: () => void;
   undo: () => void;
   redo: () => void;
   saveDraft: () => void;
+  duplicateDraft: (id: string) => void;
   openDraft: (id: string) => void;
   removeDraft: (id: string) => void;
   newComposition: () => void;
@@ -59,6 +80,12 @@ interface StudioState {
 function clampSeed(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.max(0, Math.min(MAX_SEED, Math.floor(value)));
+}
+
+function cryptoRandInt(maxExclusive: number): number {
+  const array = new Uint32Array(1);
+  crypto.getRandomValues(array);
+  return (array[0] ?? Date.now()) % maxExclusive;
 }
 
 function pushPast(past: ArtworkConfig[], current: ArtworkConfig): ArtworkConfig[] {
@@ -107,6 +134,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       seed: state.config.seed,
       canvas: state.config.canvas,
       palette: state.config.palette,
+      fx: state.config.fx,
     });
     set({
       config: next,
@@ -137,6 +165,54 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     });
   },
 
+  resetAlgorithmParams: () => {
+    const state = get();
+    const fresh = ALGORITHM_REGISTRY[state.config.algorithm].createDefaultConfig(
+      state.config.seed,
+    );
+    set({
+      config: {
+        ...fresh,
+        canvas: state.config.canvas,
+        palette: state.config.palette,
+        fx: state.config.fx,
+      },
+      past: pushPast(state.past, state.config),
+      future: [],
+      saveState: "unsaved",
+      saveMessage: null,
+    });
+  },
+
+  updateFx: (key, value, pushHistory = false) => {
+    const state = get();
+    const nextFx: FinishFxConfig = {
+      ...resolveFinishFx(state.config.fx),
+      [key]: value,
+    };
+    const candidate = { ...state.config, fx: nextFx };
+    const validated = artworkConfigSchema.safeParse(candidate);
+    if (!validated.success) return;
+    set({
+      config: validated.data,
+      past: pushHistory ? pushPast(state.past, state.config) : state.past,
+      future: pushHistory ? [] : state.future,
+      saveState: "unsaved",
+      saveMessage: null,
+    });
+  },
+
+  resetFx: () => {
+    const state = get();
+    set({
+      config: { ...state.config, fx: { ...DEFAULT_FINISH_FX } },
+      past: pushPast(state.past, state.config),
+      future: [],
+      saveState: "unsaved",
+      saveMessage: null,
+    });
+  },
+
   commitHistorySnapshot: (snapshot) => {
     const state = get();
     if (JSON.stringify(snapshot) === JSON.stringify(state.config)) return;
@@ -160,10 +236,54 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   },
 
   randomizeSeed: () => {
-    const array = new Uint32Array(1);
-    crypto.getRandomValues(array);
-    const seed = (array[0] ?? Date.now()) & MAX_SEED;
-    get().setSeed(seed);
+    get().setSeed(cryptoRandInt(MAX_SEED));
+  },
+
+  randomizeDesign: () => {
+    const state = get();
+    const def = ALGORITHM_REGISTRY[state.config.algorithm];
+    const seed = cryptoRandInt(MAX_SEED);
+    const pal = CURATED_PALETTES[cryptoRandInt(CURATED_PALETTES.length)]!;
+    const params: Record<string, number | string | boolean> = {
+      ...(def.createDefaultConfig(seed).parameters as Record<string, number | string | boolean>),
+    };
+
+    for (const d of def.parameters) {
+      if (d.kind === "select") {
+        const pick = d.options[cryptoRandInt(d.options.length)];
+        if (pick) params[d.key] = pick.value;
+      } else if (d.kind === "toggle") {
+        params[d.key] = cryptoRandInt(2) === 1;
+      } else {
+        // Keep randomized sliders inside tasteful middle 70% range so results always look sharp
+        const span = d.max - d.min;
+        const low = d.min + span * 0.12;
+        const high = d.max - span * 0.15;
+        const raw = low + (cryptoRandInt(1000) / 1000) * (high - low);
+        const snapped = Math.round(raw / d.step) * d.step;
+        params[d.key] = Number(Math.max(d.min, Math.min(d.max, snapped)).toFixed(4));
+      }
+    }
+
+    const candidate = {
+      ...state.config,
+      seed,
+      canvas: { ...state.config.canvas, background: pal.background },
+      palette: [...pal.colors],
+      parameters: params,
+    };
+    const validated = artworkConfigSchema.safeParse(candidate);
+    if (!validated.success) {
+      get().setSeed(seed);
+      return;
+    }
+    set({
+      config: validated.data,
+      past: pushPast(state.past, state.config),
+      future: [],
+      saveState: "unsaved",
+      saveMessage: null,
+    });
   },
 
   setCanvasSize: (width, height) => {
@@ -202,6 +322,12 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       saveState: "unsaved",
       saveMessage: null,
     });
+  },
+
+  toggleGroundPolarity: () => {
+    const state = get();
+    const nextBg = isLightColor(state.config.canvas.background) ? "#08090c" : "#f4f2ec";
+    get().setBackground(nextBg);
   },
 
   setPalette: (palette, background) => {
@@ -244,10 +370,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     if (state.config.palette.length >= MAX_PALETTE_SIZE) return;
     const fallback = state.config.palette[state.config.palette.length - 1] ?? "#9aa9ff";
     set({
-      config: {
-        ...state.config,
-        palette: [...state.config.palette, fallback],
-      },
+      config: { ...state.config, palette: [...state.config.palette, fallback] },
       past: pushPast(state.past, state.config),
       future: [],
       saveState: "unsaved",
@@ -261,6 +384,37 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     const nextPalette = state.config.palette.filter((_, i) => i !== index);
     set({
       config: { ...state.config, palette: nextPalette },
+      past: pushPast(state.past, state.config),
+      future: [],
+      saveState: "unsaved",
+      saveMessage: null,
+    });
+  },
+
+  reversePalette: () => {
+    const state = get();
+    if (state.config.palette.length <= 1) return;
+    set({
+      config: { ...state.config, palette: [...state.config.palette].reverse() },
+      past: pushPast(state.past, state.config),
+      future: [],
+      saveState: "unsaved",
+      saveMessage: null,
+    });
+  },
+
+  shufflePalette: () => {
+    const state = get();
+    if (state.config.palette.length <= 1) return;
+    const arr = [...state.config.palette];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = cryptoRandInt(i + 1);
+      const tmp = arr[i]!;
+      arr[i] = arr[j]!;
+      arr[j] = tmp;
+    }
+    set({
+      config: { ...state.config, palette: arr },
       past: pushPast(state.past, state.config),
       future: [],
       saveState: "unsaved",
@@ -313,6 +467,19 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     }
   },
 
+  duplicateDraft: (id) => {
+    const draft = get().drafts.find((item) => item.id === id);
+    if (!draft) return;
+    const result = saveLocalDraft({
+      id: createDraftId(),
+      title: `${draft.title} Copy`.slice(0, 120),
+      config: cloneConfig(draft.config),
+    });
+    if (result.ok) {
+      set({ drafts: result.drafts, saveMessage: "Duplicated draft" });
+    }
+  },
+
   openDraft: (id) => {
     const draft = get().drafts.find((item) => item.id === id);
     if (!draft) return;
@@ -344,9 +511,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
 
   newComposition: () => {
     const state = get();
-    const array = new Uint32Array(1);
-    crypto.getRandomValues(array);
-    const seed = (array[0] ?? 1024) & MAX_SEED;
+    const seed = cryptoRandInt(MAX_SEED);
     const fresh = createAlgorithmConfig(state.config.algorithm, { seed });
     set({
       draftId: createDraftId(),

@@ -21,31 +21,57 @@ function getSyntaxDiagnostics(source: string, fileName: string): ts.Diagnostic[]
 }
 
 describe("background code generator", () => {
-  const formats: CodeFormat[] = ["react", "vanilla", "html"];
+  const formats: CodeFormat[] = ["react", "vanilla", "html", "json"];
 
-  it("generates syntactically valid, self-contained code for every algorithm and format", () => {
+  it("generates syntactically valid, self-contained code for all 9 algorithms and formats", () => {
+    expect(ALGORITHM_LIST.length).toBe(9);
     for (const algo of ALGORITHM_LIST) {
-      const config = algo.createDefaultConfig(54321);
+      const config = {
+        ...algo.createDefaultConfig(54321),
+        fx: {
+          opacity: 0.92,
+          blendMode: "screen" as const,
+          rotation: 0,
+          blur: 2,
+          contrast: 1.1,
+          saturate: 1.15,
+          brightness: 1,
+          vignette: 0.35,
+          grain: 0.08,
+          glow: 0.2,
+          scanlines: 0.1,
+          mirror: "none" as const,
+        },
+      };
 
       for (const format of formats) {
         const result = generateBackgroundCode(config, {
           format,
           placement: "fixed",
           componentName: "HeroBg",
+          includeFx: true,
+          respectReducedMotion: true,
         });
 
         expect(result.code).toContain(String(config.seed));
         expect(result.code).toContain(config.canvas.background);
+        expect(result.code).not.toMatch(/\beval\s*\(|new\s+Function\s*\(/);
+        expect(result.code).not.toMatch(/https?:\/\/cdn\./i);
+
+        if (format === "json") {
+          expect(JSON.parse(result.code)).toMatchObject({ algorithm: algo.id, seed: 54321 });
+          continue;
+        }
+
         expect(result.code).toContain("prefers-reduced-motion");
         expect(result.code).toContain("ResizeObserver");
         expect(result.code).toContain("cancelAnimationFrame");
-        expect(result.code).not.toMatch(/\beval\s*\(|new\s+Function\s*\(/);
-        expect(result.code).not.toMatch(/https?:\/\/cdn\./i);
         expect(result.lineCount).toBeGreaterThan(80);
 
         if (format === "react") {
           expect(result.filename).toBe("HeroBg.tsx");
           expect(result.code).toContain('position: "fixed"');
+          expect(result.code).toContain("blur(2.0px)");
           expect(getSyntaxDiagnostics(result.code, "HeroBg.tsx")).toEqual([]);
         } else if (format === "vanilla") {
           expect(result.code).toContain("export function mountFluxBackground");
