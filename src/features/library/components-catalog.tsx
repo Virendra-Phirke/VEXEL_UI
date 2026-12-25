@@ -3,7 +3,7 @@
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, Copy, Search, SlidersHorizontal, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Copy, Search, SlidersHorizontal, X } from "lucide-react";
 import type { CategoryId, LibraryComponentDef } from "@/library/types";
 import { LIBRARY_CATEGORIES } from "@/library/categories";
 import { ALL_LIBRARY_COMPONENTS, getCategoryCount } from "@/library/registry";
@@ -152,6 +152,9 @@ export function ComponentsCatalog() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const tabRailRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
 
   const rawCat = searchParams.get("category") as CategoryId | null;
   const activeCategory: "all" | CategoryId =
@@ -183,6 +186,26 @@ export function ComponentsCatalog() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  useEffect(() => {
+    const rail = tabRailRef.current;
+    if (!rail) return;
+    const syncScrollEdges = () => {
+      setCanScrollLeft(rail.scrollLeft > 4);
+      setCanScrollRight(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4);
+    };
+    syncScrollEdges();
+    rail.addEventListener("scroll", syncScrollEdges, { passive: true });
+    window.addEventListener("resize", syncScrollEdges, { passive: true });
+    return () => {
+      rail.removeEventListener("scroll", syncScrollEdges);
+      window.removeEventListener("resize", syncScrollEdges);
+    };
+  }, []);
+
+  const scrollCategoryRail = (delta: number) => {
+    tabRailRef.current?.scrollBy({ left: delta, behavior: "smooth" });
+  };
+
   const selectCategory = (next: "all" | CategoryId) => {
     setLimit(PAGE_SIZE);
     const url =
@@ -213,8 +236,8 @@ export function ComponentsCatalog() {
 
   return (
     <div className="space-y-6">
-      {/* Sticky compact filter toolbar */}
-      <div className="sticky top-16 z-20 -mx-5 border-y border-border bg-background/92 px-5 py-3.5 backdrop-blur-md md:-mx-10 md:px-10">
+      {/* Sticky compact filter toolbar — pinned at top-0 inside desktop <main> scroll pane, top-16 below fixed mobile header */}
+      <div className="sticky top-16 z-20 -mx-4 border-y border-border bg-background/95 px-4 py-3.5 backdrop-blur-md sm:-mx-6 sm:px-6 md:-mx-8 md:px-8 lg:top-0 lg:-mx-10 lg:px-10">
         <div className="space-y-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full max-w-md">
@@ -279,47 +302,70 @@ export function ComponentsCatalog() {
             </div>
           </div>
 
-          {/* Single-row horizontal scrollable category rail */}
-          <div
-            role="tablist"
-            aria-label="Filter components by category"
-            className="fx-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
-          >
+          {/* Single-row horizontal scrollable category rail with desktop scroll buttons */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              role="tab"
-              aria-selected={activeCategory === "all"}
-              onClick={() => selectCategory("all")}
-              className={cn(
-                "flux-press shrink-0 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors",
-                activeCategory === "all"
-                  ? "bg-foreground text-stage font-medium"
-                  : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
-              )}
+              onClick={() => scrollCategoryRail(-280)}
+              disabled={!canScrollLeft}
+              aria-label="Scroll categories left"
+              className="flux-press hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface text-foreground transition-opacity hover:border-signal/60 disabled:opacity-30 sm:inline-flex"
             >
-              All ({ALL_LIBRARY_COMPONENTS.length})
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
 
-            {LIBRARY_CATEGORIES.map((cat) => {
-              const active = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => selectCategory(cat.id)}
-                  className={cn(
-                    "flux-press shrink-0 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors",
-                    active
-                      ? "bg-foreground text-stage font-medium"
-                      : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
-                  )}
-                >
-                  {cat.shortName} ({getCategoryCount(cat.id)})
-                </button>
-              );
-            })}
+            <div
+              ref={tabRailRef}
+              role="tablist"
+              aria-label="Filter components by category"
+              className="fx-no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === "all"}
+                onClick={() => selectCategory("all")}
+                className={cn(
+                  "flux-press shrink-0 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors",
+                  activeCategory === "all"
+                    ? "bg-foreground text-stage font-medium"
+                    : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
+                )}
+              >
+                All ({ALL_LIBRARY_COMPONENTS.length})
+              </button>
+
+              {LIBRARY_CATEGORIES.map((cat) => {
+                const active = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => selectCategory(cat.id)}
+                    className={cn(
+                      "flux-press shrink-0 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors",
+                      active
+                        ? "bg-foreground text-stage font-medium"
+                        : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
+                    )}
+                  >
+                    {cat.shortName} ({getCategoryCount(cat.id)})
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollCategoryRail(280)}
+              disabled={!canScrollRight}
+              aria-label="Scroll categories right"
+              className="flux-press hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface text-foreground transition-opacity hover:border-signal/60 disabled:opacity-30 sm:inline-flex"
+            >
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>

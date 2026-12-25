@@ -35,7 +35,7 @@ export function SiteHeader({ variant = "solid", fluid = false }: SiteHeaderProps
   return (
     <header
       className={cn(
-        "z-30 w-full transition-[background-color,border-color,backdrop-filter] duration-200 ease-[var(--ease-out)]",
+        "z-30 w-full shrink-0 transition-[background-color,border-color,backdrop-filter] duration-200 ease-[var(--ease-out)]",
         variant === "overlay" ? "fixed top-0 left-0 right-0" : "sticky top-0",
         showSolidBar
           ? "border-b border-border bg-background/90 backdrop-blur-md"
