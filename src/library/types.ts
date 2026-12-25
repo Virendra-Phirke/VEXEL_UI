@@ -53,7 +53,13 @@ export type CategoryId =
   | "motion-blocks"
   | "doodle-social"
   | "doodle-hero"
-  | "portfolio-blocks";
+  | "portfolio-blocks"
+  | "case-study-ui"
+  | "workflow-ui"
+  | "saas-ui"
+  | "studio-ui"
+  | "doodle-scenes"
+  | "mobile-ui";
 
 export type EasingId = "ease-out" | "spring" | "ease-in-out" | "linear";
 

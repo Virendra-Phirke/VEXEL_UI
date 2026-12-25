@@ -72,8 +72,20 @@ function pickPaletteForComponent(slug: string, category: CategoryId, hash: numbe
   if (category === "doodle-hero") {
     return PALETTES.amber[hash % PALETTES.amber.length]!;
   }
-  if (category === "portfolio-blocks") {
+  if (category === "portfolio-blocks" || category === "case-study-ui") {
     return PALETTES.emerald[hash % PALETTES.emerald.length]!;
+  }
+  if (category === "workflow-ui" || category === "mobile-ui") {
+    return PALETTES.cobalt[hash % PALETTES.cobalt.length]!;
+  }
+  if (category === "saas-ui") {
+    return PALETTES.slate[hash % PALETTES.slate.length]!;
+  }
+  if (category === "studio-ui") {
+    return PALETTES.iris[hash % PALETTES.iris.length]!;
+  }
+  if (category === "doodle-scenes") {
+    return PALETTES.amber[hash % PALETTES.amber.length]!;
   }
   if (category === "shader-bgs" || category === "motion-blocks") {
     return PALETTES.iris[hash % PALETTES.iris.length]!;
@@ -889,7 +901,8 @@ function getCategoryExtraProfile(
     case "doodle-tech":
     case "doodle-dividers":
     case "doodle-social":
-    case "doodle-hero": {
+    case "doodle-hero":
+    case "doodle-scenes": {
       const h4 = hashSlug(`${item.slug}:doodle`);
       const strokeChoices = [1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25] as const;
       const styleChoices = ["solid", "sketchy", "dashed", "dotted"] as const;
@@ -908,7 +921,7 @@ function getCategoryExtraProfile(
         ...PALETTES.iris,
       ];
       const defaultSize =
-        item.category === "doodle-dividers"
+        item.category === "doodle-dividers" || item.category === "doodle-scenes"
           ? 280
           : item.category === "doodle-hero"
             ? 200
@@ -957,10 +970,10 @@ function getCategoryExtraProfile(
           fillMode: item.category === "doodle-arrows" || item.category === "doodle-dividers" ? "none" : fillChoices[(h4 >>> 4) % fillChoices.length]!,
           doodleMotion: motionChoices[(h2 >>> 2) % motionChoices.length]!,
           speed: Number((0.7 + (h4 % 8) * 0.15).toFixed(2)),
-          rotation: item.category === "doodle-dividers" || item.category === "doodle-hero" ? 0 : ((h3 % 13) - 6) * 2,
+          rotation: item.category === "doodle-dividers" || item.category === "doodle-hero" || item.category === "doodle-scenes" ? 0 : ((h3 % 13) - 6) * 2,
           flipX: false,
           glowStrength: (h4 % 4) === 0 ? 8 : 0,
-          showLabel: item.category === "doodle-social",
+          showLabel: item.category === "doodle-social" || item.category === "doodle-scenes",
           caption: item.name,
           radius: 8,
           duration: 900 + (h2 % 70) * 25,
@@ -982,7 +995,12 @@ function getCategoryExtraProfile(
     case "ai-ui":
     case "halo-widgets":
     case "motion-blocks":
-    case "portfolio-blocks": {
+    case "portfolio-blocks":
+    case "case-study-ui":
+    case "workflow-ui":
+    case "saas-ui":
+    case "studio-ui":
+    case "mobile-ui": {
       const h5 = hashSlug(`${item.slug}:next`);
       const secPool = [
         ...PALETTES.cobalt,

@@ -75,7 +75,11 @@ const SIDEBAR_SECTIONS: readonly { label: string; ids: readonly CategoryId[] }[]
   },
   {
     label: "Portfolio & Social",
-    ids: ["doodle-social", "doodle-hero", "portfolio-blocks"],
+    ids: ["doodle-social", "doodle-hero", "doodle-scenes", "portfolio-blocks", "case-study-ui"],
+  },
+  {
+    label: "Product & App Suites",
+    ids: ["workflow-ui", "saas-ui", "studio-ui", "mobile-ui"],
   },
   {
     label: "Hand-Drawn Doodles",

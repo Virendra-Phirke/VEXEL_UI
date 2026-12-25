@@ -5,12 +5,12 @@
 <h1 align="center">Vexel UI</h1>
 
 <p align="center">
-  <strong>1,400 distinct, GPU-composited animated UI components, full-bleed shaders, portfolio blocks, and large hand-drawn SVG doodles across 53 categories.</strong>
+  <strong>1,439 distinct, GPU-composited animated UI components, full-bleed shaders, product suites, portfolio blocks, and large hand-drawn SVG doodles across 59 categories.</strong>
 </p>
 
 <p align="center">
-  <img alt="Components" src="https://img.shields.io/badge/components-1%2C400%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
-  <img alt="Categories" src="https://img.shields.io/badge/categories-53-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Components" src="https://img.shields.io/badge/components-1%2C439%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Categories" src="https://img.shields.io/badge/categories-59-8fa2ff?style=flat-square&labelColor=0e0f14" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="React" src="https://img.shields.io/badge/React-19.3-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-52c48c?style=flat-square&labelColor=0e0f14" />
@@ -21,11 +21,11 @@
 
 ## Overview
 
-**Vexel UI** is a darkroom editorial UI component library and creative toolkit built for smooth, zero-bloat web interfaces. Unlike catalogs that pad their numbers with color-swapped duplicates, **every single one of the 1,336 entries (including 320 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 360 lazy-loaded primitives inspired by Magic UI, React Bits, Animate UI, Aceternity UI, Kokonut UI, Cult UI, and Motion Primitives) has its own distinct structure, vector artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
+**Vexel UI** is a darkroom editorial UI component library and creative toolkit built for smooth, zero-bloat web interfaces. Unlike catalogs that pad their numbers with color-swapped duplicates, **every single one of the 1,439 entries (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 463 lazy-loaded primitives across Magic UI, React Bits, Animate UI, Aceternity UI, Kokonut UI, Cult UI, Motion Primitives, Portfolio, and Product Suites) has its own distinct structure, vector artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
 
 ### Highlights
 
-- **1,336 structurally distinct components** spanning 50 curated categories (including **320 bespoke SVG doodles** and **360 code-split packs**).
+- **1,439 structurally distinct components** spanning 59 curated categories (including **372 bespoke SVG doodles** and **463 code-split lazy packs**).
 - **Docs Workbench (`/components` & `/components/[slug]`)** featuring a persistent category sidebar, live obsidian preview stage, replay/configure/fullscreen controls, XSS-safe syntax-highlighted code panel, props & motion tables, `Copy page` dropdown, and `←` / `→` keyboard navigation.
 - **Paginated Grid Catalog (`/components?view=grid`)** with instant search (`/` shortcut), trigger filters, and shared `IntersectionObserver` off-screen animation pausing.
 - **Global Theme Studio** accessible from the header on every page — 8 dark/light presets, custom accent/surface pickers, radius scale, motion speed scale (`0×` instant pause), heading font switcher, and copyable `:root` CSS variables.
@@ -45,7 +45,7 @@
 
 ---
 
-## Component Catalog (1,400 Unique Across 53 Categories)
+## Component Catalog (1,439 Unique Across 59 Categories)
 
 | Category | Count | Highlights |
 | --- | ---: | --- |
@@ -102,7 +102,13 @@
 | **Social Brand Doodles** *(lazy)* | 24 | Large WhatsApp, Facebook, Instagram, LinkedIn, GitHub, X, YouTube, Discord, Figma, Gmail |
 | **Hero & Story Doodles** *(lazy)* | 20 | Hire Me Arrow, Available Stamp, Cursive Signature, Dev Desk Scene, Taped Polaroid, Banner |
 | **Portfolio Components** *(lazy)* | 20 | Copy Email Card, Social Dock, Case Card, Beam Timeline, Heatmap, CV Button, Command Bar |
-| **Total** | **1,400** | **53 categories · 0 color clones** |
+| **Case-Study Storytelling** *(lazy)* | 6 | Problem/Solution Board, Screenshot Pinboard, Tech Arch Map, Role Impact Strip, Viewport Frame |
+| **Productivity & Workflows** *(lazy)* | 7 | Mini Kanban, Shortcut Sheet, Inline Editable Title, Undo Snackbar, Upload Queue, Thread |
+| **Auth & SaaS Conversion** *(lazy)* | 6 | Magic Link Form, Passkey Prompt, Quota Meter, Billing Switch, API Key Row, Team Role Row |
+| **Creative Dev Tools** *(lazy)* | 6 | Bezier Curve Pad, Shadow Glow Builder, Gradient Stop Bar, SVG Path Scrubber, Motion Graph |
+| **Illustrated Scene Doodles** *(lazy)* | 8 | 404 Astronaut, Empty Inbox, Search Empty, Coffee Break, Shipped Rocket, Offline Plug |
+| **Mobile & Gestures** *(lazy)* | 6 | Snap Bottom Sheet, Swipe Archive Row, Pull Refresh Arc, FAB Speed Dial, Story Bar, Tabs |
+| **Total** | **1,439** | **59 categories · 0 color clones** |
 
 ---
 
@@ -143,7 +149,9 @@
 │   │   ├── packs-doodles/  # 8 hand-drawn SVG doodle packs (320 unique doodles)
 │   │   ├── packs-next/     # 8 lazy-loaded Magic UI / React Bits / Animate UI inspired packs (240)
 │   │   ├── packs-extra/    # 4 lazy-loaded Aceternity / Kokonut / Cult / Motion Primitives packs (120)
-│   │   ├── catalog-meta.ts # Combined server-safe metadata (1,336 entries)
+│   │   ├── packs-portfolio/ # 3 lazy-loaded social doodle, hero doodle & portfolio packs (64)
+│   │   ├── packs-suite/    # 6 lazy-loaded product, workflow, SaaS, studio, scene & mobile packs (39)
+│   │   ├── catalog-meta.ts # Combined server-safe metadata (1,439 entries)
 │   │   ├── codegen.ts      # Parameterized TSX + CSS snippet generator
 │   │   ├── registry.ts     # Client preview lookup registry
 │   │   └── runtime.css     # Composite-only keyframe & reduced-motion runtime
@@ -183,7 +191,7 @@ npm run db:check     # Validate Drizzle schema config
 
 ### Environment Variables
 
-No environment variables are required to run Vexel UI, browse all 1,336 components, shaders, and doodles, customize themes, or use the Canvas 2D BG Studio locally. If configuring optional database or auth services later, copy `.env.example` to `.env.local` and supply server-only credentials (never commit `.env.local`).
+No environment variables are required to run Vexel UI, browse all 1,439 components, shaders, product suites, portfolio blocks, and doodles, customize themes, or use the Canvas 2D BG Studio locally. If configuring optional database or auth services later, copy `.env.example` to `.env.local` and supply server-only credentials (never commit `.env.local`).
 
 ---
 

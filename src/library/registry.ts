@@ -106,6 +106,12 @@ const LAZY_PACK_LOADERS: Partial<Record<CategoryId, PackLoader>> = {
   "doodle-social": () => import("@/library/packs-portfolio/doodle-social").then((m) => m.DOODLE_SOCIAL_PREVIEWS),
   "doodle-hero": () => import("@/library/packs-portfolio/doodle-hero").then((m) => m.DOODLE_HERO_PREVIEWS),
   "portfolio-blocks": () => import("@/library/packs-portfolio/portfolio-blocks").then((m) => m.PORTFOLIO_BLOCK_PREVIEWS),
+  "case-study-ui": () => import("@/library/packs-suite/case-study-ui").then((m) => m.CASE_STUDY_PREVIEWS),
+  "workflow-ui": () => import("@/library/packs-suite/workflow-ui").then((m) => m.WORKFLOW_PREVIEWS),
+  "saas-ui": () => import("@/library/packs-suite/saas-ui").then((m) => m.SAAS_PREVIEWS),
+  "studio-ui": () => import("@/library/packs-suite/studio-ui").then((m) => m.STUDIO_TOOL_PREVIEWS),
+  "doodle-scenes": () => import("@/library/packs-suite/doodle-scenes").then((m) => m.DOODLE_SCENE_PREVIEWS),
+  "mobile-ui": () => import("@/library/packs-suite/mobile-ui").then((m) => m.MOBILE_UI_PREVIEWS),
 };
 
 // Cache each dynamic pack promise once so switching inside a category triggers zero extra requests.

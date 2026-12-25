@@ -319,4 +319,40 @@ export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
     shortName: "Portfolio",
     description: "Drop-in personal site blocks — contact cards, social docks, timelines, heatmaps, and CV buttons.",
   },
+  {
+    id: "case-study-ui",
+    name: "Case-Study Storytelling",
+    shortName: "Case Study",
+    description: "Outcome splits, screenshot pinboards, architecture maps, viewport frames, and palette cards.",
+  },
+  {
+    id: "workflow-ui",
+    name: "Productivity & Workflows",
+    shortName: "Workflows",
+    description: "Mini kanban lanes, shortcut cheat-sheets, inline rename, undo snackbars, and upload queues.",
+  },
+  {
+    id: "saas-ui",
+    name: "Auth & SaaS Conversion",
+    shortName: "SaaS UI",
+    description: "Magic-link forms, passkey prompts, quota meters, billing switches, and API key rows.",
+  },
+  {
+    id: "studio-ui",
+    name: "Creative Dev Tools",
+    shortName: "Dev Tools",
+    description: "Interactive bezier pads, shadow builders, gradient stop bars, path scrubbers, and timing graphs.",
+  },
+  {
+    id: "doodle-scenes",
+    name: "Illustrated Scene Doodles",
+    shortName: "Scenes",
+    description: "Large hand-drawn empty states and scenes for 404, inbox zero, launch, search, and workspaces.",
+  },
+  {
+    id: "mobile-ui",
+    name: "Mobile & Gestures",
+    shortName: "Mobile",
+    description: "Snap bottom sheets, swipe rows, pull-to-refresh arcs, speed dials, story bars, and tab pills.",
+  },
 ];

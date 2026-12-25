@@ -5,6 +5,7 @@ import { DOODLES_COMPONENT_META } from "@/library/doodles-meta";
 import { PACKS_NEXT_META } from "@/library/packs-next-meta";
 import { PACKS_EXTRA_META } from "@/library/packs-extra-meta";
 import { PACKS_PORTFOLIO_META } from "@/library/packs-portfolio-meta";
+import { PACKS_SUITE_META } from "@/library/packs-suite-meta";
 import {
   ACCENT_FIELD,
   DURATION_FIELD,
@@ -1221,12 +1222,13 @@ const RAW_COMPONENT_META: readonly LibraryComponentMeta[] = [
   ...PACKS_NEXT_META,
   ...PACKS_EXTRA_META,
   ...PACKS_PORTFOLIO_META,
+  ...PACKS_SUITE_META,
 ];
 
 export const ALL_COMPONENT_META: readonly LibraryComponentMeta[] =
   RAW_COMPONENT_META.map((item) => enrichComponentConfig(item));
 
-export { EXTENDED_COMPONENT_META, PACKS_EXT_META, DOODLES_COMPONENT_META, PACKS_NEXT_META, PACKS_EXTRA_META, PACKS_PORTFOLIO_META };
+export { EXTENDED_COMPONENT_META, PACKS_EXT_META, DOODLES_COMPONENT_META, PACKS_NEXT_META, PACKS_EXTRA_META, PACKS_PORTFOLIO_META, PACKS_SUITE_META };
 
 const META_BY_SLUG = new Map<string, LibraryComponentMeta>(
   ALL_COMPONENT_META.map((item) => [item.slug, item]),

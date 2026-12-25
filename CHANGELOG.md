@@ -34,6 +34,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Moved **React TSX / CSS / Props** tabs directly into the code panel header bar alongside the filename, line count, line-number toggle, download, and copy buttons instead of floating above the preview stage.
 
 ### Added
+- **39 Product, Workflow, SaaS, Dev Tools, Scene Doodles & Mobile Suite Components (1,439 Total Across 59 Categories)**:
+  - Added 6 lazy-loaded packs in `src/library/packs-suite/`: **Case-Study Storytelling** (`case-study-ui`, 6), **Productivity & Workflows** (`workflow-ui`, 7), **Auth & SaaS Conversion** (`saas-ui`, 6), **Creative Dev Tools** (`studio-ui`, 6), **Illustrated Scene Doodles** (`doodle-scenes`, 8 wide SVGs), and **Mobile & Gestures** (`mobile-ui`, 6).
+  - Upgraded `SnapBottomSheet`, `StoryProgressBar`, and `UndoSnackbar` to composite-only `transform` transitions, wired `PACKS_SUITE_META` and lazy `React.lazy` loaders in `src/library/registry.ts`, grouped them in `components-sidebar.tsx`, and expanded `tests/unit/library.test.ts` to verify `1,439/1,439` unique signatures and `463/463` lazy exports.
 - **64 Portfolio & Social Doodle Components + Live Doodle Size Slider (1,400 Total Across 53 Categories)**:
   - Added 3 lazy-loaded packs in `src/library/packs-portfolio/`: **Social Brand Doodles** (`doodle-social`, 24 large WhatsApp/Facebook/Instagram/GitHub/LinkedIn/etc. SVGs), **Hero & Story Doodles** (`doodle-hero`, 20 oversized centerpiece sketches), and **Portfolio Components** (`portfolio-blocks`, 20 drop-in personal site widgets).
   - Enlarged all 320 existing doodles (`132px` squares / `280px` wide dividers) in `doodle-shared.tsx`, added a live **Doodle Size (`48px–300px`)** slider in `component-profiles.ts`, grouped them under **Portfolio & Social** in the sidebar, and verified `1,400/1,400` unique signatures and `424/424` lazy exports in `tests/unit/library.test.ts`.

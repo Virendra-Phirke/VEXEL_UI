@@ -1,0 +1,127 @@
+"use client";
+
+import { buildDoodleMap, type DoodleSpec } from "@/library/packs-doodles/doodle-shared";
+
+export const DOODLE_SCENES_SPECS: readonly DoodleSpec[] = [
+  {
+    slug: "ds-scene-404-astronaut",
+    name: "404 Lost Astronaut Scene",
+    wide: true,
+    body: [
+      ["c", 44, 24, 13],
+      ["p", "M16 30 C22 20, 66 16, 72 24 C76 32, 22 40, 16 30 Z"],
+      ["c", 132, 18, 9],
+      ["r", 124, 12, 16, 12, 5],
+      ["r", 122, 28, 20, 14, 4],
+      ["p", "M114 26 Q98 34 86 24"],
+      ["cf", 98, 10, 2],
+      ["cf", 162, 12, 2.5],
+      ["cf", 156, 36, 1.8],
+    ],
+  },
+  {
+    slug: "ds-scene-empty-inbox",
+    name: "Empty Inbox Butterfly Scene",
+    wide: true,
+    body: [
+      ["pf", "M44 26 L108 26 L108 42 L44 42 Z"],
+      ["p", "M44 26 L76 38 L108 26"],
+      ["p", "M96 14 C86 6, 80 14, 88 20"],
+      ["p", "M96 14 C106 6, 112 14, 104 20"],
+      ["l", 20, 42, 160, 42],
+      ["cf", 134, 16, 2],
+      ["cf", 30, 18, 1.8],
+    ],
+  },
+  {
+    slug: "ds-scene-search-empty",
+    name: "Search Not Found Scene",
+    wide: true,
+    body: [
+      ["p", "M10 38 Q48 26 90 38 T170 38"],
+      ["c", 86, 20, 12],
+      ["l", 95, 29, 112, 42],
+      ["p", "M82 18 C82 14, 90 14, 90 18 C90 22, 86 22, 86 25"],
+      ["cf", 86, 28, 1],
+      ["cf", 138, 14, 2],
+    ],
+  },
+  {
+    slug: "ds-scene-coffee-break",
+    name: "Coffee Break Desk Scene",
+    wide: true,
+    body: [
+      ["l", 14, 42, 166, 42],
+      ["pf", "M38 18 L72 18 L68 42 L42 42 Z"],
+      ["p", "M72 22 C82 22, 82 34, 70 34"],
+      ["p", "M50 14 C48 8, 56 8, 54 4"],
+      ["p", "M60 14 C58 8, 66 8, 64 4"],
+      ["r", 104, 18, 44, 24, 3],
+      ["l", 112, 26, 138, 26],
+      ["l", 112, 33, 130, 33],
+    ],
+  },
+  {
+    slug: "ds-scene-launch-success",
+    name: "Shipped Rocket Scene",
+    wide: true,
+    body: [
+      ["pf", "M90 6 C100 14, 102 26, 98 34 L82 34 C78 26, 80 14, 90 6 Z"],
+      ["c", 90, 20, 4],
+      ["p", "M82 28 L72 36 L82 34"],
+      ["p", "M98 28 L108 36 L98 34"],
+      ["p", "M84 36 L90 45 L96 36"],
+      ["cf", 44, 16, 2.5],
+      ["cf", 138, 18, 2],
+      ["cf", 150, 32, 1.5],
+      ["cf", 28, 30, 2],
+    ],
+  },
+  {
+    slug: "ds-scene-server-unplugged",
+    name: "Server Offline Plug Scene",
+    wide: true,
+    body: [
+      ["r", 18, 16, 36, 20, 4],
+      ["l", 54, 22, 66, 22],
+      ["l", 54, 30, 66, 30],
+      ["p", "M66 26 Q82 14 96 26"],
+      ["r", 122, 16, 36, 20, 4],
+      ["l", 112, 22, 122, 22],
+      ["l", 112, 30, 122, 30],
+      ["cf", 90, 36, 2],
+    ],
+  },
+  {
+    slug: "ds-scene-all-done",
+    name: "All Done Confetti Scene",
+    wide: true,
+    body: [
+      ["r", 66, 10, 48, 34, 4],
+      ["p", "M78 26 L86 34 L104 18"],
+      ["p", "M28 16 L36 22"],
+      ["p", "M144 18 L152 12"],
+      ["cf", 42, 30, 3],
+      ["cf", 138, 34, 3],
+      ["cf", 22, 38, 2],
+      ["cf", 158, 28, 2.5],
+    ],
+  },
+  {
+    slug: "ds-scene-designer-desk",
+    name: "Designer Workspace Scene",
+    wide: true,
+    body: [
+      ["l", 12, 42, 168, 42],
+      ["r", 24, 14, 52, 28, 4],
+      ["p", "M62 34 L88 10"],
+      ["c", 104, 26, 9],
+      ["c", 120, 26, 9],
+      ["pf", "M140 28 L160 28 L156 42 L144 42 Z"],
+      ["p", "M150 28 C142 18, 138 12, 144 8"],
+      ["p", "M150 28 C158 18, 162 12, 156 8"],
+    ],
+  },
+];
+
+export const DOODLE_SCENE_PREVIEWS = buildDoodleMap(DOODLE_SCENES_SPECS);
