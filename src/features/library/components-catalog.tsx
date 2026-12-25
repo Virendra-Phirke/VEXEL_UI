@@ -66,7 +66,9 @@ const CatalogCard = memo(function CatalogCard({
       <ViewportStage
         className={cn(
           "fx-dot-mat relative flex h-44 items-center justify-center overflow-hidden border-b border-border bg-stage",
-          (item.category === "backgrounds" || item.category === "magic-surfaces") &&
+          (item.category === "backgrounds" ||
+            item.category === "magic-surfaces" ||
+            item.category === "shader-bgs") &&
             item.slug !== "live-canvas-portal"
             ? "p-0"
             : "px-4",
@@ -77,7 +79,9 @@ const CatalogCard = memo(function CatalogCard({
           </span>
         }
       >
-        {(item.category === "backgrounds" || item.category === "magic-surfaces") &&
+        {(item.category === "backgrounds" ||
+          item.category === "magic-surfaces" ||
+          item.category === "shader-bgs") &&
         item.slug !== "live-canvas-portal" ? (
           <div data-fx-stage-mode="fill" className="vx-config-scope">
             <Preview config={item.defaults} compact />

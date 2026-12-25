@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils";
 
 interface SiteHeaderProps {
   variant?: "overlay" | "solid";
+  fluid?: boolean;
 }
 
-export function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
+export function SiteHeader({ variant = "solid", fluid = false }: SiteHeaderProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const setDrawerOpen = useThemeStore((s) => s.setDrawerOpen);
@@ -41,7 +42,12 @@ export function SiteHeader({ variant = "solid" }: SiteHeaderProps) {
           : "border-b border-transparent bg-gradient-to-b from-background/85 via-background/35 to-transparent",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-10">
+      <div
+        className={cn(
+          "mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8",
+          fluid ? "w-full max-w-none" : "max-w-[1440px] md:px-10",
+        )}
+      >
         <Link
           href="/"
           className="flux-press flex items-baseline gap-2.5 text-foreground focus-visible:rounded"

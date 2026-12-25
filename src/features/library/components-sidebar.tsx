@@ -17,7 +17,7 @@ let persistedQuery = "";
 const SIDEBAR_SECTIONS: readonly { label: string; ids: readonly CategoryId[] }[] = [
   {
     label: "Backgrounds & Patterns",
-    ids: ["backgrounds", "magic-surfaces"],
+    ids: ["backgrounds", "magic-surfaces", "shader-bgs"],
   },
   {
     label: "UI Primitives",
@@ -68,6 +68,9 @@ const SIDEBAR_SECTIONS: readonly { label: string; ids: readonly CategoryId[] }[]
       "animate-numbers",
       "reactbits-motion",
       "reactbits-media",
+      "ai-ui",
+      "halo-widgets",
+      "motion-blocks",
     ],
   },
   {
@@ -225,13 +228,13 @@ export function ComponentsSidebar({
                 aria-pressed={mode === "docs"}
                 onClick={() => onModeChange("docs")}
                 className={cn(
-                  "inline-flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[11px] font-medium transition-colors",
+                  "inline-flex items-center justify-center gap-1.5 rounded-full py-2 text-[12.5px] font-medium transition-colors",
                   mode === "docs"
                     ? "bg-surface-elevated text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Sparkles className="h-3 w-3 text-signal" aria-hidden="true" />
+                <Sparkles className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
                 <span>React Docs</span>
               </button>
               <button
@@ -239,28 +242,28 @@ export function ComponentsSidebar({
                 aria-pressed={mode === "grid"}
                 onClick={() => onModeChange("grid")}
                 className={cn(
-                  "inline-flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[11px] font-medium transition-colors",
+                  "inline-flex items-center justify-center gap-1.5 rounded-full py-2 text-[12.5px] font-medium transition-colors",
                   mode === "grid"
                     ? "bg-surface-elevated text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <LayoutGrid className="h-3 w-3" aria-hidden="true" />
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Grid</span>
               </button>
             </>
           ) : (
             <>
-              <span className="inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-elevated py-1.5 text-[11px] font-medium text-foreground">
-                <Sparkles className="h-3 w-3 text-signal" aria-hidden="true" />
+              <span className="inline-flex items-center justify-center gap-1.5 rounded-full bg-surface-elevated py-2 text-[12.5px] font-medium text-foreground">
+                <Sparkles className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
                 <span>React Docs</span>
               </span>
               <Link
                 href="/components?view=grid"
                 onClick={onNavigate}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full py-2 text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                <LayoutGrid className="h-3 w-3" aria-hidden="true" />
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>All {ALL_COMPONENT_META.length}</span>
               </Link>
             </>
@@ -280,7 +283,7 @@ export function ComponentsSidebar({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${ALL_COMPONENT_META.length} components…`}
             aria-label="Filter component sidebar"
-            className="h-8 w-full rounded-lg border border-border-strong bg-surface pl-8 pr-8 text-xs text-foreground placeholder:text-muted-foreground/80 focus:border-signal focus:outline-none"
+            className="h-9 w-full rounded-lg border border-border-strong bg-surface pl-8 pr-8 text-[13px] text-foreground placeholder:text-muted-foreground/80 focus:border-signal focus:outline-none"
           />
           {query ? (
             <button
@@ -319,14 +322,14 @@ export function ComponentsSidebar({
               onNavigate?.();
             }}
             className={cn(
-              "mb-2 flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition-colors",
+              "mb-2 flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[13.5px] transition-colors",
               activeCategory === "all"
                 ? "bg-surface-elevated font-medium text-foreground"
                 : "text-muted-foreground hover:bg-surface hover:text-foreground",
             )}
           >
             <span>All Components</span>
-            <span className="font-mono text-[10px] tabular-nums">{ALL_COMPONENT_META.length}</span>
+            <span className="font-mono text-[12px] tabular-nums">{ALL_COMPONENT_META.length}</span>
           </button>
         )}
 
@@ -344,7 +347,7 @@ export function ComponentsSidebar({
 
               return (
                 <div key={section.label} className="space-y-1.5">
-                  <div className="px-2 font-mono text-[9.5px] font-medium tracking-[0.12em] text-muted-foreground/75 uppercase">
+                  <div className="px-2 font-mono text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
                     {section.label}
                   </div>
                   <div className="space-y-1">
@@ -367,14 +370,14 @@ export function ComponentsSidebar({
                               onNavigate?.();
                             }}
                             className={cn(
-                              "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition-colors",
+                              "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[13.5px] transition-colors",
                               isActiveCat
                                 ? "bg-surface-elevated font-medium text-foreground"
                                 : "text-muted-foreground hover:bg-surface hover:text-foreground",
                             )}
                           >
                             <span className="truncate">{cat.shortName}</span>
-                            <span className="font-mono text-[10px] tabular-nums">{items.length}</span>
+                            <span className="font-mono text-[11.5px] tabular-nums">{items.length}</span>
                           </button>
                         );
                       }
@@ -386,19 +389,19 @@ export function ComponentsSidebar({
                             onClick={() => toggleGroup(cat.id, isOpen)}
                             aria-expanded={isOpen}
                             aria-controls={`sidebar-group-${cat.id}`}
-                            className="flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-[11px] font-medium tracking-[0.02em] text-muted-foreground transition-colors hover:text-foreground"
+                            className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[13.5px] font-medium tracking-[0.01em] text-muted-foreground transition-colors hover:text-foreground"
                           >
-                            <span className="inline-flex items-center gap-1.5 truncate">
+                            <span className="inline-flex items-center gap-2 truncate">
                               <ChevronRight
                                 className={cn(
-                                  "h-3 w-3 shrink-0 transition-transform duration-150",
+                                  "h-3.5 w-3.5 shrink-0 transition-transform duration-150",
                                   isOpen && "rotate-90",
                                 )}
                                 aria-hidden="true"
                               />
                               <span className="truncate">{cat.shortName}</span>
                             </span>
-                            <span className="font-mono text-[10px] text-muted-foreground/70 tabular-nums">
+                            <span className="font-mono text-[11.5px] text-muted-foreground/80 tabular-nums">
                               {items.length}
                             </span>
                           </button>
@@ -406,7 +409,7 @@ export function ComponentsSidebar({
                           {isOpen && (
                             <ul
                               id={`sidebar-group-${cat.id}`}
-                              className="mt-1 ml-3 space-y-0.5 border-l border-border pl-2.5"
+                              className="mt-1 ml-3.5 space-y-0.5 border-l border-border pl-2.5"
                             >
                               {items.map((item) => {
                                 const active = item.slug === activeSlug;
@@ -423,7 +426,7 @@ export function ComponentsSidebar({
                                       }}
                                       aria-current={active ? "page" : undefined}
                                       className={cn(
-                                        "block truncate rounded-r-md py-1 pl-2.5 pr-2 text-[12.5px] leading-snug transition-colors",
+                                        "block truncate rounded-r-md py-1.5 pl-2.5 pr-2 text-[13.5px] leading-snug transition-colors",
                                         active
                                           ? "-ml-[11px] border-l-2 border-foreground pl-[20px] font-medium text-foreground"
                                           : "text-muted-foreground hover:text-foreground",
@@ -448,7 +451,7 @@ export function ComponentsSidebar({
       </nav>
 
       {/* Quiet footer count */}
-      <div className="border-t border-border px-4 py-2.5 font-mono text-[10px] text-muted-foreground">
+      <div className="shrink-0 border-t border-border px-4 py-3 font-mono text-[11.5px] text-muted-foreground">
         <span>{totalMatches} shown</span>
         <span className="mx-1.5 text-border-strong">·</span>
         <span>{LIBRARY_CATEGORIES.length} packs</span>

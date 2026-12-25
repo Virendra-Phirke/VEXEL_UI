@@ -829,6 +829,22 @@ html[data-motion="reduced"] *::after {
   50% { transform: translate3d(0, -5px, 0) skewX(6deg); }
 }
 
+@keyframes vx-extra-drift {
+  0%, 100% { transform: translate3d(-8%, -4%, 0) scale(1); }
+  50% { transform: translate3d(8%, 6%, 0) scale(1.14); }
+}
+
+@keyframes vx-extra-rain {
+  0% { transform: translate3d(0, -40px, 0); opacity: 0; }
+  25% { opacity: 0.75; }
+  100% { transform: translate3d(0, 180px, 0); opacity: 0; }
+}
+
+@keyframes vx-extra-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(320%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vx-next-anim {
     animation: none !important;

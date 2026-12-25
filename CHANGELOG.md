@@ -19,6 +19,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Added automated contrast & dark-only trap regression test in `tests/unit/library.test.ts`.
 
 ### Changed
+- **Full-Width Responsive Workbench, Independent Sidebar Scroll & Larger Sidebar Typography**:
+  - Removed narrow `max-w-[920px]` / `max-w-[1480px]` gutters across `component-docs-view.tsx`, `components-browser-shell.tsx`, and `site-header.tsx` (`fluid` prop), switched configurator grid to `1→2→3→4` responsive columns, and tuned mobile preview stage padding (`p-6 sm:p-10 lg:p-12`).
+  - Locked the desktop shell to `lg:h-screen lg:overflow-hidden` and moved `<SiteFooter />` inside the scrollable right `<main>` pane so the left sidebar never scrolls or shifts with the right pane (while resetting only the right pane's `scrollTop` on navigation).
+  - Enlarged sidebar width (`292px` / `xl:312px`) and typography (section headers `11px`, category rows `13.5px`, item links `13.5px`, counts `11.5–12px`, search input `13px`, mode tabs `12.5px`).
 - **Live Site-Wide Interactive Theme & System Controls**:
   - Wired `ThemeToggle` (`theme-toggle-morph`), `ThemeRippleBtn` (`rb-theme-ripple-btn`), `RadioCardGroup` (`anim-radio-cards`), `ThemeTonePicker` (`theme-tone-picker`), `SwatchMatrixPicker` (`swatch-matrix-picker`), `ShadeRampPicker` (`shade-ramp-picker`), `FontPairingPicker` (`font-pairing-picker`), `RadiusMorphSlider` (`radius-morph-slider`), and `ContrastRatioBar` (`contrast-ratio-bar`) directly to `useThemeStore` so interacting with them updates the live Vexel UI site (mode, preset, accent, heading font, corner radius, and high contrast) in real time and persists to `flux-ui:theme:v1`.
   - Replaced `ring-white`/`text-black` in `SwatchMatrixPicker` and `ShadeRampPicker` with theme-adaptive `ring-foreground`/`contrastInk(hex)`.
@@ -27,6 +31,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Moved **React TSX / CSS / Props** tabs directly into the code panel header bar alongside the filename, line count, line-number toggle, download, and copy buttons instead of floating above the preview stage.
 
 ### Added
+- **120 Lazy-Loaded Aceternity, Kokonut, Cult UI & Motion Primitives Components (1,336 Total Across 50 Categories)**:
+  - Added 4 new code-split categories in `src/library/packs-extra/`: **Atmospheric Shaders** (`shader-bgs`, 30 full-bleed animated backgrounds), **AI & Agent UI** (`ai-ui`, 30), **Halo & App Widgets** (`halo-widgets`, 30), and **Motion Primitives** (`motion-blocks`, 30).
+  - Placed `shader-bgs` under **Backgrounds & Patterns** in the sidebar with full-bleed `data-fx-stage-mode="fill"` presentation across Docs Workbench and Grid View.
+  - Added `src/library/packs-extra-meta.ts`, lazy `React.lazy` loaders in `src/library/registry.ts`, composite `vx-extra-*` keyframes in `src/library/runtime.css`, profile rules in `src/library/component-profiles.ts`, and updated `tests/unit/library.test.ts` to verify all `1,336/1,336` unique signatures and `360/360` lazy exports.
 - **240 Lazy-Loaded Magic UI, React Bits & Animate UI Inspired Components (1,216 Total Across 46 Categories)**:
   - Added 8 new code-split categories (`magic-text`, `magic-surfaces`, `magic-cards`, `magic-mockups`, `animate-primitives`, `animate-numbers`, `reactbits-motion`, `reactbits-media`) with 30 distinct modified components each in `src/library/packs-next/`.
   - Wired per-category `React.lazy` dynamic imports with promise caching and `<Suspense>` fallbacks inside `src/library/registry.ts` so the initial `/components` bundle avoids downloading packs until viewed.

@@ -277,4 +277,28 @@ export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
     shortName: "Blocks",
     description: "Velocity marquees, compare curtains, masonry grids, beams, and story carousels.",
   },
+  {
+    id: "shader-bgs",
+    name: "Atmospheric Shaders",
+    shortName: "Shaders",
+    description: "Full-bleed beams, liquid metal, heatmaps, rain glass, halftones, and aurora curtains.",
+  },
+  {
+    id: "ai-ui",
+    name: "AI & Agent UI",
+    shortName: "AI UI",
+    description: "Prompt composers, tool calls, reasoning traces, model pickers, and citation chips.",
+  },
+  {
+    id: "halo-widgets",
+    name: "Halo & App Widgets",
+    shortName: "Widgets",
+    description: "Activity rings, boarding passes, receipt slips, slide-to-confirm, and dynamic islands.",
+  },
+  {
+    id: "motion-blocks",
+    name: "Motion Primitives",
+    shortName: "Primitives+",
+    description: "Morphing dialogs, border trails, progressive blurs, dynamic toolbars, and elastic reveals.",
+  },
 ];

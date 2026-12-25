@@ -42,8 +42,8 @@ export default async function ComponentDetailPage({
   if (!item) notFound();
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SiteHeader variant="solid" />
+    <div className="flex min-h-screen flex-col bg-background text-foreground lg:h-screen lg:overflow-hidden">
+      <SiteHeader variant="solid" fluid />
       <Suspense
         fallback={
           <div className="p-10 font-mono text-xs text-muted-foreground uppercase">
@@ -51,9 +51,8 @@ export default async function ComponentDetailPage({
           </div>
         }
       >
-        <ComponentsBrowserShell activeSlug={slug} />
+        <ComponentsBrowserShell activeSlug={slug} footer={<SiteFooter />} />
       </Suspense>
-      <SiteFooter />
     </div>
   );
 }

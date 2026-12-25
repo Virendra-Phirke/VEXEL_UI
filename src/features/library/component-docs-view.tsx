@@ -51,7 +51,7 @@ const WIDE_CATEGORIES = new Set([
   "reactbits-media",
 ]);
 
-const FULL_BLEED_CATEGORIES = new Set(["backgrounds", "magic-surfaces"]);
+const FULL_BLEED_CATEGORIES = new Set(["backgrounds", "magic-surfaces", "shader-bgs"]);
 
 function isFullBleedSurface(category: string, slug: string): boolean {
   return FULL_BLEED_CATEGORIES.has(category) && slug !== "live-canvas-portal";
@@ -287,7 +287,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   };
 
   return (
-    <article className="mx-auto w-full max-w-[920px] space-y-6">
+    <article className="w-full space-y-6">
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}
       </span>
@@ -442,10 +442,10 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
         <div
           className={cn(
             "relative flex items-center justify-center overflow-hidden transition-colors duration-200",
-            isFullBleed ? "p-0" : "p-12",
+            isFullBleed ? "p-0" : "p-6 sm:p-10 lg:p-12",
             zenMode
               ? "fixed inset-4 z-50 rounded-2xl border border-border-strong shadow-2xl"
-              : "min-h-[420px]",
+              : "min-h-[340px] sm:min-h-[420px] xl:min-h-[460px]",
             activeStage.className,
           )}
         >
@@ -602,7 +602,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {def.controls.map((field) => {
                 const value = config[field.key] ?? def.defaults[field.key];
                 const fieldId = `docs-cfg-${field.key}`;

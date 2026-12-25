@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         <h2>Overview</h2>
         <p>
           In its current release, Vexel UI operates primarily in your browser.
-          You can browse all 1,216 UI components and doodles, configure live previews, customize
+          You can browse all 1,336 UI components, shaders, and doodles, configure live previews, customize
           themes, use the Canvas 2D BG Studio, and export TSX, CSS, PNG, or JSON
           files without creating an account or signing in.
         </p>

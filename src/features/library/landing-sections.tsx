@@ -20,7 +20,7 @@ const WORKFLOW_STEPS = [
   {
     step: "01",
     title: "Pick a real primitive",
-    body: "Browse by category inside the persistent docs rail or search all 1,216 unique UI components and hand-drawn SVG doodles with zero duplicate color clones.",
+    body: "Browse by category inside the persistent docs rail or search all 1,336 unique UI components, full-bleed shaders, and SVG doodles with zero duplicate color clones.",
   },
   {
     step: "02",
@@ -37,7 +37,7 @@ const WORKFLOW_STEPS = [
 const FAQS = [
   {
     q: "Are there repeated color clones inflating the component count?",
-    a: "No. Every single one of the 1,216 components (including 320 hand-drawn SVG doodles and 240 lazy-loaded Magic UI, React Bits, and Animate UI inspired primitives) has its own distinct structure, artwork, or interaction. Colors, radii, speeds, and easing live inside the live Configurator and global Theme Studio.",
+    a: "No. Every single one of the 1,336 components (including 320 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 360 lazy-loaded primitives inspired by Magic UI, React Bits, Animate UI, Aceternity UI, Kokonut UI, Cult UI, and Motion Primitives) has its own distinct structure, artwork, or interaction.",
   },
   {
     q: "Do I need to install a Vexel UI npm package?",

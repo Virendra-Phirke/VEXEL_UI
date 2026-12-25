@@ -5,12 +5,12 @@
 <h1 align="center">Vexel UI</h1>
 
 <p align="center">
-  <strong>1,216 distinct, GPU-composited animated UI components and hand-drawn SVG doodles across 46 categories — paired with lazy-loaded packs, a live docs workbench, global Theme Studio, and deterministic Canvas 2D background studio.</strong>
+  <strong>1,336 distinct, GPU-composited animated UI components, full-bleed shaders, and hand-drawn SVG doodles across 50 categories — paired with lazy-loaded packs, a live docs workbench, global Theme Studio, and deterministic Canvas 2D background studio.</strong>
 </p>
 
 <p align="center">
-  <img alt="Components" src="https://img.shields.io/badge/components-1%2C216%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
-  <img alt="Categories" src="https://img.shields.io/badge/categories-46-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Components" src="https://img.shields.io/badge/components-1%2C336%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Categories" src="https://img.shields.io/badge/categories-50-8fa2ff?style=flat-square&labelColor=0e0f14" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="React" src="https://img.shields.io/badge/React-19.3-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-52c48c?style=flat-square&labelColor=0e0f14" />
@@ -21,11 +21,11 @@
 
 ## Overview
 
-**Vexel UI** is a darkroom editorial UI component library and creative toolkit built for smooth, zero-bloat web interfaces. Unlike catalogs that pad their numbers with color-swapped duplicates, **every single one of the 1,216 entries (including 320 hand-drawn SVG doodles and 240 lazy-loaded Magic UI, React Bits, and Animate UI inspired primitives) has its own distinct structure, vector artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
+**Vexel UI** is a darkroom editorial UI component library and creative toolkit built for smooth, zero-bloat web interfaces. Unlike catalogs that pad their numbers with color-swapped duplicates, **every single one of the 1,336 entries (including 320 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 360 lazy-loaded primitives inspired by Magic UI, React Bits, Animate UI, Aceternity UI, Kokonut UI, Cult UI, and Motion Primitives) has its own distinct structure, vector artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
 
 ### Highlights
 
-- **1,216 structurally distinct components** spanning 46 curated categories (including **320 bespoke SVG doodles** and **240 code-split Magic UI / React Bits / Animate UI inspired components**).
+- **1,336 structurally distinct components** spanning 50 curated categories (including **320 bespoke SVG doodles** and **360 code-split packs**).
 - **Docs Workbench (`/components` & `/components/[slug]`)** featuring a persistent category sidebar, live obsidian preview stage, replay/configure/fullscreen controls, XSS-safe syntax-highlighted code panel, props & motion tables, `Copy page` dropdown, and `←` / `→` keyboard navigation.
 - **Paginated Grid Catalog (`/components?view=grid`)** with instant search (`/` shortcut), trigger filters, and shared `IntersectionObserver` off-screen animation pausing.
 - **Global Theme Studio** accessible from the header on every page — 8 dark/light presets, custom accent/surface pickers, radius scale, motion speed scale (`0×` instant pause), heading font switcher, and copyable `:root` CSS variables.
@@ -45,7 +45,7 @@
 
 ---
 
-## Component Catalog (1,216 Unique Across 46 Categories)
+## Component Catalog (1,336 Unique Across 50 Categories)
 
 | Category | Count | Highlights |
 | --- | ---: | --- |
@@ -95,7 +95,11 @@
 | **Animated Numbers** *(lazy)* | 30 | Sliding Wheel, Split Flap, Odometer, Percent Arc, LED Score, Binary Flip, Streaks |
 | **Kinetic Interactions** *(lazy)* | 30 | Click Spark, Scratch Foil, Lens Zoom, Metallic Swirl, Morph Dock, Peel Sticker |
 | **Scroll & Layout Blocks** *(lazy)* | 30 | Velocity Marquee, Curved Arch, Compare Curtain, Bento Expand, Beam Graph, Lightbox |
-| **Total** | **1,216** | **46 categories · 0 color clones** |
+| **Atmospheric Shaders** *(lazy, full-bleed)* | 30 | Beam Collision, Hover Box Matrix, Rain Glass, Liquid Metal, Heatmap, Caustics, Halftone |
+| **AI & Agent UI** *(lazy)* | 30 | Prompt Composer, Tool Call, Approval Gate, Reasoning Trace, Voice Wave, Cost Strip |
+| **Halo & App Widgets** *(lazy)* | 30 | Activity Rings, Boarding Pass, Receipt Slip, Slide-to-Confirm, Dynamic Island, Seat Map |
+| **Motion Primitives** *(lazy)* | 30 | Morphing Dialog, Border Trail, Transition Panel, Progressive Blur, Comet Card, Gooey Pill |
+| **Total** | **1,336** | **50 categories · 0 color clones** |
 
 ---
 
@@ -135,7 +139,8 @@
 │   │   ├── packs-ext/      # 12 extended component preview packs (500 components)
 │   │   ├── packs-doodles/  # 8 hand-drawn SVG doodle packs (320 unique doodles)
 │   │   ├── packs-next/     # 8 lazy-loaded Magic UI / React Bits / Animate UI inspired packs (240)
-│   │   ├── catalog-meta.ts # Combined server-safe metadata (1,216 entries)
+│   │   ├── packs-extra/    # 4 lazy-loaded Aceternity / Kokonut / Cult / Motion Primitives packs (120)
+│   │   ├── catalog-meta.ts # Combined server-safe metadata (1,336 entries)
 │   │   ├── codegen.ts      # Parameterized TSX + CSS snippet generator
 │   │   ├── registry.ts     # Client preview lookup registry
 │   │   └── runtime.css     # Composite-only keyframe & reduced-motion runtime
@@ -175,7 +180,7 @@ npm run db:check     # Validate Drizzle schema config
 
 ### Environment Variables
 
-No environment variables are required to run Vexel UI, browse all 1,216 components and doodles, customize themes, or use the Canvas 2D BG Studio locally. If configuring optional database or auth services later, copy `.env.example` to `.env.local` and supply server-only credentials (never commit `.env.local`).
+No environment variables are required to run Vexel UI, browse all 1,336 components, shaders, and doodles, customize themes, or use the Canvas 2D BG Studio locally. If configuring optional database or auth services later, copy `.env.example` to `.env.local` and supply server-only credentials (never commit `.env.local`).
 
 ---
 

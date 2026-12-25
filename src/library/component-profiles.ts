@@ -64,6 +64,15 @@ function pickPaletteForComponent(slug: string, category: CategoryId, hash: numbe
   if (/prism|foil|holo|morph|blob|graphql|hue|sat|gradient|blend|conic|iris|helix|origami|ribbon|sparkle|welcome|aurora|chroma|glitch/.test(s)) {
     return PALETTES.iris[hash % PALETTES.iris.length]!;
   }
+  if (category === "shader-bgs" || category === "motion-blocks") {
+    return PALETTES.iris[hash % PALETTES.iris.length]!;
+  }
+  if (category === "ai-ui") {
+    return PALETTES.emerald[hash % PALETTES.emerald.length]!;
+  }
+  if (category === "halo-widgets") {
+    return PALETTES.amber[hash % PALETTES.amber.length]!;
+  }
   if (category === "magic-text" || category === "reactbits-motion") {
     return PALETTES.iris[hash % PALETTES.iris.length]!;
   }
@@ -945,7 +954,11 @@ function getCategoryExtraProfile(
     case "animate-primitives":
     case "animate-numbers":
     case "reactbits-motion":
-    case "reactbits-media": {
+    case "reactbits-media":
+    case "shader-bgs":
+    case "ai-ui":
+    case "halo-widgets":
+    case "motion-blocks": {
       const h5 = hashSlug(`${item.slug}:next`);
       const secPool = [
         ...PALETTES.cobalt,
@@ -981,12 +994,23 @@ function getCategoryExtraProfile(
               : item.category === "magic-text"
                 ? (["sans", "serif", "mono"] as const)[(h5 >>> 3) % 3]!
                 : "sans",
-          glowStrength: item.category === "magic-surfaces" || item.category === "magic-cards" ? (h5 % 4) * 4 : 0,
-          loopMode: item.category === "magic-surfaces" ? (["infinite", "alternate"] as const)[h5 % 2]! : "infinite",
+          glowStrength:
+            item.category === "magic-surfaces" ||
+            item.category === "shader-bgs" ||
+            item.category === "magic-cards"
+              ? (h5 % 4) * 4
+              : 0,
+          loopMode:
+            item.category === "magic-surfaces" || item.category === "shader-bgs"
+              ? (["infinite", "alternate"] as const)[h5 % 2]!
+              : "infinite",
           direction: (h5 % 5) === 0 ? "reverse" : "normal",
           borderWidth: 1,
           radius: 4 + (h3 % 7) * 2,
-          duration: item.category === "magic-surfaces" ? 1100 + (h2 % 60) * 30 : 140 + (h2 % 50) * 15,
+          duration:
+            item.category === "magic-surfaces" || item.category === "shader-bgs"
+              ? 1100 + (h2 % 60) * 30
+              : 140 + (h2 % 50) * 15,
           easing: baseEasing,
           paused: false,
         },
@@ -1011,7 +1035,10 @@ export function enrichComponentConfig(item: RawComponentMeta): RawComponentMeta 
   const isUniformExtBoilerplate =
     (item.controls.length === 4 || item.controls.length === 0) &&
     item.defaults.accent === "#8fa2ff" &&
-    (item.defaults.duration === 220 || item.defaults.duration === 1400 || item.defaults.duration === 240) &&
+    (item.defaults.duration === 220 ||
+      item.defaults.duration === 1400 ||
+      item.defaults.duration === 240 ||
+      item.defaults.duration === 260) &&
     item.defaults.easing === "ease-out" &&
     item.defaults.radius === 8;
 

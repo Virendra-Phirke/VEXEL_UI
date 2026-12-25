@@ -46,7 +46,11 @@ export type CategoryId =
   | "animate-primitives"
   | "animate-numbers"
   | "reactbits-motion"
-  | "reactbits-media";
+  | "reactbits-media"
+  | "shader-bgs"
+  | "ai-ui"
+  | "halo-widgets"
+  | "motion-blocks";
 
 export type EasingId = "ease-out" | "spring" | "ease-in-out" | "linear";
 

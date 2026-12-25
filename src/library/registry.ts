@@ -99,6 +99,10 @@ const LAZY_PACK_LOADERS: Partial<Record<CategoryId, PackLoader>> = {
   "animate-numbers": () => import("@/library/packs-next/animate-numbers").then((m) => m.ANIMATE_NUMBER_PREVIEWS),
   "reactbits-motion": () => import("@/library/packs-next/reactbits-motion").then((m) => m.REACTBITS_MOTION_PREVIEWS),
   "reactbits-media": () => import("@/library/packs-next/reactbits-media").then((m) => m.REACTBITS_MEDIA_PREVIEWS),
+  "shader-bgs": () => import("@/library/packs-extra/shader-bgs").then((m) => m.SHADER_BG_PREVIEWS),
+  "ai-ui": () => import("@/library/packs-extra/ai-ui").then((m) => m.AI_UI_PREVIEWS),
+  "halo-widgets": () => import("@/library/packs-extra/halo-widgets").then((m) => m.HALO_WIDGET_PREVIEWS),
+  "motion-blocks": () => import("@/library/packs-extra/motion-blocks").then((m) => m.MOTION_BLOCK_PREVIEWS),
 };
 
 // Cache each dynamic pack promise once so switching inside a category triggers zero extra requests.
