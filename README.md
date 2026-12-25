@@ -5,47 +5,95 @@
 <h1 align="center">Vexel UI</h1>
 
 <p align="center">
-  <strong>1,440 distinct, GPU-composited animated UI components, full-bleed shaders, product suites, portfolio blocks, and large hand-drawn SVG doodles across 59 categories.</strong>
+  <strong>GPU-composited animated React UI components, full-bleed shaders, hand-drawn SVG doodles, and a 15-engine Canvas 2D Generative Background Studio.</strong>
 </p>
 
 <p align="center">
   <img alt="Components" src="https://img.shields.io/badge/components-1%2C440%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="BG Engines" src="https://img.shields.io/badge/BG%20engines-15%20distinct-34d399?style=flat-square&labelColor=0e0f14" />
   <img alt="Categories" src="https://img.shields.io/badge/categories-59-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Themes" src="https://img.shields.io/badge/themes-11%20dark%20%2F%20light-e3b261?style=flat-square&labelColor=0e0f14" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-f2f0ec?style=flat-square&labelColor=0e0f14" />
-  <img alt="React" src="https://img.shields.io/badge/React-19.3-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-52c48c?style=flat-square&labelColor=0e0f14" />
-  <img alt="Reduced Motion" src="https://img.shields.io/badge/a11y-reduced--motion%20ready-52c48c?style=flat-square&labelColor=0e0f14" />
+  <img alt="Accessibility" src="https://img.shields.io/badge/a11y-reduced--motion%20ready-52c48c?style=flat-square&labelColor=0e0f14" />
+</p>
+
+<p align="center">
+  <a href="#highlights">Highlights</a> ·
+  <a href="#canvas-2d-bg-studio-15-engines">BG Studio</a> ·
+  <a href="#component-catalog-1440-unique-across-59-categories">Component Catalog</a> ·
+  <a href="#tech-stack">Tech Stack</a> ·
+  <a href="#getting-started">Getting Started</a>
 </p>
 
 ---
 
 ## Overview
 
-**Vexel UI** is a darkroom editorial UI component library and creative toolkit built for smooth, zero-bloat web interfaces. Unlike catalogs that pad their numbers with color-swapped duplicates, **every single one of the 1,440 entries (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 463 lazy-loaded primitives across Magic UI, React Bits, Animate UI, Aceternity UI, Kokonut UI, Cult UI, Motion Primitives, Portfolio, and Product Suites) has its own distinct structure, vector artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
+**Vexel UI** is a darkroom editorial UI library and generative background studio built for fast, zero-bloat web interfaces. Instead of inflating catalog counts with color-swapped duplicates, **every single one of its 1,440 components (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 463 lazy-loaded primitives) has its own distinct structure, artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
 
-### Highlights
+---
 
-- **1,440 structurally distinct components** spanning 59 curated categories (including **372 bespoke SVG doodles** and **463 code-split lazy packs**).
-- **Docs Workbench (`/components` & `/components/[slug]`)** featuring a persistent category sidebar, live obsidian preview stage, replay/configure/fullscreen controls, XSS-safe syntax-highlighted code panel, props & motion tables, `Copy page` dropdown, and `←` / `→` keyboard navigation.
-- **Paginated Grid Catalog (`/components?view=grid`)** with instant search (`/` shortcut), trigger filters, and shared `IntersectionObserver` off-screen animation pausing.
-- **Global Theme Studio** accessible from the header on every page — 8 dark/light presets, custom accent/surface pickers, radius scale, motion speed scale (`0×` instant pause), heading font switcher, and copyable `:root` CSS variables.
-- **Canvas 2D BG Studio (`/studio` & `/presets`)** with deterministic seeded **Flow Field**, **Particle System**, and **Wave Generator** algorithms, high-res PNG/JSON export, local browser drafts, and zero-dependency React, Vanilla JS, and HTML background code export.
-- **Strict Motion & Safety Discipline** — composite-only animations (`transform`, `opacity`, `clip-path`, `stroke-dashoffset`), zero `transition: all`, zero `eval`/`new Function`, valid HTML5 `<button>` nesting enforced by AST tests, and automatic `prefers-reduced-motion` support.
-- **Complete Site Routes** — `/`, `/components`, `/components/[slug]`, `/studio`, `/presets`, `/docs`, `/about`, `/changelog`, `/privacy`, `/terms`, `/cookies`, `/license`, `/security`, `/sitemap.xml`, `/robots.txt`, plus custom `404`, error boundary, and loading states.
+## Highlights
+
+- **Interactive Landing Showcase (`/`)** — Live **Hex Pulse** showcase (default), **Aurora Mesh**, **3D Horizon**, **Metaballs**, an **Interactive UI Trio** (Magnetic Pull, 3D Tilt Card, Spring Switch + live Dark/Light switch), and a click-to-redraw **Doodle Art Triptych**, plus live palette switching and a pause/play toggle.
+- **Docs Workbench (`/components` & `/components/[slug]`)** — Full-width responsive layout with an independently scrolling category sidebar (persisted scroll position and expanded state), large darkroom preview stage, replay/zoom/fullscreen controls, inline **React TSX / CSS / Props** code tabs, XSS-safe syntax highlighting, `Copy page` dropdown, and `←` / `→` keyboard navigation.
+- **Paginated Grid Catalog (`/components?view=grid`)** — Instant search (`/` shortcut), trigger filters, edge-to-edge full-bleed previews for backgrounds/shaders, sticky desktop-aligned filter bar with scroll arrows, and shared `IntersectionObserver` off-screen animation pausing.
+- **Global Theme & Accessibility Studio** — Accessible from the header on every page with **11 dark & light presets** (7 dark, 4 light), custom signal/surface pickers, radius and motion speed scales (`0×` instant pause), heading font switcher, copyable `:root` CSS tokens, and persisted **High Contrast**, **Reduce Motion**, and **Comfortable Text** toggles.
+- **15-Engine Canvas 2D BG Studio (`/studio` & `/presets`)** — Zero-dependency generative backgrounds with **36 curated presets**, **16 palettes**, a **4-tab Inspector** (`Design`, `Color`, `Finish`, `Canvas`), **12 Post-FX controls**, a live **Test UI Overlay** contrast preview, local drafts, PNG/JSON export, and **4-format code export** (`React / Next.js`, `Vanilla JS`, `HTML Embed`, `JSON Config`).
+- **Signature Loader & Motion Discipline** — GPU-composited **Optical Prism Reticle** loader (`src/components/vexel-loader.tsx`), initial reveal curtain, route transitions, composite-only animations (`transform`, `opacity`, `clip-path`, `stroke-dashoffset`), zero `transition: all`, zero `eval`/`new Function`, and full `prefers-reduced-motion` support.
+- **Complete App Routes** — `/`, `/components`, `/components/[slug]`, `/studio`, `/presets`, `/docs`, `/about`, `/changelog`, `/privacy`, `/terms`, `/cookies`, `/license`, `/security`, `/sitemap.xml`, `/robots.txt`, `/api/health`, plus custom `404`, error boundary, and loading states.
 
 ---
 
 ## Docs Workbench Preview
 
 <p align="center">
-  <img src="public/images/vexel-workbench-preview.jpg" alt="Concept visual illustrating the Vexel UI darkroom documentation workbench with left sidebar, radial dial preview stage, replay/config controls, and syntax-highlighted TSX snippet" width="100%" />
+  <img src="public/images/vexel-docs-workbench.jpg" alt="Vexel UI Docs Workbench showing the Optical Prism Reticle loader with 1,440-component search, Loaders sidebar, replay/config/fullscreen controls, and Copy page navigation" width="100%" />
 </p>
 
-<sub>Concept visual illustrating the Vexel UI docs workbench layout: collapsible category sidebar, centered live preview stage with replay/config controls, and syntax-highlighted TSX/CSS code output below.</sub>
+<sub>Live screenshot of the **Vexel UI Docs Workbench** rendering the **Optical Prism Reticle** loader (`CALIBRATING`, `1.75×`, 15 configurable options) alongside the `1,440`-component search, independently scrolling category sidebar, replay/config/fullscreen stage controls, and `Copy page` / keyboard navigation.</sub>
+
+---
+
+## Canvas 2D BG Studio (15 Engines)
+
+<p align="center">
+  <img src="public/images/vexel-hexagon-pulse.jpg" alt="Vexel UI Hexagon Pulse component showcase in the Indigo Aura palette with frosted-glass badge, headline, Explore Component and Copy Code actions" width="100%" />
+</p>
+
+<sub>**Hexagon Pulse** (`src/engine/algorithms/hex-pulse.ts`) presented as a darkroom hero component in the **Indigo Aura** palette — beveled honeycomb background paired with a frosted badge, editorial headline, dual CTAs, and live palette indicator pill.</sub>
+
+Every engine inside `src/engine/` is framework-independent (zero React, Next.js, or database imports), deterministically seeded, aspect-ratio-safe across DPRs, and exportable as standalone code or high-resolution PNG.
+
+| Engine | Visual Architecture | Key Controls |
+| --- | --- | --- |
+| **Flow Field** | Multi-octave fBM vector calligraphy trails | Particles, scale, octaves, flow angle, persistence, line cap |
+| **Particle System** | Orbital lattice with spatial-hash filaments | Nodes, link range, max links, drift, node shapes (`circle`/`square`/`diamond`) |
+| **Wave Generator** | Layered harmonic topographic ribbons | Layers, frequency, vertical span, phase spread, fill wash, render mode |
+| **Aurora Mesh** | Multi-pole Lissajous radial nebula gradients | Color poles, pole radius, spread, breathing wobble, blend mode, sheen |
+| **Voronoi Glass** | Moving cellular crystal seams (`F2−F1`) | Cells, style (`stained`/`ridge`/`crystal`), metric, seam glow, seed dots |
+| **Topo Contours** | Marching-squares elevation isolines | Levels, terrain zoom, octaves, major index interval, tint bands |
+| **Dot Matrix** | Kinetic halftone glyph wave grid | Columns, glyph shape (`circle`/`square`/`plus`/`diamond`/`dash`), wave mode, hollow |
+| **Perspective Grid** | Infinite 3D wireframe plane + banded sun | Density, horizon line, vanish shift, FOV, mountain ridge, sun cutouts, stars |
+| **Prism Beams** | Volumetric angled shafts with dispersion | Shaft count, pitch, fan spread, width, prism split, bokeh dust motes |
+| **Starfield Warp** | 3D Z-depth hyperspace radial streaks | Star count, spread, focal X/Y, warp speed, spiral twist, streak tail |
+| **Circuit Board** | Orthogonal / 45° PCB routing signal pulses | Traces, grid pitch, 45° toggle, signal speed, pulse tail, via pads |
+| **Liquid Metaballs** | Implicit merging scalar-field droplets | Droplets, material (`liquid`/`outline`/`iridescent`), threshold, cohesion |
+| **Rain & Bokeh** | Parallax rain streaks + lens bokeh + ripples | Drops, bokeh orbs, wind angle, streak length, puddle ripples, mist |
+| **Silk Spirograph** | Parametric Lissajous orbital silk loops | Echo curves, `A:B` ratios, 1–6× rotational symmetry, phase offset |
+| **Hexagon Pulse** | Interlocking honeycomb wave lattice | Tile radius, gap, style (`bevel`/`filled`/`outline`), wave driver (`radial`/`scan`/`noise`) |
+
+**Post-FX Finish Layer (`Finish` tab):** Opacity, Blend Mode, Rotation, Blur, Contrast, Saturation, Exposure, Center Glow, Vignette, Film Grain, Scanlines, and Mirror Symmetry (`None` / `X` / `Y` / `Quad` on PNG export).
 
 ---
 
 ## Component Catalog (1,440 Unique Across 59 Categories)
+
+All 59 categories are grouped in the Docs sidebar under **Backgrounds & Patterns**, **UI Primitives**, **Extended App UI**, **Magic & Kinetic FX**, **Portfolio & Social**, **Product & App Suites**, and **Hand-Drawn Doodles**. Zero color clones — 463 components are code-split via `React.lazy` on demand.
+
+<details>
+<summary><strong>Expand full 59-category breakdown (1,440 unique components)</strong></summary>
 
 | Category | Count | Highlights |
 | --- | ---: | --- |
@@ -110,6 +158,8 @@
 | **Mobile & Gestures** *(lazy)* | 6 | Snap Bottom Sheet, Swipe Archive Row, Pull Refresh Arc, FAB Speed Dial, Story Bar, Tabs |
 | **Total** | **1,440** | **59 categories · 0 color clones** |
 
+</details>
+
 ---
 
 ## Tech Stack
@@ -118,52 +168,53 @@
 | --- | --- |
 | Framework | Next.js `16.5` (App Router, Turbopack), React `19.3` |
 | Language | TypeScript `5.9` (`strict: true`, `noUncheckedIndexedAccess: true`) |
-| Styling | Tailwind CSS `4.3` + custom GPU-composited keyframes (`src/library/runtime.css`) |
+| Styling | Tailwind CSS `4.3` + GPU-composited runtime CSS (`src/library/runtime.css`) |
 | Typography | `Instrument Serif`, `Instrument Sans`, `JetBrains Mono` (via `next/font/google`) |
 | State & Validation | Zustand `5.1`, Zod `4.6` |
 | Icons | Lucide React |
-| Graphics Engine | Framework-independent Canvas 2D (`src/engine/`) with Mulberry32 PRNG & typed spatial hash buffers |
-| Data Layer (Ready) | Drizzle ORM `0.45` + Neon PostgreSQL (`src/db/`, local migration in `drizzle/`) |
-| Testing | Vitest `5.1` (AST boundary guards, uniqueness checks, codegen validation, theme & env tests) |
+| Graphics Engine | Framework-independent Canvas 2D (`src/engine/`) with Mulberry32 PRNG, fBM noise & typed buffers |
+| Data Layer (Ready) | Drizzle ORM `0.45` + Neon PostgreSQL (`src/db/`, SQL migration in `drizzle/`) |
 
 ---
 
 ## Project Structure
 
 ```text
-├── public/images/          # README & brand visuals
-├── drizzle/                # Generated SQL migrations (Neon PostgreSQL)
+├── public/images/           # Brand & README visuals
+├── drizzle/                 # Generated SQL migrations (Neon PostgreSQL)
 ├── src/
-│   ├── app/                # Next.js App Router pages, legal/docs routes, SEO & API health
-│   ├── components/         # SiteHeader, SiteFooter, ThemeCustomizer, ViewportStage, scroll primitives
-│   ├── db/                 # Drizzle ORM client & schema
-│   ├── engine/             # Pure Canvas 2D rendering engine (zero React imports)
+│   ├── app/                 # App Router pages, legal/docs routes, loader, SEO & /api/health
+│   ├── components/          # Header, Footer, ThemeCustomizer, VexelLoader, ViewportStage, scroll primitives
+│   ├── db/                  # Drizzle ORM client & schema
+│   ├── engine/              # Pure Canvas 2D engine (15 algorithms, finish FX, scheduler, PNG/code export)
 │   ├── features/
-│   │   ├── library/        # Docs Workbench, sidebar, syntax highlighter, catalog, landing sections
-│   │   ├── presets/        # Curated procedural background plates
-│   │   └── studio/         # Canvas 2D BG Studio workspace & export dialogs
-│   ├── lib/                # Env helpers, local draft storage, reduced-motion hook, utilities
+│   │   ├── library/         # Docs Workbench, sidebar, syntax highlighter, catalog & landing showcase
+│   │   ├── presets/         # 36 curated background presets & 16 color palettes
+│   │   └── studio/          # Canvas 2D BG Studio workspace, 4-tab inspector & export dialogs
+│   ├── lib/                 # Env helpers, local draft persistence, clipboard utility, reduced-motion hook
 │   ├── library/
-│   │   ├── packs/          # 18 core component preview packs (156 components)
-│   │   ├── packs-ext/      # 12 extended component preview packs (500 components)
-│   │   ├── packs-doodles/  # 8 hand-drawn SVG doodle packs (320 unique doodles)
-│   │   ├── packs-next/     # 8 lazy-loaded Magic UI / React Bits / Animate UI inspired packs (240)
-│   │   ├── packs-extra/    # 4 lazy-loaded Aceternity / Kokonut / Cult / Motion Primitives packs (120)
+│   │   ├── packs/           # 18 core packs (157 components)
+│   │   ├── packs-ext/       # 12 extended app UI packs (500 components)
+│   │   ├── packs-doodles/   # 8 hand-drawn SVG doodle packs (320 doodles)
+│   │   ├── packs-next/      # 8 lazy-loaded Magic / React Bits / Animate UI packs (240)
+│   │   ├── packs-extra/     # 4 lazy-loaded shader, AI, widget & motion packs (120)
 │   │   ├── packs-portfolio/ # 3 lazy-loaded social doodle, hero doodle & portfolio packs (64)
-│   │   ├── packs-suite/    # 6 lazy-loaded product, workflow, SaaS, studio, scene & mobile packs (39)
-│   │   ├── catalog-meta.ts # Combined server-safe metadata (1,440 entries)
-│   │   ├── codegen.ts      # Parameterized TSX + CSS snippet generator
-│   │   ├── registry.ts     # Client preview lookup registry
-│   │   └── runtime.css     # Composite-only keyframe & reduced-motion runtime
-│   ├── schemas/            # Zod schemas (artwork configs & env validation)
-│   └── stores/             # Zustand client stores (studio & theme)
-├── tests/unit/             # Vitest test suites
-├── AGENTS.md               # Repository engineering rules
-├── CHANGELOG.md            # Release history
-├── CONTRIBUTING.md         # Contribution guide
-├── SECURITY.md             # Security posture & disclosure policy
+│   │   ├── packs-suite/     # 6 lazy-loaded case-study, workflow, SaaS, studio, scene & mobile packs (39)
+│   │   ├── catalog-meta.ts  # Server-safe combined metadata (1,440 entries)
+│   │   ├── component-profiles.ts # Tailored per-component config & palette profiles
+│   │   ├── codegen.ts       # Parameterized React TSX + CSS snippet generator
+│   │   ├── registry.ts      # Preview registry with cached React.lazy loaders
+│   │   └── runtime.css      # Composite-only keyframes & reduced-motion rules
+│   ├── schemas/             # Zod schemas (15 artwork configs, Finish FX & env validation)
+│   └── stores/              # Zustand stores (studio & theme)
+├── AGENTS.md                # Repository engineering rules
+├── CHANGELOG.md             # Release history
+├── CONTRIBUTING.md          # Contribution guide
+├── SECURITY.md              # Security posture & disclosure policy
 └── package.json
 ```
+
+<sub>Local Vitest unit/AST suites (`tests/` and `vitest.config.ts`) are kept local via `.gitignore` so the repository stays focused on app source and docs.</sub>
 
 ---
 
@@ -177,21 +228,21 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3000** (or pass `-- --port 3005` if port `3000` is busy).
+Open **http://localhost:3000** (or pass `-- --port 3005` if port `3000` is occupied).
 
-### Verification Commands
+### Scripts
 
 ```bash
 npm run typecheck    # next typegen && tsc --noEmit
 npm run lint         # ESLint across repository
-npm test             # Vitest unit, AST, and codegen suites
 npm run build        # Production Next.js build
+npm run start        # Start production server
 npm run db:check     # Validate Drizzle schema config
 ```
 
 ### Environment Variables
 
-No environment variables are required to run Vexel UI, browse all 1,440 components, shaders, product suites, portfolio blocks, and doodles, customize themes, or use the Canvas 2D BG Studio locally. If configuring optional database or auth services later, copy `.env.example` to `.env.local` and supply server-only credentials (never commit `.env.local`).
+No environment variables are required to run Vexel UI, browse all components, customize themes, or use the Canvas 2D BG Studio locally. If connecting optional database or auth services later, copy `.env.example` to `.env.local` and supply server-only credentials (never commit `.env.local`).
 
 ---
 
