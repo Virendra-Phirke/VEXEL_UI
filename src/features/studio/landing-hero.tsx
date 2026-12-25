@@ -11,7 +11,11 @@ const BASE_HERO_CONFIG =
   STUDIO_PRESETS.find((p) => p.id === "obsidian-current")?.config ??
   STUDIO_PRESETS[0]!.config;
 
-export function LandingHero() {
+interface LandingHeroProps {
+  componentCount: number;
+}
+
+export function LandingHero({ componentCount }: LandingHeroProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
   const mode = useThemeStore((s) => s.theme.mode);
@@ -29,6 +33,7 @@ export function LandingHero() {
     });
 
     const isLight = mode === "light";
+    const isNarrow = window.innerWidth < 640;
     scheduler.loadConfig(
       {
         ...BASE_HERO_CONFIG,
@@ -42,7 +47,7 @@ export function LandingHero() {
           ? [signal, foreground, "#64748b", signal]
           : [signal, foreground, "#5b6ea8", "#b9c5ff"],
       },
-      prefersReduced ? 90 : 48,
+      prefersReduced ? 70 : isNarrow ? 28 : 44,
     );
 
     const resizeObserver = new ResizeObserver(() => scheduler.resize());
@@ -124,15 +129,15 @@ export function LandingHero() {
           <em className="italic text-foreground/88">effortless by default.</em>
         </h1>
 
-        <p className="flux-enter flux-enter-delay-1 mt-6 max-w-lg text-[15px] leading-relaxed text-foreground/72 md:text-lg">
-          1,336 distinct, GPU-composited UI components, full-bleed shaders, and
-          hand-drawn SVG doodles ready to configure, theme, and copy straight in.
+        <p className="flux-enter flux-enter-delay-1 mt-6 max-w-lg text-[15px] leading-relaxed text-foreground/75 md:text-lg">
+          {componentCount.toLocaleString()} distinct, GPU-composited UI components,
+          full-bleed shaders, and hand-drawn SVG doodles — ready to tune and copy.
         </p>
 
         <div className="flux-enter flux-enter-delay-2 mt-9">
           <Link
             href="/components"
-            className="group flux-press inline-flex items-center gap-2.5 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-stage shadow-[0_12px_40px_rgba(0,0,0,0.5)] transition-[background-color,transform] duration-200 hover:bg-signal"
+            className="group flux-press inline-flex items-center gap-2.5 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-stage shadow-[0_12px_40px_rgba(0,0,0,0.4)] transition-[background-color,transform] duration-200 ease-[var(--ease-out)] hover:bg-signal"
           >
             <span>Browse Components</span>
             <ArrowRight

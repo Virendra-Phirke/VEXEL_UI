@@ -19,6 +19,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Added automated contrast & dark-only trap regression test in `tests/unit/library.test.ts`.
 
 ### Changed
+- **Faster, Cleaner Editorial Landing Page**:
+  - Removed `registry.ts` and `catalog-meta.ts` client imports from `/` by passing server-computed counts from `src/app/page.tsx` and replacing marquee/preview specimens with ultra-light standalone interactive previews (`landing-marquee-band.tsx`, `landing-workbench-preview.tsx`).
+  - Reduced hero Canvas 2D particle load on narrow mobile screens (`28` vs `44`), removed unnecessary buttons (keeping focused `Browse Components` CTAs + 3 preview tabs + clean studio cards), switched marquee labels to composite-only `opacity` transitions, and added smooth `grid-template-rows` FAQ accordion transitions.
 - **Full-Width Responsive Workbench, Independent Sidebar Scroll & Larger Sidebar Typography**:
   - Removed narrow `max-w-[920px]` / `max-w-[1480px]` gutters across `component-docs-view.tsx`, `components-browser-shell.tsx`, and `site-header.tsx` (`fluid` prop), switched configurator grid to `1→2→3→4` responsive columns, and tuned mobile preview stage padding (`p-6 sm:p-10 lg:p-12`).
   - Locked the desktop shell to `lg:h-screen lg:overflow-hidden` and moved `<SiteFooter />` inside the scrollable right `<main>` pane so the left sidebar never scrolls or shifts with the right pane (while resetting only the right pane's `scrollTop` on navigation).

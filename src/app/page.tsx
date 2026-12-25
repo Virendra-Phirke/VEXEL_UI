@@ -13,46 +13,52 @@ import {
   LandingWorkflowAndSurfaces,
 } from "@/features/library/landing-sections";
 import { ALL_COMPONENT_META } from "@/library/catalog-meta";
+import { LIBRARY_CATEGORIES } from "@/library/categories";
 
 export default function HomePage() {
+  const componentCount = ALL_COMPONENT_META.length;
+  const categoryCount = LIBRARY_CATEGORIES.length;
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader variant="overlay" />
       <ScrollProgressRail />
 
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
-        <LandingHero />
+        <LandingHero componentCount={componentCount} />
 
         <LandingMarqueeBand />
 
-        <LandingMetricsStrip />
+        <LandingMetricsStrip
+          componentCount={componentCount}
+          categoryCount={categoryCount}
+        />
 
         <LandingWorkbenchPreview />
 
-        <LandingWorkflowAndSurfaces />
+        <LandingWorkflowAndSurfaces componentCount={componentCount} />
 
-        <LandingFaqSection />
+        <LandingFaqSection componentCount={componentCount} />
 
-        {/* Closing editorial call to action */}
+        {/* Serene closing call to action — single essential button */}
         <section
           aria-labelledby="cta-heading"
-          className="mx-auto max-w-3xl border-t border-border px-5 pt-20 pb-28 text-center md:px-10 md:pt-24 md:pb-36"
+          className="mx-auto max-w-3xl border-t border-border px-5 pt-20 pb-28 text-center md:px-10 md:pt-28 md:pb-36"
         >
           <ScrollReveal variant="settle" className="space-y-6">
             <h2
               id="cta-heading"
-              className="font-serif text-[clamp(2.5rem,6vw,4.6rem)] font-normal leading-[1] tracking-[-0.028em] text-foreground [text-wrap:balance]"
+              className="font-serif text-[clamp(2.6rem,6vw,4.8rem)] font-normal leading-[0.98] tracking-[-0.028em] text-foreground [text-wrap:balance]"
             >
-              {ALL_COMPONENT_META.length} components. Zero bloat.
+              {componentCount.toLocaleString()} components. Zero bloat.
             </h2>
-            <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-              Open the interactive docs workbench to inspect, customize, and
-              copy clean TSX &amp; CSS in seconds.
+            <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground md:text-[15px]">
+              Inspect live previews, tune every token, and copy clean TSX &amp; CSS directly into your codebase.
             </p>
-            <div className="pt-1">
+            <div className="pt-2">
               <Link
                 href="/components"
-                className="group flux-press inline-flex items-center gap-2.5 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-stage shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition-[background-color,transform] duration-200 hover:bg-signal"
+                className="group flux-press inline-flex items-center gap-2.5 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-stage shadow-[0_14px_44px_rgba(0,0,0,0.35)] transition-[background-color,transform] duration-200 ease-[var(--ease-out)] hover:bg-signal"
               >
                 <span>Browse Components</span>
                 <ArrowRight
