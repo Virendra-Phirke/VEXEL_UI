@@ -555,6 +555,157 @@ function getRendererRunner(algorithm: ArtworkConfig["algorithm"]): string {
   draw();
   return { accumulates: false, update(dt) { const s = Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; elapsed += s; for (const m of dust) { m.x = (m.x + m.vx * s + 1) % 1; m.y = (m.y + m.vy * s + 1) % 1; } }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
 }`;
+
+    case "starfield-warp":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const rand = createPrng(config.seed ^ 0x94d049bb), paletteRgb = config.palette.map(parseHex), n = config.parameters.starCount;
+  const sx = new Float32Array(n), sy = new Float32Array(n), sz = new Float32Array(n), ci = new Uint16Array(n);
+  const colors = Array.from({ length: 12 }, (_, i) => samplePalette(paletteRgb, i / 11));
+  const spawn = (i, rDepth) => { const a = rand() * Math.PI * 2, r = (0.04 + Math.sqrt(rand()) * 1.15) * config.parameters.spread; sx[i] = Math.cos(a) * r; sy[i] = Math.sin(a) * r; sz[i] = rDepth ? 0.06 + rand() * 0.94 : 1; ci[i] = Math.floor(rand() * 12); };
+  for (let i = 0; i < n; i++) spawn(i, true);
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height);
+  const draw = () => {
+    const cx = width * (0.5 + (config.parameters.focusX ?? 0)), cy = height * (0.5 + (config.parameters.focusY ?? 0)), fov = Math.max(width, height) * 0.52, rf = Math.max(0.65, Math.min(2, width / 1100));
+    ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height);
+    if (config.parameters.coreGlow ?? true) { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.38); g.addColorStop(0, rgba(samplePalette(paletteRgb, 0.35), 0.2)); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, width, height); }
+    ctx.lineCap = "round";
+    for (let i = 0; i < n; i++) {
+      const z = sz[i], tz = Math.min(1.15, z + 0.032 * config.parameters.streakLength * config.parameters.speed);
+      const x1 = cx + (sx[i] / z) * fov, y1 = cy + (sy[i] / z) * fov, d = Math.max(0, Math.min(1, 1 - z));
+      ctx.strokeStyle = rgba(colors[ci[i]], Math.min(1, d * d * 1.15 + 0.08)); ctx.lineWidth = Math.max(0.5, config.parameters.starSize * rf * (0.35 + d * 1.1));
+      ctx.beginPath(); ctx.moveTo(cx + (sx[i] / tz) * fov, cy + (sy[i] / tz) * fov); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+  };
+  draw();
+  return { accumulates: false, update(dt) { const c = Math.min(Math.max(dt, 0.001), 0.05), dz = c * config.parameters.speed * 0.42, tw = (config.parameters.twist ?? 0) * c * 0.45, ct = Math.cos(tw), st = Math.sin(tw); for (let i = 0; i < n; i++) { if (tw) { const x = sx[i], y = sy[i]; sx[i] = x * ct - y * st; sy[i] = x * st + y * ct; } sz[i] -= dz; if (sz[i] <= 0.025) spawn(i, false); } }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
+
+    case "circuit-traces":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const rand = createPrng(config.seed ^ 0x7f4a7c15), paletteRgb = config.palette.map(parseHex);
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  const cols = Math.max(6, Math.floor(width / Math.max(12, config.parameters.gridSize))), rows = Math.max(6, Math.floor(height / Math.max(12, config.parameters.gridSize)));
+  const dirs = (config.parameters.diagonalMode ?? true) ? [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]] : [[1,0],[-1,0],[0,1],[0,-1]];
+  const traces = [];
+  for (let i = 0; i < config.parameters.traceCount; i++) {
+    let gx = Math.floor(rand() * cols), gy = Math.floor(rand() * rows), dI = Math.floor(rand() * dirs.length);
+    const pts = [{ x: (gx + 0.5) / cols, y: (gy + 0.5) / rows }];
+    for (let s = 0; s < 4 + Math.floor(rand() * 7); s++) { if (rand() < 0.55) dI = Math.floor(rand() * dirs.length); const d = dirs[dI], len = 1 + Math.floor(rand() * 4), nx = Math.max(0, Math.min(cols - 1, gx + d[0] * len)), ny = Math.max(0, Math.min(rows - 1, gy + d[1] * len)); if (nx !== gx || ny !== gy) { gx = nx; gy = ny; pts.push({ x: (gx + 0.5) / cols, y: (gy + 0.5) / rows }); } }
+    if (pts.length < 2) continue; const cum = [0]; let tot = 0; for (let k = 1; k < pts.length; k++) { tot += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y); cum.push(tot); }
+    if (tot >= 0.05) traces.push({ pts, cum, tot, ss: 0.45 + rand() * 0.9, ph: rand(), col: samplePalette(paletteRgb, i / Math.max(1, config.parameters.traceCount - 1)) });
+  }
+  const samplePt = (tr, dist) => { const c = Math.max(0, Math.min(tr.tot, dist)); for (let i = 1; i < tr.cum.length; i++) if (c <= tr.cum[i]) { const t = (c - tr.cum[i - 1]) / Math.max(1e-5, tr.cum[i] - tr.cum[i - 1]), a = tr.pts[i - 1], b = tr.pts[i]; return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; } return tr.pts[tr.pts.length - 1]; };
+  const draw = () => {
+    const rf = Math.max(0.7, Math.min(2, width / 1100)), ba = config.parameters.baseAlpha ?? 0.2, nr = config.parameters.nodeRadius ?? 3.6, lw = config.parameters.lineWidth;
+    ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const tr of traces) {
+      ctx.beginPath(); ctx.moveTo(tr.pts[0].x * width, tr.pts[0].y * height); for (let k = 1; k < tr.pts.length; k++) ctx.lineTo(tr.pts[k].x * width, tr.pts[k].y * height);
+      ctx.strokeStyle = rgba(tr.col, ba); ctx.lineWidth = Math.max(0.7, lw * rf); ctx.stroke();
+      const hd = ((elapsed * 0.28 * tr.ss + tr.ph) % 1.35) * tr.tot, td = hd - tr.tot * config.parameters.pulseLength;
+      if (hd > 0 && td < tr.tot) { const s = Math.max(0, td), e = Math.min(tr.tot, hd), p0 = samplePt(tr, s); ctx.beginPath(); ctx.moveTo(p0.x * width, p0.y * height); for (let k = 1; k <= 10; k++) { const p = samplePt(tr, s + ((e - s) * k) / 10); ctx.lineTo(p.x * width, p.y * height); } ctx.strokeStyle = rgba(tr.col, 0.92); ctx.lineWidth = Math.max(1.2, lw * rf * 1.65); ctx.stroke(); const tip = samplePt(tr, e); ctx.fillStyle = rgba(tr.col, 0.98); ctx.beginPath(); ctx.arc(tip.x * width, tip.y * height, nr * rf * 0.72, 0, Math.PI * 2); ctx.fill(); }
+      for (const ep of [tr.pts[0], tr.pts[tr.pts.length - 1]]) { ctx.fillStyle = config.canvas.background; ctx.strokeStyle = rgba(tr.col, Math.min(1, ba + 0.35)); ctx.lineWidth = Math.max(1, lw * rf * 0.9); ctx.beginPath(); ctx.arc(ep.x * width, ep.y * height, nr * rf, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    }
+  };
+  draw();
+  return { accumulates: false, update(dt) { elapsed += Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
+
+    case "metaballs":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const rand = createPrng(config.seed ^ 0xd6e8feb8), bg = parseHex(config.canvas.background), paletteRgb = config.palette.map(parseHex), n = config.parameters.blobCount;
+  const bx = new Float32Array(n), by = new Float32Array(n), bvx = new Float32Array(n), bvy = new Float32Array(n), br = new Float32Array(n), sr = new Uint8Array(n), sg = new Uint8Array(n), sb = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { bx[i] = 0.22 + rand() * 0.56; by[i] = 0.22 + rand() * 0.56; const a = rand() * Math.PI * 2, sp = 0.08 + rand() * 0.14; bvx[i] = Math.cos(a) * sp; bvy[i] = Math.sin(a) * sp; br[i] = 0.72 + rand() * 0.58; const c = samplePalette(paletteRgb, n <= 1 ? 0 : i / (n - 1)); sr[i] = c.r; sg[i] = c.g; sb[i] = c.b; }
+  const off = document.createElement("canvas"), oCtx = off.getContext("2d"); let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), bw = 140, bh = 105, img = null;
+  const rebuild = () => { const sc = config.parameters.resolution ?? 0.2, ratio = height / Math.max(1, width); bw = Math.max(56, Math.min(240, Math.round(width * sc))); bh = Math.max(42, Math.min(Math.round(240 * ratio), Math.round(bw * ratio))); off.width = bw; off.height = bh; img = oCtx.createImageData(bw, bh); };
+  rebuild();
+  const draw = () => {
+    const { blobRadius, threshold, softness } = config.parameters, style = config.parameters.renderStyle ?? "liquid", asp = bw / Math.max(1, bh), invS = 1 / Math.max(0.03, softness), d = img.data;
+    for (let py = 0; py < bh; py++) for (let px = 0; px < bw; px++) {
+      const ux = ((px + 0.5) / bw) * asp, uy = (py + 0.5) / bh; let f = 0, cr = 0, cg = 0, cb = 0;
+      for (let i = 0; i < n; i++) { const dx = ux - bx[i] * asp, dy = uy - by[i], r = blobRadius * br[i], c = (r * r) / (dx * dx + dy * dy + 0.0025); f += c; cr += sr[i] * c; cg += sg[i] * c; cb += sb[i] * c; }
+      const iv = 1 / Math.max(0.0001, f), mr = cr * iv, mg = cg * iv, mb = cb * iv, o = (py * bw + px) * 4;
+      const iso = Math.max(0, Math.min(1, (f - threshold + softness) * invS * 0.5)), band = style === "outline" ? Math.max(0, 1 - Math.abs(f - threshold) * invS * 2.2) : iso;
+      d[o] = Math.min(255, Math.max(0, bg.r + (mr - bg.r) * band)); d[o + 1] = Math.min(255, Math.max(0, bg.g + (mg - bg.g) * band)); d[o + 2] = Math.min(255, Math.max(0, bg.b + (mb - bg.b) * band)); d[o + 3] = 255;
+    }
+    oCtx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, width, height);
+  };
+  draw();
+  return { accumulates: false, update(dt) { const s = Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed, pull = (config.parameters.orbitPull ?? 0.35) * s * 0.4; for (let i = 0; i < n; i++) { bvx[i] += (0.5 - bx[i]) * pull; bvy[i] += (0.5 - by[i]) * pull; bx[i] += bvx[i] * s; by[i] += bvy[i] * s; if (bx[i] < 0.12 || bx[i] > 0.88) { bx[i] = Math.min(0.88, Math.max(0.12, bx[i])); bvx[i] *= -1; } if (by[i] < 0.12 || by[i] > 0.88) { by[i] = Math.min(0.88, Math.max(0.12, by[i])); bvy[i] *= -1; } } }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; rebuild(); draw(); } };
+}`;
+
+    case "rain-bokeh":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const rand = createPrng(config.seed ^ 0x2c1b3c6d), paletteRgb = config.palette.map(parseHex);
+  const drops = Array.from({ length: config.parameters.dropCount }, () => { const z = 0.25 + rand() * 0.75; return { x: rand(), y: rand(), z, sp: 0.45 + z * 0.85 }; });
+  const bokeh = Array.from({ length: config.parameters.bokehCount }, (_, i) => ({ x: rand(), y: 0.1 + rand() * 0.78, r: 0.04 + rand() * 0.11, vx: (rand() - 0.5) * 0.015, vy: (rand() - 0.5) * 0.008, ph: rand() * Math.PI * 2, col: samplePalette(paletteRgb, i / Math.max(1, config.parameters.bokehCount - 1)) }));
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  const draw = () => {
+    const maxDim = Math.max(width, height), rf = Math.max(0.7, Math.min(2, width / 1000)), ang = (config.parameters.windAngle * Math.PI) / 180, dxN = Math.sin(ang), dyN = Math.cos(ang), rCol = paletteRgb[0], op = config.parameters.rainOpacity ?? 0.55;
+    ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = isLightHex(config.canvas.background) ? "source-over" : "screen";
+    for (const b of bokeh) { const r = Math.max(10, b.r * maxDim * (config.parameters.bokehSize ?? 1)), p = 0.72 + 0.28 * Math.sin(elapsed * 0.8 + b.ph), g = ctx.createRadialGradient(b.x * width, b.y * height, r * 0.2, b.x * width, b.y * height, r); g.addColorStop(0, rgba(b.col, 0.2 * p)); g.addColorStop(0.78, rgba(b.col, 0.28 * p)); g.addColorStop(1, rgba(b.col, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x * width, b.y * height, r, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalCompositeOperation = "source-over"; ctx.lineCap = "round";
+    for (const d of drops) { const len = config.parameters.dropLength * d.z * rf; ctx.strokeStyle = rgba(rCol, op * (0.28 + d.z * 0.72)); ctx.lineWidth = Math.max(0.6, (0.65 + d.z * 1.15) * rf); ctx.beginPath(); ctx.moveTo(d.x * width, d.y * height); ctx.lineTo(d.x * width + dxN * len, d.y * height + dyN * len); ctx.stroke(); }
+  };
+  draw();
+  return { accumulates: false, update(dt) { const s = Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; elapsed += s; const wS = Math.tan((config.parameters.windAngle * Math.PI) / 180); for (const d of drops) { d.y += d.sp * s; d.x += wS * d.sp * s * 0.55; if (d.y > 1.08) { d.y = -0.1; d.x = ((d.x + 0.173) % 1 + 1) % 1; } } for (const b of bokeh) { b.x = (b.x + b.vx * s + 1) % 1; b.y = (b.y + b.vy * s + 1) % 1; } }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
+
+    case "silk-lissajous":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const rand = createPrng(config.seed ^ 0x5be0cd19), baseD = rand() * Math.PI * 2, paletteRgb = config.palette.map(parseHex);
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  const draw = () => {
+    const { curveCount, freqA, freqB, radiusScale, strokeWidth } = config.parameters;
+    const ps = config.parameters.phaseShift ?? 0.14, segs = config.parameters.segments ?? 220, sym = config.parameters.symmetry ?? 2, sa = config.parameters.strokeAlpha ?? 0.42;
+    const rx = Math.min(width, height) * radiusScale * 1.12, ry = Math.min(width, height) * radiusScale * 0.92, rf = Math.max(0.65, Math.min(2, width / 1000));
+    ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height); ctx.lineWidth = Math.max(0.4, strokeWidth * rf);
+    for (let m = 0; m < sym; m++) {
+      ctx.save(); ctx.translate(width * 0.5, height * 0.5); ctx.rotate((m / sym) * Math.PI);
+      for (let c = 0; c < curveCount; c++) {
+        const u = curveCount <= 1 ? 0 : c / (curveCount - 1), d = baseD + elapsed * 0.35 + c * ps, rot = elapsed * 0.12 + c * 0.015, cr = Math.cos(rot), sr = Math.sin(rot);
+        ctx.strokeStyle = rgba(samplePalette(paletteRgb, u), sa * (0.38 + 0.62 * (1 - u))); ctx.beginPath();
+        for (let s = 0; s <= segs; s++) { const t = (s / segs) * Math.PI * 2, x0 = Math.sin(freqA * t + d) * rx * (0.72 + u * 0.34), y0 = Math.sin(freqB * t) * ry * (0.72 + u * 0.34); const x = x0 * cr - y0 * sr, y = x0 * sr + y0 * cr; if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  };
+  draw();
+  return { accumulates: false, update(dt) { elapsed += Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
+
+    case "hex-pulse":
+      return `function createRenderer(canvas, config) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) return { update() {}, render() {}, resize() {} };
+  const noise = createNoise2D(config.seed ^ 0x9e3779b1), paletteRgb = config.palette.map(parseHex);
+  let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
+  const drawHex = (cx, cy, r) => { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i + Math.PI / 6; if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } ctx.closePath(); };
+  const draw = () => {
+    const { hexSize, waveFreq, gap, glowStrength } = config.parameters, style = config.parameters.tileStyle ?? "bevel", type = config.parameters.waveType ?? "radial", ba = config.parameters.baseAlpha ?? 0.14;
+    const r = Math.max(12, hexSize * Math.max(0.7, Math.min(1.8, width / 1000))), dx = Math.sqrt(3) * r, dy = 1.5 * r, maxD = Math.max(1, Math.hypot(width, height) * 0.52), t = elapsed * 1.45;
+    ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height); ctx.lineWidth = Math.max(0.6, config.parameters.lineWidth ?? 1.25);
+    for (let row = -1; row < Math.ceil(height / dy) + 2; row++) for (let col = -1; col < Math.ceil(width / dx) + 2; col++) {
+      const x = col * dx + ((row & 1) ? dx * 0.5 : 0), y = row * dy;
+      const v = type === "scan" ? Math.sin((x / width + y / height) * waveFreq * 6.2 - t) * 0.5 + 0.5 : type === "noise" ? noise((x / width) * waveFreq * 2.4 + t * 0.12, (y / height) * waveFreq * 2.4 - t * 0.08, 2) * 0.5 + 0.5 : Math.sin((Math.hypot(x - width * 0.5, y - height * 0.5) / maxD) * waveFreq * 7.2 - t) * 0.5 + 0.5;
+      const c = Math.max(0, Math.min(1, v)), tr = Math.max(4, r * (1 - gap) * (style === "bevel" ? 0.86 + c * 0.14 : 1)), rgb = samplePalette(paletteRgb, c), a = ba + c * glowStrength * 0.72;
+      drawHex(x, y, tr); if (style !== "outline") { ctx.fillStyle = rgba(rgb, Math.min(0.92, a * (style === "bevel" ? 0.6 : 1))); ctx.fill(); } if (style !== "filled") { ctx.strokeStyle = rgba(rgb, Math.min(1, a + 0.18)); ctx.stroke(); }
+    }
+  };
+  draw();
+  return { accumulates: false, update(dt) { elapsed += Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+}`;
   }
 }
 

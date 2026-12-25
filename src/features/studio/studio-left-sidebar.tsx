@@ -3,13 +3,18 @@
 import { useState } from "react";
 import {
   Activity,
+  CloudRain,
   Compass,
   Copy,
+  Cpu,
+  Droplets,
+  Flower2,
   FolderOpen,
   Grid,
   Hexagon,
   Layers,
   Mountain,
+  Orbit,
   Sparkles,
   Sun,
   Trash2,
@@ -32,6 +37,12 @@ const ALGO_ICONS: Record<AlgorithmId, typeof Waves> = {
   "dot-matrix": Grid,
   "grid-horizon": Compass,
   "prism-beams": Sun,
+  "starfield-warp": Orbit,
+  "circuit-traces": Cpu,
+  metaballs: Droplets,
+  "rain-bokeh": CloudRain,
+  "silk-lissajous": Flower2,
+  "hex-pulse": Hexagon,
 };
 
 interface StudioLeftSidebarProps {

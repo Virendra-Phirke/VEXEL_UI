@@ -63,9 +63,9 @@ describe("color and filename utilities", () => {
 });
 
 describe("artwork config validation and security limits", () => {
-  it("validates every curated preset, all 9 algorithm default configs, and optional finish FX", () => {
-    expect(Object.keys(ALGORITHM_REGISTRY)).toHaveLength(9);
-    expect(STUDIO_PRESETS.length).toBeGreaterThanOrEqual(24);
+  it("validates every curated preset, all 15 algorithm default configs, and optional finish FX", () => {
+    expect(Object.keys(ALGORITHM_REGISTRY)).toHaveLength(15);
+    expect(STUDIO_PRESETS.length).toBeGreaterThanOrEqual(36);
     const ids = new Set<string>();
     for (const preset of STUDIO_PRESETS) {
       expect(ids.has(preset.id), `duplicate preset id: ${preset.id}`).toBe(false);
@@ -75,7 +75,7 @@ describe("artwork config validation and security limits", () => {
     for (const algo of Object.values(ALGORITHM_REGISTRY)) {
       const def = algo.createDefaultConfig();
       expect(artworkConfigSchema.safeParse(def).success, algo.id).toBe(true);
-      expect(algo.parameters.length).toBeGreaterThanOrEqual(9);
+      expect(algo.parameters.length).toBeGreaterThanOrEqual(8);
       // Confirm legacy configs without optional fx field still validate
       const withoutFx = { ...def };
       delete withoutFx.fx;

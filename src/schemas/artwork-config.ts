@@ -241,6 +241,126 @@ export const prismBeamsConfigSchema = z
   })
   .strict();
 
+export const starfieldWarpConfigSchema = z
+  .object({
+    ...baseConfigFields,
+    algorithm: z.literal("starfield-warp"),
+    parameters: z
+      .object({
+        starCount: z.number().int().min(80).max(1200),
+        speed: z.number().finite().min(0.1).max(4),
+        streakLength: z.number().finite().min(0.2).max(3.5),
+        spread: z.number().finite().min(0.4).max(2.2),
+        starSize: z.number().finite().min(0.5).max(4),
+        twist: z.number().finite().min(-1.5).max(1.5).optional(),
+        focusX: z.number().finite().min(-0.4).max(0.4).optional(),
+        focusY: z.number().finite().min(-0.4).max(0.4).optional(),
+        coreGlow: z.boolean().optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const circuitTracesConfigSchema = z
+  .object({
+    ...baseConfigFields,
+    algorithm: z.literal("circuit-traces"),
+    parameters: z
+      .object({
+        traceCount: z.number().int().min(10).max(80),
+        gridSize: z.number().int().min(18).max(64),
+        speed: z.number().finite().min(0).max(3.5),
+        pulseLength: z.number().finite().min(0.1).max(0.6),
+        lineWidth: z.number().finite().min(0.8).max(4),
+        nodeRadius: z.number().finite().min(1.5).max(8).optional(),
+        baseAlpha: z.number().finite().min(0.06).max(0.5).optional(),
+        diagonalMode: z.boolean().optional(),
+        glowNodes: z.boolean().optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const metaballsConfigSchema = z
+  .object({
+    ...baseConfigFields,
+    algorithm: z.literal("metaballs"),
+    parameters: z
+      .object({
+        blobCount: z.number().int().min(3).max(14),
+        speed: z.number().finite().min(0).max(3),
+        blobRadius: z.number().finite().min(0.08).max(0.26),
+        threshold: z.number().finite().min(0.6).max(2.0),
+        softness: z.number().finite().min(0.04).max(0.65),
+        renderStyle: z.enum(["liquid", "outline", "iridescent"]).optional(),
+        resolution: z.number().finite().min(0.14).max(0.38).optional(),
+        orbitPull: z.number().finite().min(0).max(1).optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const rainBokehConfigSchema = z
+  .object({
+    ...baseConfigFields,
+    algorithm: z.literal("rain-bokeh"),
+    parameters: z
+      .object({
+        dropCount: z.number().int().min(20).max(260),
+        bokehCount: z.number().int().min(4).max(32),
+        speed: z.number().finite().min(0.2).max(4),
+        windAngle: z.number().finite().min(-35).max(35),
+        dropLength: z.number().finite().min(10).max(85),
+        bokehSize: z.number().finite().min(0.4).max(2.0).optional(),
+        rainOpacity: z.number().finite().min(0.1).max(0.95).optional(),
+        showRipples: z.boolean().optional(),
+        fogAmount: z.number().finite().min(0).max(0.6).optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const silkLissajousConfigSchema = z
+  .object({
+    ...baseConfigFields,
+    algorithm: z.literal("silk-lissajous"),
+    parameters: z
+      .object({
+        curveCount: z.number().int().min(4).max(48),
+        freqA: z.number().int().min(1).max(9),
+        freqB: z.number().int().min(1).max(9),
+        speed: z.number().finite().min(0).max(3),
+        radiusScale: z.number().finite().min(0.2).max(0.48),
+        strokeWidth: z.number().finite().min(0.4).max(3.5),
+        phaseShift: z.number().finite().min(0.02).max(0.45).optional(),
+        segments: z.number().int().min(80).max(360).optional(),
+        symmetry: z.number().int().min(1).max(6).optional(),
+        strokeAlpha: z.number().finite().min(0.12).max(1).optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const hexPulseConfigSchema = z
+  .object({
+    ...baseConfigFields,
+    algorithm: z.literal("hex-pulse"),
+    parameters: z
+      .object({
+        hexSize: z.number().int().min(20).max(96),
+        speed: z.number().finite().min(0).max(3.5),
+        waveFreq: z.number().finite().min(0.4).max(4.5),
+        gap: z.number().finite().min(0.02).max(0.32),
+        glowStrength: z.number().finite().min(0).max(1),
+        tileStyle: z.enum(["filled", "outline", "bevel"]).optional(),
+        waveType: z.enum(["radial", "scan", "noise"]).optional(),
+        lineWidth: z.number().finite().min(0.6).max(3).optional(),
+        baseAlpha: z.number().finite().min(0.04).max(0.45).optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
 export const artworkConfigSchema = z.discriminatedUnion("algorithm", [
   flowFieldConfigSchema,
   particlesConfigSchema,
@@ -251,6 +371,12 @@ export const artworkConfigSchema = z.discriminatedUnion("algorithm", [
   dotMatrixConfigSchema,
   gridHorizonConfigSchema,
   prismBeamsConfigSchema,
+  starfieldWarpConfigSchema,
+  circuitTracesConfigSchema,
+  metaballsConfigSchema,
+  rainBokehConfigSchema,
+  silkLissajousConfigSchema,
+  hexPulseConfigSchema,
 ]);
 
 export type FlowFieldConfig = z.infer<typeof flowFieldConfigSchema>;
@@ -262,6 +388,12 @@ export type TopographyConfig = z.infer<typeof topographyConfigSchema>;
 export type DotMatrixConfig = z.infer<typeof dotMatrixConfigSchema>;
 export type GridHorizonConfig = z.infer<typeof gridHorizonConfigSchema>;
 export type PrismBeamsConfig = z.infer<typeof prismBeamsConfigSchema>;
+export type StarfieldWarpConfig = z.infer<typeof starfieldWarpConfigSchema>;
+export type CircuitTracesConfig = z.infer<typeof circuitTracesConfigSchema>;
+export type MetaballsConfig = z.infer<typeof metaballsConfigSchema>;
+export type RainBokehConfig = z.infer<typeof rainBokehConfigSchema>;
+export type SilkLissajousConfig = z.infer<typeof silkLissajousConfigSchema>;
+export type HexPulseConfig = z.infer<typeof hexPulseConfigSchema>;
 export type ArtworkConfig = z.infer<typeof artworkConfigSchema>;
 export type AlgorithmId = ArtworkConfig["algorithm"];
 

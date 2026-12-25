@@ -23,8 +23,8 @@ function getSyntaxDiagnostics(source: string, fileName: string): ts.Diagnostic[]
 describe("background code generator", () => {
   const formats: CodeFormat[] = ["react", "vanilla", "html", "json"];
 
-  it("generates syntactically valid, self-contained code for all 9 algorithms and formats", () => {
-    expect(ALGORITHM_LIST.length).toBe(9);
+  it("generates syntactically valid, self-contained code for all 15 algorithms and formats", () => {
+    expect(ALGORITHM_LIST.length).toBe(15);
     for (const algo of ALGORITHM_LIST) {
       const config = {
         ...algo.createDefaultConfig(54321),
