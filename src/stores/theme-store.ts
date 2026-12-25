@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { z } from "zod";
 
 export type FontPresetId = "editorial" | "sans" | "mono";
 export type ThemeMode = "dark" | "light";
@@ -218,6 +219,28 @@ export const THEME_PRESETS: readonly ThemeTokens[] = [
 const STORAGE_KEY = "flux-ui:theme:v1";
 export const DEFAULT_THEME = THEME_PRESETS[0]!;
 
+const hexColorSchema = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/);
+
+const themeTokensSchema = z.object({
+  id: z.string().min(1).max(64).optional(),
+  name: z.string().min(1).max(64).optional(),
+  mode: z.enum(["dark", "light"]).optional(),
+  background: hexColorSchema.optional(),
+  stage: hexColorSchema.optional(),
+  surface: hexColorSchema.optional(),
+  surfaceElevated: hexColorSchema.optional(),
+  border: hexColorSchema.optional(),
+  borderStrong: hexColorSchema.optional(),
+  foreground: hexColorSchema.optional(),
+  mutedForeground: hexColorSchema.optional(),
+  signal: hexColorSchema.optional(),
+  radius: z.number().finite().min(0).max(24).optional(),
+  speedScale: z.number().finite().min(0).max(2.5).optional(),
+  fontPreset: z.enum(["editorial", "sans", "mono"]).optional(),
+  highContrast: z.boolean().optional(),
+  comfortableText: z.boolean().optional(),
+});
+
 interface ThemeState {
   theme: ThemeTokens;
   drawerOpen: boolean;
@@ -292,9 +315,13 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<ThemeTokens>;
-        if (parsed && typeof parsed.background === "string" && typeof parsed.signal === "string") {
-          const merged: ThemeTokens = { ...DEFAULT_THEME, ...parsed };
+        const parsedJson: unknown = JSON.parse(raw);
+        const validated = themeTokensSchema.safeParse(parsedJson);
+        if (validated.success && validated.data.background && validated.data.signal) {
+          const clean = Object.fromEntries(
+            Object.entries(validated.data).filter(([, v]) => v !== undefined),
+          ) as Partial<ThemeTokens>;
+          const merged: ThemeTokens = { ...DEFAULT_THEME, ...clean };
           applyThemeToDocument(merged);
           set({ theme: merged, hydrated: true });
           return;

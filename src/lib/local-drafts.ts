@@ -37,12 +37,19 @@ export function saveLocalDraft(
   if (typeof window === "undefined") {
     return { ok: false, error: "Local browser storage is unavailable." };
   }
+  const validated = artworkConfigSchema.safeParse(draft.config);
+  if (!validated.success) {
+    return {
+      ok: false,
+      error: "Invalid composition configuration.",
+    };
+  }
   const existing = loadLocalDrafts().filter((item) => item.id !== draft.id);
   const nextItem: LocalDraft = {
     id: draft.id,
     title: draft.title.trim().slice(0, 120) || "Untitled Composition",
     updatedAt: new Date().toISOString(),
-    config: artworkConfigSchema.parse(draft.config),
+    config: validated.data,
   };
   const nextList = [nextItem, ...existing].slice(0, MAX_DRAFTS);
   try {
@@ -72,10 +79,12 @@ export function deleteLocalDraft(
 }
 
 export function createDraftId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
-  return `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function cloneConfig(config: ArtworkConfig): ArtworkConfig {

@@ -4,6 +4,7 @@ import {
   buildMirrorCssTransform,
   isDefaultFinishFx,
   resolveFinishFx,
+  toCssBlendMode,
 } from "@/engine/finish";
 
 export type CodeFormat = "react" | "vanilla" | "html" | "json";
@@ -412,6 +413,7 @@ function getRendererRunner(algorithm: ArtworkConfig["algorithm"]): string {
       d[o] = Math.min(255, Math.max(0, bg.r + (sr[k] - bg.r) * mix + glowAdd)); d[o + 1] = Math.min(255, Math.max(0, bg.g + (sg[k] - bg.g) * mix + glowAdd)); d[o + 2] = Math.min(255, Math.max(0, bg.b + (sb[k] - bg.b) * mix + glowAdd)); d[o + 3] = 255;
     }
     oCtx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, width, height);
+    if (config.parameters.showSites ?? false) { ctx.fillStyle = "rgba(255,255,255,0.6)"; const r = Math.max(1.5, width * 0.0025); ctx.beginPath(); for (let i = 0; i < n; i++) { const x = sx[i] * width, y = sy[i] * height; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); } ctx.fill(); }
   };
   draw();
   return {
@@ -548,6 +550,7 @@ function getRendererRunner(algorithm: ArtworkConfig["algorithm"]): string {
       if (dispersion > 0.05 && !light) { const sh = bw * 0.22 * dispersion, lg = ctx.createLinearGradient(-bw * 0.6 - sh, 0, bw * 0.4 - sh, 0); lg.addColorStop(0, "rgba(0,0,0,0)"); lg.addColorStop(0.5, rgba(b.col, a * 0.35)); lg.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = lg; ctx.fillRect(-bw - sh, -diag, bw * 2, diag * 2); }
       const g = ctx.createLinearGradient(-bw * 0.5, 0, bw * 0.5, 0); g.addColorStop(0, rgba(b.col, 0)); g.addColorStop(0.5, rgba(b.col, a)); g.addColorStop(1, rgba(b.col, 0)); ctx.fillStyle = g; ctx.fillRect(-bw * 0.5, -diag, bw, diag * 2); ctx.restore();
     }
+    if (config.parameters.showSourceGlow ?? true) { const oc = beams[0] ? beams[0].col : { r: 220, g: 228, b: 255 }, sx = width * (0.5 + Math.sin((angle * Math.PI) / 180) * 0.35), sp = ctx.createRadialGradient(sx, -height * 0.08, 0, sx, -height * 0.08, Math.max(width, height) * 0.72); sp.addColorStop(0, rgba(oc, intensity * (light ? 0.2 : 0.34))); sp.addColorStop(1, rgba(oc, 0)); ctx.fillStyle = sp; ctx.fillRect(0, 0, width, height); }
     const dc = beams[Math.min(1, beams.length - 1)].col, rf = Math.max(0.7, Math.min(2, width / 1000));
     for (const m of dust) { ctx.fillStyle = rgba(dc, (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * 1.5 + m.ph))) * Math.min(0.85, 0.48 * intensity)); ctx.beginPath(); ctx.arc(m.x * width, m.y * height, m.r * rf, 0, Math.PI * 2); ctx.fill(); }
     ctx.globalCompositeOperation = "source-over";
@@ -606,7 +609,7 @@ function getRendererRunner(algorithm: ArtworkConfig["algorithm"]): string {
       ctx.beginPath(); ctx.moveTo(tr.pts[0].x * width, tr.pts[0].y * height); for (let k = 1; k < tr.pts.length; k++) ctx.lineTo(tr.pts[k].x * width, tr.pts[k].y * height);
       ctx.strokeStyle = rgba(tr.col, ba); ctx.lineWidth = Math.max(0.7, lw * rf); ctx.stroke();
       const hd = ((elapsed * 0.28 * tr.ss + tr.ph) % 1.35) * tr.tot, td = hd - tr.tot * config.parameters.pulseLength;
-      if (hd > 0 && td < tr.tot) { const s = Math.max(0, td), e = Math.min(tr.tot, hd), p0 = samplePt(tr, s); ctx.beginPath(); ctx.moveTo(p0.x * width, p0.y * height); for (let k = 1; k <= 10; k++) { const p = samplePt(tr, s + ((e - s) * k) / 10); ctx.lineTo(p.x * width, p.y * height); } ctx.strokeStyle = rgba(tr.col, 0.92); ctx.lineWidth = Math.max(1.2, lw * rf * 1.65); ctx.stroke(); const tip = samplePt(tr, e); ctx.fillStyle = rgba(tr.col, 0.98); ctx.beginPath(); ctx.arc(tip.x * width, tip.y * height, nr * rf * 0.72, 0, Math.PI * 2); ctx.fill(); }
+      if (hd > 0 && td < tr.tot) { const s = Math.max(0, td), e = Math.min(tr.tot, hd), p0 = samplePt(tr, s); ctx.beginPath(); ctx.moveTo(p0.x * width, p0.y * height); for (let k = 1; k <= 10; k++) { const p = samplePt(tr, s + ((e - s) * k) / 10); ctx.lineTo(p.x * width, p.y * height); } ctx.strokeStyle = rgba(tr.col, 0.92); ctx.lineWidth = Math.max(1.2, lw * rf * 1.65); ctx.stroke(); const tip = samplePt(tr, e); if (config.parameters.glowNodes ?? true) { ctx.fillStyle = rgba(tr.col, 0.28); ctx.beginPath(); ctx.arc(tip.x * width, tip.y * height, nr * rf * 2.1, 0, Math.PI * 2); ctx.fill(); } ctx.fillStyle = rgba(tr.col, 0.98); ctx.beginPath(); ctx.arc(tip.x * width, tip.y * height, nr * rf * 0.72, 0, Math.PI * 2); ctx.fill(); }
       for (const ep of [tr.pts[0], tr.pts[tr.pts.length - 1]]) { ctx.fillStyle = config.canvas.background; ctx.strokeStyle = rgba(tr.col, Math.min(1, ba + 0.35)); ctx.lineWidth = Math.max(1, lw * rf * 0.9); ctx.beginPath(); ctx.arc(ep.x * width, ep.y * height, nr * rf, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     }
   };
@@ -634,6 +637,7 @@ function getRendererRunner(algorithm: ArtworkConfig["algorithm"]): string {
       d[o] = Math.min(255, Math.max(0, bg.r + (mr - bg.r) * band)); d[o + 1] = Math.min(255, Math.max(0, bg.g + (mg - bg.g) * band)); d[o + 2] = Math.min(255, Math.max(0, bg.b + (mb - bg.b) * band)); d[o + 3] = 255;
     }
     oCtx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, width, height);
+    if (config.parameters.showSites ?? false) { ctx.fillStyle = "rgba(255,255,255,0.6)"; const r = Math.max(1.5, width * 0.0025); ctx.beginPath(); for (let i = 0; i < n; i++) { const x = sx[i] * width, y = sy[i] * height; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); } ctx.fill(); }
   };
   draw();
   return { accumulates: false, update(dt) { const s = Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed, pull = (config.parameters.orbitPull ?? 0.35) * s * 0.4; for (let i = 0; i < n; i++) { bvx[i] += (0.5 - bx[i]) * pull; bvy[i] += (0.5 - by[i]) * pull; bx[i] += bvx[i] * s; by[i] += bvy[i] * s; if (bx[i] < 0.12 || bx[i] > 0.88) { bx[i] = Math.min(0.88, Math.max(0.12, bx[i])); bvx[i] *= -1; } if (by[i] < 0.12 || by[i] > 0.88) { by[i] = Math.min(0.88, Math.max(0.12, by[i])); bvy[i] *= -1; } } }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; rebuild(); draw(); } };
@@ -646,17 +650,21 @@ function getRendererRunner(algorithm: ArtworkConfig["algorithm"]): string {
   const rand = createPrng(config.seed ^ 0x2c1b3c6d), paletteRgb = config.palette.map(parseHex);
   const drops = Array.from({ length: config.parameters.dropCount }, () => { const z = 0.25 + rand() * 0.75; return { x: rand(), y: rand(), z, sp: 0.45 + z * 0.85 }; });
   const bokeh = Array.from({ length: config.parameters.bokehCount }, (_, i) => ({ x: rand(), y: 0.1 + rand() * 0.78, r: 0.04 + rand() * 0.11, vx: (rand() - 0.5) * 0.015, vy: (rand() - 0.5) * 0.008, ph: rand() * Math.PI * 2, col: samplePalette(paletteRgb, i / Math.max(1, config.parameters.bokehCount - 1)) }));
+  const ripples = Array.from({ length: 12 }, () => ({ x: rand(), y: 0.76 + rand() * 0.2, t: rand() * 2.2, period: 1.4 + rand() * 1.4 }));
   let width = Math.max(1, canvas.width), height = Math.max(1, canvas.height), elapsed = 0;
   const draw = () => {
-    const maxDim = Math.max(width, height), rf = Math.max(0.7, Math.min(2, width / 1000)), ang = (config.parameters.windAngle * Math.PI) / 180, dxN = Math.sin(ang), dyN = Math.cos(ang), rCol = paletteRgb[0], op = config.parameters.rainOpacity ?? 0.55;
+    const maxDim = Math.max(width, height), rf = Math.max(0.7, Math.min(2, width / 1000)), ang = (config.parameters.windAngle * Math.PI) / 180, dxN = Math.sin(ang), dyN = Math.cos(ang), rCol = paletteRgb[0], op = config.parameters.rainOpacity ?? 0.55, light = isLightHex(config.canvas.background), fogAmt = config.parameters.fogAmount ?? 0.25;
     ctx.fillStyle = config.canvas.background; ctx.fillRect(0, 0, width, height);
-    ctx.globalCompositeOperation = isLightHex(config.canvas.background) ? "source-over" : "screen";
+    ctx.globalCompositeOperation = light ? "source-over" : "screen";
     for (const b of bokeh) { const r = Math.max(10, b.r * maxDim * (config.parameters.bokehSize ?? 1)), p = 0.72 + 0.28 * Math.sin(elapsed * 0.8 + b.ph), g = ctx.createRadialGradient(b.x * width, b.y * height, r * 0.2, b.x * width, b.y * height, r); g.addColorStop(0, rgba(b.col, 0.2 * p)); g.addColorStop(0.78, rgba(b.col, 0.28 * p)); g.addColorStop(1, rgba(b.col, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x * width, b.y * height, r, 0, Math.PI * 2); ctx.fill(); }
-    ctx.globalCompositeOperation = "source-over"; ctx.lineCap = "round";
+    ctx.globalCompositeOperation = "source-over";
+    if (fogAmt > 0.01) { const fg = ctx.createLinearGradient(0, height * 0.45, 0, height); fg.addColorStop(0, rgba(rCol, 0)); fg.addColorStop(1, rgba(rCol, fogAmt * (light ? 0.22 : 0.2))); ctx.fillStyle = fg; ctx.fillRect(0, height * 0.45, width, height * 0.55); }
+    if (config.parameters.showRipples ?? true) { ctx.lineWidth = Math.max(0.8, 1.1 * rf); for (const rp of ripples) { const p = rp.t / rp.period, rx = (8 + p * 46) * rf; ctx.strokeStyle = rgba(rCol, (1 - p) * op * 0.45); ctx.beginPath(); ctx.ellipse(rp.x * width, rp.y * height, rx, rx * 0.28, 0, 0, Math.PI * 2); ctx.stroke(); } }
+    ctx.lineCap = "round";
     for (const d of drops) { const len = config.parameters.dropLength * d.z * rf; ctx.strokeStyle = rgba(rCol, op * (0.28 + d.z * 0.72)); ctx.lineWidth = Math.max(0.6, (0.65 + d.z * 1.15) * rf); ctx.beginPath(); ctx.moveTo(d.x * width, d.y * height); ctx.lineTo(d.x * width + dxN * len, d.y * height + dyN * len); ctx.stroke(); }
   };
   draw();
-  return { accumulates: false, update(dt) { const s = Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; elapsed += s; const wS = Math.tan((config.parameters.windAngle * Math.PI) / 180); for (const d of drops) { d.y += d.sp * s; d.x += wS * d.sp * s * 0.55; if (d.y > 1.08) { d.y = -0.1; d.x = ((d.x + 0.173) % 1 + 1) % 1; } } for (const b of bokeh) { b.x = (b.x + b.vx * s + 1) % 1; b.y = (b.y + b.vy * s + 1) % 1; } }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
+  return { accumulates: false, update(dt) { const s = Math.min(Math.max(dt, 0.001), 0.05) * config.parameters.speed; elapsed += s; const wS = Math.tan((config.parameters.windAngle * Math.PI) / 180); for (const d of drops) { d.y += d.sp * s; d.x += wS * d.sp * s * 0.55; if (d.y > 1.08) { d.y = -0.1; d.x = ((d.x + 0.173) % 1 + 1) % 1; } } for (const b of bokeh) { b.x = (b.x + b.vx * s + 1) % 1; b.y = (b.y + b.vy * s + 1) % 1; } for (const rp of ripples) rp.t = (rp.t + s) % rp.period; }, render: draw, resize(nw, nh) { width = Math.max(1, nw); height = Math.max(1, nh); canvas.width = width; canvas.height = height; draw(); } };
 }`;
 
     case "silk-lissajous":
@@ -812,7 +820,14 @@ export function generateBackgroundCode(
   let filename: string;
   let mimeType: string;
 
+  const cssBlendMode = toCssBlendMode(fx.blendMode);
+  const primaryHex = config.palette[0] ?? "#8fa2ff";
+  const grainBg =
+    "repeating-radial-gradient(circle at 17% 32%, rgba(255,255,255,0.6) 0 0.7px, transparent 0.8px 2px), repeating-radial-gradient(circle at 83% 68%, rgba(0,0,0,0.6) 0 0.7px, transparent 0.8px 2px)";
+
   if (options.format === "react") {
+    const blendPart =
+      hasFx && fx.blendMode !== "source-over" ? [`mixBlendMode: "${cssBlendMode}"`] : [];
     const positionParts = [
       `position: "${placement === "fixed" ? "fixed" : "absolute"}"`,
       `inset: 0`,
@@ -823,11 +838,15 @@ export function generateBackgroundCode(
       `display: "block"`,
       `backgroundColor: "${config.canvas.background}"`,
       ...(hasFx && fx.opacity < 1 ? [`opacity: ${fx.opacity}`] : []),
-      ...(hasFx && fx.blendMode !== "source-over" ? [`mixBlendMode: "${fx.blendMode}"`] : []),
+      ...blendPart,
       ...(hasFx && filterCss !== "none" ? [`filter: "${filterCss}"`] : []),
       ...(hasFx && transformCss !== "none" ? [`transform: "${transformCss}"`] : []),
     ];
 
+    const glowOverlay =
+      hasFx && fx.glow > 0.01
+        ? `\n      <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(circle, ${primaryHex} 0%, transparent 65%)", opacity: ${(fx.glow * 0.35).toFixed(3)}, mixBlendMode: "screen" }} />`
+        : "";
     const vigOverlay =
       hasFx && fx.vignette > 0.01
         ? `\n      <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(circle, rgba(0,0,0,0) 32%, rgba(0,0,0,${fx.vignette.toFixed(2)}) 100%)" }} />`
@@ -836,14 +855,18 @@ export function generateBackgroundCode(
       hasFx && fx.scanlines > 0.01
         ? `\n      <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", backgroundImage: "repeating-linear-gradient(to bottom, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 0px, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 1px, transparent 1px, transparent 4px)" }} />`
         : "";
+    const grainOverlay =
+      hasFx && fx.grain > 0.005
+        ? `\n      <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: ${fx.grain.toFixed(3)}, backgroundImage: "${grainBg}", backgroundSize: "5px 5px", mixBlendMode: "overlay" }} />`
+        : "";
 
+    const hasOverlays = Boolean(glowOverlay || vigOverlay || scanOverlay || grainOverlay);
     const canvasNode = `<canvas ref={canvasRef} aria-hidden="true" className={className} style={{ ${positionParts.join(", ")} }} />`;
-    const bodyJsx =
-      vigOverlay || scanOverlay
-        ? `<div aria-hidden="true" style={{ position: "${placement === "fixed" ? "fixed" : "absolute"}", inset: 0, overflow: "hidden", pointerEvents: "none"${placement === "fixed" ? ", zIndex: -10" : ""} }}>
-      <canvas ref={canvasRef} aria-hidden="true" className={className} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", backgroundColor: "${config.canvas.background}"${hasFx && fx.opacity < 1 ? `, opacity: ${fx.opacity}` : ""}${hasFx && filterCss !== "none" ? `, filter: "${filterCss}"` : ""}${hasFx && transformCss !== "none" ? `, transform: "${transformCss}"` : ""} }} />${vigOverlay}${scanOverlay}
+    const bodyJsx = hasOverlays
+      ? `<div aria-hidden="true" style={{ position: "${placement === "fixed" ? "fixed" : "absolute"}", inset: 0, overflow: "hidden", pointerEvents: "none"${placement === "fixed" ? ", zIndex: -10" : ""} }}>
+      <canvas ref={canvasRef} aria-hidden="true" className={className} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", backgroundColor: "${config.canvas.background}"${hasFx && fx.opacity < 1 ? `, opacity: ${fx.opacity}` : ""}${blendPart.length > 0 ? `, ${blendPart[0]}` : ""}${hasFx && filterCss !== "none" ? `, filter: "${filterCss}"` : ""}${hasFx && transformCss !== "none" ? `, transform: "${transformCss}"` : ""} }} />${glowOverlay}${vigOverlay}${scanOverlay}${grainOverlay}
     </div>`
-        : canvasNode;
+      : canvasNode;
 
     code = `// Generated by Vexel Studio — ${config.algorithm} (seed ${config.seed})
 // Drop into any React or Next.js project. Zero external dependencies.
@@ -890,9 +913,11 @@ ${buildMountHelper(respectReducedMotion)}
         ? "position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1;"
         : "position: absolute; inset: 0; width: 100%; height: 100%;",
       ...(hasFx && fx.opacity < 1 ? [`opacity: ${fx.opacity};`] : []),
+      ...(hasFx && fx.blendMode !== "source-over" ? [`mix-blend-mode: ${cssBlendMode};`] : []),
       ...(hasFx && filterCss !== "none" ? [`filter: ${filterCss};`] : []),
       ...(hasFx && transformCss !== "none" ? [`transform: ${transformCss};`] : []),
     ].join(" ");
+    const overlayPos = `position: ${placement === "fixed" ? "fixed" : "absolute"}; inset: 0; pointer-events: none; z-index: ${placement === "fixed" ? -1 : 0};`;
 
     code = `<!doctype html>
 <html lang="en">
@@ -902,11 +927,11 @@ ${buildMountHelper(respectReducedMotion)}
   <title>Vexel Background — ${config.algorithm} #${config.seed}</title>
   <style>
     html, body { margin: 0; min-height: 100%; background: ${config.canvas.background}; }
-    #flux-bg { ${positionCss} display: block; pointer-events: none; }${hasFx && fx.vignette > 0.01 ? `\n    #flux-vignette { position: ${placement === "fixed" ? "fixed" : "absolute"}; inset: 0; pointer-events: none; z-index: ${placement === "fixed" ? -1 : 0}; background: radial-gradient(circle, rgba(0,0,0,0) 32%, rgba(0,0,0,${fx.vignette.toFixed(2)}) 100%); }` : ""}${hasFx && fx.scanlines > 0.01 ? `\n    #flux-scanlines { position: ${placement === "fixed" ? "fixed" : "absolute"}; inset: 0; pointer-events: none; z-index: ${placement === "fixed" ? -1 : 0}; background-image: repeating-linear-gradient(to bottom, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 0px, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 1px, transparent 1px, transparent 4px); }` : ""}
+    #flux-bg { ${positionCss} display: block; pointer-events: none; }${hasFx && fx.glow > 0.01 ? `\n    #flux-glow { ${overlayPos} background: radial-gradient(circle, ${primaryHex} 0%, transparent 65%); opacity: ${(fx.glow * 0.35).toFixed(3)}; mix-blend-mode: screen; }` : ""}${hasFx && fx.vignette > 0.01 ? `\n    #flux-vignette { ${overlayPos} background: radial-gradient(circle, rgba(0,0,0,0) 32%, rgba(0,0,0,${fx.vignette.toFixed(2)}) 100%); }` : ""}${hasFx && fx.scanlines > 0.01 ? `\n    #flux-scanlines { ${overlayPos} background-image: repeating-linear-gradient(to bottom, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 0px, rgba(0,0,0,${fx.scanlines.toFixed(2)}) 1px, transparent 1px, transparent 4px); }` : ""}${hasFx && fx.grain > 0.005 ? `\n    #flux-grain { ${overlayPos} opacity: ${fx.grain.toFixed(3)}; background-image: ${grainBg}; background-size: 5px 5px; mix-blend-mode: overlay; }` : ""}
   </style>
 </head>
 <body>
-  <canvas id="flux-bg" aria-hidden="true"></canvas>${hasFx && fx.vignette > 0.01 ? `\n  <div id="flux-vignette" aria-hidden="true"></div>` : ""}${hasFx && fx.scanlines > 0.01 ? `\n  <div id="flux-scanlines" aria-hidden="true"></div>` : ""}
+  <canvas id="flux-bg" aria-hidden="true"></canvas>${hasFx && fx.glow > 0.01 ? `\n  <div id="flux-glow" aria-hidden="true"></div>` : ""}${hasFx && fx.vignette > 0.01 ? `\n  <div id="flux-vignette" aria-hidden="true"></div>` : ""}${hasFx && fx.scanlines > 0.01 ? `\n  <div id="flux-scanlines" aria-hidden="true"></div>` : ""}${hasFx && fx.grain > 0.005 ? `\n  <div id="flux-grain" aria-hidden="true"></div>` : ""}
   <!-- Place your site content here -->
 
   <script>

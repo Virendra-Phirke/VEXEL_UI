@@ -92,7 +92,6 @@ export const ALGORITHM_REGISTRY: Record<AlgorithmId, AlgorithmDefinition> = {
         trailFade: 0.26,
         maxLinks: 5,
         nodeShape: "circle",
-        orbitBias: 0.55,
         linkWidth: 0.7,
       },
       palette: ["#f2eee7", "#e0a96d", "#c86d51", "#5a425a"],

@@ -8,7 +8,7 @@ import {
   useThemeStore,
   type FontPresetId,
 } from "@/stores/theme-store";
-import { cn } from "@/lib/utils";
+import { cn, copyTextSafe } from "@/lib/utils";
 
 const SIGNAL_SWATCHES = [
   "#8fa2ff",
@@ -81,12 +81,10 @@ export function ThemeCustomizer() {
   if (!open) return null;
 
   const handleCopyCss = async () => {
-    try {
-      await navigator.clipboard?.writeText(formatThemeCss(theme));
-      setCopied(true);
+    const ok = await copyTextSafe(formatThemeCss(theme));
+    setCopied(ok);
+    if (ok) {
       window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -209,7 +207,7 @@ export function ThemeCustomizer() {
             </button>
           </section>
 
-          {/* 8 Curated Designer Themes */}
+          {/* 11 Curated Designer Themes */}
           <section className="space-y-2.5 border-t border-border pt-5">
             <h3 className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
               Presets ({THEME_PRESETS.length})

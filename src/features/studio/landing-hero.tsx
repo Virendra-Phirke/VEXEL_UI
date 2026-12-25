@@ -18,11 +18,13 @@ interface LandingHeroProps {
 export function LandingHero({ componentCount }: LandingHeroProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
+  const schedulerRef = useRef<RenderingScheduler | null>(null);
   const mode = useThemeStore((s) => s.theme.mode);
   const background = useThemeStore((s) => s.theme.background);
   const signal = useThemeStore((s) => s.theme.signal);
   const foreground = useThemeStore((s) => s.theme.foreground);
 
+  // Initialize once on mount; live theme color edits update in place without rebuilding trails.
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = canvasRef.current;
@@ -31,8 +33,10 @@ export function LandingHero({ componentCount }: LandingHeroProps) {
     const scheduler = new RenderingScheduler(canvas, {
       startPaused: prefersReduced,
     });
+    schedulerRef.current = scheduler;
 
-    const isLight = mode === "light";
+    const initialTheme = useThemeStore.getState().theme;
+    const isLight = initialTheme.mode === "light";
     const isNarrow = window.innerWidth < 640;
     scheduler.loadConfig(
       {
@@ -41,11 +45,11 @@ export function LandingHero({ componentCount }: LandingHeroProps) {
           ...BASE_HERO_CONFIG.canvas,
           width: 1600,
           height: 900,
-          background: isLight ? background : "#060608",
+          background: isLight ? initialTheme.background : "#060608",
         },
         palette: isLight
-          ? [signal, foreground, "#64748b", signal]
-          : [signal, foreground, "#5b6ea8", "#b9c5ff"],
+          ? [initialTheme.signal, initialTheme.foreground, "#64748b", initialTheme.signal]
+          : [initialTheme.signal, initialTheme.foreground, "#5b6ea8", "#b9c5ff"],
       },
       prefersReduced ? 70 : isNarrow ? 28 : 44,
     );
@@ -66,7 +70,29 @@ export function LandingHero({ componentCount }: LandingHeroProps) {
       resizeObserver.disconnect();
       viewObserver.disconnect();
       scheduler.dispose();
+      schedulerRef.current = null;
     };
+  }, []);
+
+  useEffect(() => {
+    const scheduler = schedulerRef.current;
+    if (!scheduler) return;
+    const isLight = mode === "light";
+    scheduler.applyConfig(
+      {
+        ...BASE_HERO_CONFIG,
+        canvas: {
+          ...BASE_HERO_CONFIG.canvas,
+          width: 1600,
+          height: 900,
+          background: isLight ? background : "#060608",
+        },
+        palette: isLight
+          ? [signal, foreground, "#64748b", signal]
+          : [signal, foreground, "#5b6ea8", "#b9c5ff"],
+      },
+      0,
+    );
   }, [mode, background, signal, foreground]);
 
   // Silky composite-only scroll parallax on hero artwork (zero React re-renders)

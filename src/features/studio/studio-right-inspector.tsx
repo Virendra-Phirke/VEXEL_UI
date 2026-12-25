@@ -28,7 +28,7 @@ import type { ParameterGroup } from "@/engine/types";
 import { resolveFinishFx } from "@/engine/finish";
 import { CURATED_PALETTES } from "@/features/presets/catalog";
 import { useStudioStore } from "@/stores/studio-store";
-import { cn } from "@/lib/utils";
+import { cn, copyTextSafe } from "@/lib/utils";
 
 type InspectorTab = "design" | "color" | "finish" | "canvas";
 
@@ -143,12 +143,10 @@ export function StudioRightInspector({ onCloseMobile }: StudioRightInspectorProp
   };
 
   const copyJsonConfig = async () => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(config, null, 2));
+    const ok = await copyTextSafe(JSON.stringify(config, null, 2));
+    if (ok) {
       setCopiedJson(true);
       window.setTimeout(() => setCopiedJson(false), 1500);
-    } catch {
-      // Clipboard blocked
     }
   };
 
@@ -487,6 +485,7 @@ export function StudioRightInspector({ onCloseMobile }: StudioRightInspectorProp
                         id={`color-picker-${index}`}
                         type="color"
                         value={hex}
+                        onFocus={startSliderDrag}
                         onPointerDown={startSliderDrag}
                         onBlur={endSliderDrag}
                         onChange={(event) => {
@@ -500,12 +499,16 @@ export function StudioRightInspector({ onCloseMobile }: StudioRightInspectorProp
                         value={displayValue}
                         maxLength={7}
                         aria-label={`Hex code for swatch ${index + 1}`}
+                        onFocus={startSliderDrag}
                         onChange={(event) =>
                           handleHexChange(draftKey, event.target.value, (valid) =>
                             updatePaletteColor(index, valid),
                           )
                         }
-                        onBlur={() => clearHexDraft(draftKey)}
+                        onBlur={() => {
+                          clearHexDraft(draftKey);
+                          endSliderDrag();
+                        }}
                         className="h-7 min-w-0 flex-1 rounded border border-border bg-stage px-2 font-mono text-[11px] text-foreground uppercase focus:border-signal focus:outline-none"
                       />
                       <button

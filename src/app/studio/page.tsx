@@ -5,7 +5,7 @@ import { StudioWorkspace } from "@/features/studio/studio-workspace";
 export const metadata: Metadata = {
   title: "Studio",
   description:
-    "Real-time generative art editor for Flow Field, Particle System, and Wave Generator compositions.",
+    "Real-time generative art editor with 15 Canvas 2D engines, Finish FX controls, PNG/JSON export, and copy-ready code.",
 };
 
 function StudioLoadingFallback() {

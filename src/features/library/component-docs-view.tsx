@@ -12,7 +12,6 @@ import {
   Copy,
   Download,
   FileText,
-  Hash,
   Maximize2,
   Minimize2,
   Palette,
@@ -21,12 +20,16 @@ import {
   X,
 } from "lucide-react";
 import { EASING_CSS, type ConfigValues, type EasingId } from "@/library/types";
-import { ALL_LIBRARY_COMPONENTS, getComponentBySlug } from "@/library/registry";
+import {
+  ALL_LIBRARY_COMPONENTS,
+  getComponentBySlug,
+  getComponentsByCategory,
+} from "@/library/registry";
 import { generateComponentSnippet } from "@/library/codegen";
 import { ViewportStage } from "@/components/viewport-stage";
-import { CodeHighlighter } from "@/features/library/code-highlighter";
+import { ComponentCodePanel } from "@/features/library/component-code-panel";
 import { useThemeStore } from "@/stores/theme-store";
-import { cn, copyTextSafe } from "@/lib/utils";
+import { cn, copyTextSafe, downloadTextFile } from "@/lib/utils";
 
 const SWATCHES = ["#8fa2ff", "#f2f0ec", "#52c48c", "#e3b261", "#f06464", "#c4a7ff"];
 
@@ -70,8 +73,20 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const router = useRouter();
   const themeSurface = useThemeStore((s) => s.theme.surface);
   const themeForeground = useThemeStore((s) => s.theme.foreground);
-  const index = ALL_LIBRARY_COMPONENTS.findIndex((item) => item.slug === slug);
-  const def = getComponentBySlug(slug);
+  const def = useMemo(() => getComponentBySlug(slug), [slug]);
+  const { prev, next, related } = useMemo(() => {
+    const idx = ALL_LIBRARY_COMPONENTS.findIndex((item) => item.slug === slug);
+    const total = ALL_LIBRARY_COMPONENTS.length;
+    return {
+      prev: idx >= 0 ? ALL_LIBRARY_COMPONENTS[(idx - 1 + total) % total] : undefined,
+      next: idx >= 0 ? ALL_LIBRARY_COMPONENTS[(idx + 1) % total] : undefined,
+      related: def
+        ? getComponentsByCategory(def.category)
+            .filter((item) => item.slug !== def.slug)
+            .slice(0, 4)
+        : [],
+    };
+  }, [slug, def]);
 
   const [config, setConfig] = useState<ConfigValues>(() => ({ ...(def?.defaults ?? {}) }));
   const [surface, setSurface] = useState<StageSurface>("theme");
@@ -90,15 +105,6 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const [announcement, setAnnouncement] = useState("");
 
   const copyMenuRef = useRef<HTMLDivElement | null>(null);
-
-  const prev =
-    index >= 0
-      ? ALL_LIBRARY_COMPONENTS[(index - 1 + ALL_LIBRARY_COMPONENTS.length) % ALL_LIBRARY_COMPONENTS.length]
-      : undefined;
-  const next =
-    index >= 0
-      ? ALL_LIBRARY_COMPONENTS[(index + 1) % ALL_LIBRARY_COMPONENTS.length]
-      : undefined;
 
   useEffect(() => {
     const onOutside = (event: MouseEvent) => {
@@ -146,7 +152,6 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
 
   const Preview = def.preview;
   const activeStage = STAGE_SURFACES.find((s) => s.id === surface) ?? STAGE_SURFACES[0]!;
-  const code = activeTab === "css" ? snippet.css : snippet.tsx;
   const easingCss =
     EASING_CSS[String(config.easing ?? "ease-out") as EasingId] ?? EASING_CSS["ease-out"];
 
@@ -223,10 +228,6 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
     transition: "transform 180ms cubic-bezier(0.23,1,0.32,1), opacity 160ms ease",
   } as CSSProperties;
 
-  const related = ALL_LIBRARY_COMPONENTS.filter(
-    (item) => item.category === def.category && item.slug !== def.slug,
-  ).slice(0, 4);
-
   const buildMarkdownDoc = () =>
     `# ${def.name}\n\n${def.description}\n\n- Category: \`${def.category}\`\n- Trigger: \`${def.trigger}\`\n- Properties: \`${def.properties.join(", ")}\`\n\n## TSX\n\n\`\`\`tsx\n${snippet.tsx}\n\`\`\`\n\n## CSS\n\n\`\`\`css\n${snippet.css}\n\`\`\`\n`;
 
@@ -246,16 +247,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const handleDownload = (format: "tsx" | "css") => {
     const content = format === "tsx" ? snippet.tsx : snippet.css;
     const filename = format === "tsx" ? snippet.filename : `fx-${def.slug}.css`;
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadTextFile(content, filename);
   };
 
   const clearField = (key: string) => {
@@ -755,169 +747,22 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
           </section>
         )}
 
-        {/* Attached Code / Props Panel with React / CSS / Props tabs alongside the code */}
-        <div className="border-t border-border bg-[var(--code-bg)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-4 py-2.5">
-            <div className="flex flex-wrap items-center gap-3">
-              <div
-                role="tablist"
-                aria-label="Component source format"
-                className="inline-flex items-center gap-1 rounded-md bg-surface p-0.5 ring-1 ring-border"
-              >
-                {(
-                  [
-                    ["tsx", "React TSX"],
-                    ["css", "CSS"],
-                    ["api", "Props"],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === id}
-                    onClick={() => {
-                      setActiveTab(id);
-                      setCopyState("idle");
-                    }}
-                    className={cn(
-                      "rounded px-2.5 py-1 text-[11px] font-medium transition-colors",
-                      activeTab === id
-                        ? "bg-surface-elevated text-foreground shadow-xs"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {activeTab !== "api" ? (
-                <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                  <span className="text-foreground">
-                    {activeTab === "tsx" ? snippet.filename : `fx-${def.slug}.css`}
-                  </span>
-                  <span className="hidden text-border-strong sm:inline">·</span>
-                  <span className="hidden tabular-nums sm:inline">
-                    {code.split("\n").length} lines
-                  </span>
-                </div>
-              ) : (
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  {def.controls.length} configurable props
-                </span>
-              )}
-            </div>
-
-            {activeTab !== "api" && (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setLineNumbers((n) => !n)}
-                  aria-pressed={lineNumbers}
-                  title="Toggle line numbers"
-                  className={cn(
-                    "rounded px-1.5 py-1 text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground",
-                    lineNumbers && "text-foreground",
-                  )}
-                >
-                  <Hash className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDownload(activeTab)}
-                  aria-label="Download code file"
-                  title="Download file"
-                  className="rounded px-1.5 py-1 text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void triggerCopy(code, "code")}
-                  aria-label="Copy code"
-                  aria-live="polite"
-                  className="inline-flex items-center gap-1 rounded px-2 py-1 font-mono text-[10px] text-muted-foreground uppercase transition-colors hover:bg-surface-elevated hover:text-foreground"
-                >
-                  {copyState === "ok" ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-                      <span className="text-success">Copied</span>
-                    </>
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {activeTab === "api" ? (
-            <div className="p-5">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-border font-mono text-[10px] text-muted-foreground uppercase">
-                      <th className="py-2 pr-4 font-medium">Prop</th>
-                      <th className="py-2 pr-4 font-medium">Type</th>
-                      <th className="py-2 pr-4 font-medium">Default</th>
-                      <th className="py-2 font-medium">Constraints</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border font-mono text-[11px]">
-                    {def.controls.map((field) => (
-                      <tr key={field.key}>
-                        <td className="py-2.5 pr-4 text-[var(--code-type)]">{field.key}</td>
-                        <td className="py-2.5 pr-4 text-[var(--code-var)]">{field.type}</td>
-                        <td className="py-2.5 pr-4 text-[var(--code-str)]">
-                          {def.defaults[field.key] !== undefined ? String(def.defaults[field.key]) : "theme"}
-                        </td>
-                        <td className="py-2.5 text-muted-foreground">
-                          {field.type === "range"
-                            ? `${field.min ?? 0}–${field.max ?? 100}${field.unit ?? ""} (step ${field.step ?? 1})`
-                            : field.type === "select"
-                              ? (field.options ?? []).map((o) => o.value).join(" | ")
-                              : field.type === "boolean"
-                                ? "true | false"
-                                : "color / text"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ) : (
-            <>
-              {copyState === "err" && (
-              <p role="alert" className="border-b border-danger/30 bg-danger/10 px-4 py-2 text-xs text-danger">
-                Clipboard blocked. Use Download or select manually.
-              </p>
-            )}
-
-            <pre
-              className={cn(
-                "flux-scroll overflow-auto px-4 py-4 select-all",
-                !codeExpanded && "max-h-[340px]",
-              )}
-            >
-              <CodeHighlighter code={code} language={activeTab} showLineNumbers={lineNumbers} />
-            </pre>
-
-            {code.split("\n").length > 16 && (
-              <div className="flex justify-center border-t border-border/70 py-2">
-                <button
-                  type="button"
-                  onClick={() => setCodeExpanded((e) => !e)}
-                  className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase hover:text-foreground"
-                >
-                  {codeExpanded ? "Collapse snippet" : "Expand full snippet"}
-                </button>
-              </div>
-            )}
-            </>
-          )}
-        </div>
+        <ComponentCodePanel
+          def={def}
+          snippet={snippet}
+          activeTab={activeTab}
+          onTabChange={(id) => {
+            setActiveTab(id);
+            setCopyState("idle");
+          }}
+          lineNumbers={lineNumbers}
+          onToggleLineNumbers={() => setLineNumbers((n) => !n)}
+          codeExpanded={codeExpanded}
+          onToggleExpanded={() => setCodeExpanded((e) => !e)}
+          copyState={copyState}
+          onCopy={(text) => void triggerCopy(text, "code")}
+          onDownload={handleDownload}
+        />
       </div>
 
       {/* Bottom Prev / Next docs cards */}

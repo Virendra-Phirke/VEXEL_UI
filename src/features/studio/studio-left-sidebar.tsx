@@ -88,7 +88,7 @@ export function StudioLeftSidebar({ onCloseMobile }: StudioLeftSidebarProps) {
       )}
 
       <div className="flux-scroll flex-1 space-y-6 overflow-y-auto px-3.5 py-4">
-        {/* Algorithms (9 distinct engines) */}
+        {/* Algorithms (15 distinct engines) */}
         <section aria-labelledby="sidebar-algorithms-heading">
           <div className="mb-2.5 flex items-center justify-between">
             <h2

@@ -5,6 +5,7 @@ import {
 } from "@/schemas/artwork-config";
 import { ALGORITHM_REGISTRY } from "@/engine/registry";
 import { compositeFinishedCanvas } from "@/engine/finish";
+import { downloadBlob } from "@/lib/utils";
 
 const RESERVED_WINDOWS_NAMES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 
@@ -102,7 +103,7 @@ export async function exportArtworkPng(
       finalCanvas.height = 0;
     }
 
-    triggerBlobDownload(blob, sanitizeFilename(options.filename, "png"));
+    downloadBlob(blob, sanitizeFilename(options.filename, "png"));
   } finally {
     instance.dispose();
     offscreen.width = 0;
@@ -114,17 +115,5 @@ export function exportArtworkJson(config: ArtworkConfig, filename: string): void
   const validated = artworkConfigSchema.parse(config);
   const json = JSON.stringify(validated, null, 2);
   const blob = new Blob([json], { type: "application/json;charset=utf-8" });
-  triggerBlobDownload(blob, sanitizeFilename(filename, "json"));
-}
-
-function triggerBlobDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.rel = "noopener";
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(blob, sanitizeFilename(filename, "json"));
 }

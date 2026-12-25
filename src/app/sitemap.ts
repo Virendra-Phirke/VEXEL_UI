@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { CORE_COMPONENT_META, EXTENDED_COMPONENT_META } from "@/library/catalog-meta";
+import { ALL_COMPONENT_META } from "@/library/catalog-meta";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ?? "https://vexel.ui";
@@ -26,10 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === "" ? 1 : route === "/components" ? 0.9 : 0.6,
   }));
 
-  const componentEntries: MetadataRoute.Sitemap = [
-    ...CORE_COMPONENT_META,
-    ...EXTENDED_COMPONENT_META,
-  ].map((item) => ({
+  const componentEntries: MetadataRoute.Sitemap = ALL_COMPONENT_META.map((item) => ({
     url: `${BASE_URL}/components/${item.slug}`,
     changeFrequency: "monthly",
     priority: 0.7,

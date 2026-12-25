@@ -7,6 +7,7 @@ import {
   buildFinishCssFilter,
   buildMirrorCssTransform,
   resolveFinishFx,
+  toCssBlendMode,
 } from "@/engine/finish";
 import { isLightColor } from "@/engine/color";
 import { cn } from "@/lib/utils";
@@ -103,7 +104,7 @@ export function StudioCanvasStage({
             aria-label={`Live ${config.algorithm.replace("-", " ")} composition canvas, ${config.canvas.width} by ${config.canvas.height}`}
             style={{
               opacity: fx.opacity,
-              mixBlendMode: fx.blendMode === "lighter" ? "plus-lighter" : fx.blendMode === "source-over" ? "normal" : fx.blendMode,
+              mixBlendMode: toCssBlendMode(fx.blendMode),
               filter: filterCss === "none" ? undefined : filterCss,
               transform: transformCss === "none" ? undefined : transformCss,
             }}

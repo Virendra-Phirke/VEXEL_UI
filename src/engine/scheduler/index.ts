@@ -1,6 +1,7 @@
-import type { ArtworkConfig } from "@/schemas/artwork-config";
+import type { ArtworkConfig, FinishMirrorMode } from "@/schemas/artwork-config";
 import type { EngineMetrics, GenerativeAlgorithm } from "@/engine/types";
 import { ALGORITHM_REGISTRY } from "@/engine/registry";
+import { drawMirroredCanvas, resolveFinishFx } from "@/engine/finish";
 
 export interface SchedulerOptions {
   onMetrics?: (metrics: EngineMetrics) => void;
@@ -15,7 +16,10 @@ export interface SchedulerOptions {
  */
 export class RenderingScheduler {
   private readonly canvas: HTMLCanvasElement;
+  private readonly displayCtx: CanvasRenderingContext2D | null;
   private readonly onMetrics?: (metrics: EngineMetrics) => void;
+  private workCanvas: HTMLCanvasElement | null = null;
+  private mirrorMode: FinishMirrorMode = "none";
   private algorithm: GenerativeAlgorithm | null = null;
   private config: ArtworkConfig | null = null;
   private rafId: number | null = null;
@@ -40,6 +44,7 @@ export class RenderingScheduler {
 
   constructor(canvas: HTMLCanvasElement, options?: SchedulerOptions) {
     this.canvas = canvas;
+    this.displayCtx = canvas.getContext("2d", { alpha: false });
     this.onMetrics = options?.onMetrics;
     this.running = !(options?.startPaused ?? false);
     if (typeof document !== "undefined") {
@@ -48,15 +53,41 @@ export class RenderingScheduler {
     }
   }
 
+  private renderFrame(): void {
+    if (!this.algorithm) return;
+    this.algorithm.render();
+    if (this.mirrorMode !== "none" && this.workCanvas && this.displayCtx) {
+      const w = this.width;
+      const h = this.height;
+      this.displayCtx.save();
+      this.displayCtx.translate(w / 2, h / 2);
+      drawMirroredCanvas(this.displayCtx, this.workCanvas, w, h, this.mirrorMode);
+      this.displayCtx.restore();
+    }
+  }
+
+  private releaseWorkCanvas(): void {
+    if (this.workCanvas) {
+      this.workCanvas.width = 0;
+      this.workCanvas.height = 0;
+      this.workCanvas = null;
+    }
+  }
+
   /**
    * Attempts to update the running algorithm in place (preserving trails and
    * avoiding expensive re-initialization/warmup during live slider drags).
-   * Falls back to full loadConfig when algorithm, seed, particleCount, or canvas size changes.
+   * Falls back to full loadConfig when algorithm, seed, particleCount, mirror mode, or canvas size changes.
    */
   applyConfig(config: ArtworkConfig, warmupSteps = 0): void {
     if (this.disposed) return;
 
+    const nextMirror = resolveFinishFx(config.fx).mirror;
+    const mirrorTargetChanged =
+      (nextMirror === "none") !== (this.mirrorMode === "none");
+
     const canUpdateInPlace =
+      !mirrorTargetChanged &&
       this.algorithm !== null &&
       this.config !== null &&
       this.config.algorithm === config.algorithm &&
@@ -66,9 +97,14 @@ export class RenderingScheduler {
 
     if (canUpdateInPlace && this.algorithm) {
       this.config = config;
-      // Redraw immediately when paused or stateless so slider feedback feels instant
-      if (!this.running || this.algorithm.accumulatesTrails === false) {
-        this.algorithm.render();
+      this.mirrorMode = nextMirror;
+      // Redraw immediately when paused, stateless, or mirror mode changed so feedback feels instant
+      if (
+        !this.running ||
+        this.algorithm.accumulatesTrails === false ||
+        nextMirror !== "none"
+      ) {
+        this.renderFrame();
       }
       return;
     }
@@ -82,6 +118,7 @@ export class RenderingScheduler {
     this.algorithm?.dispose();
     this.algorithm = null;
     this.config = config;
+    this.mirrorMode = resolveFinishFx(config.fx).mirror;
     this.elapsedSeconds = 0;
     this.frameCount = 0;
     this.metricsAccumulator = 0;
@@ -90,7 +127,16 @@ export class RenderingScheduler {
     const definition = ALGORITHM_REGISTRY[config.algorithm];
     const instance = definition.create();
     this.syncCanvasBackingSize();
-    instance.initialize(this.canvas, config);
+    let targetCanvas: HTMLCanvasElement = this.canvas;
+    if (this.mirrorMode !== "none" && typeof document !== "undefined") {
+      if (!this.workCanvas) this.workCanvas = document.createElement("canvas");
+      this.workCanvas.width = this.width;
+      this.workCanvas.height = this.height;
+      targetCanvas = this.workCanvas;
+    } else {
+      this.releaseWorkCanvas();
+    }
+    instance.initialize(targetCanvas, config);
     this.algorithm = instance;
 
     if (warmupSteps > 0) {
@@ -104,11 +150,9 @@ export class RenderingScheduler {
         this.elapsedSeconds += fixedDt;
         this.frameCount += 1;
       }
-      if (!accumulates) {
-        instance.render();
-      }
+      this.renderFrame();
     } else {
-      instance.render();
+      this.renderFrame();
     }
 
     this.emitMetrics(0);
@@ -146,6 +190,12 @@ export class RenderingScheduler {
     this.syncCanvasBackingSize();
     if (this.width !== prevW || this.height !== prevH) {
       this.algorithm.resize(this.width, this.height);
+      if (this.mirrorMode !== "none" && this.workCanvas && this.displayCtx) {
+        this.displayCtx.save();
+        this.displayCtx.translate(this.width / 2, this.height / 2);
+        drawMirroredCanvas(this.displayCtx, this.workCanvas, this.width, this.height, this.mirrorMode);
+        this.displayCtx.restore();
+      }
     }
   }
 
@@ -186,7 +236,7 @@ export class RenderingScheduler {
     const dt = Math.min(Math.max(deltaTime, 0.001), 0.05);
     const t0 = performance.now();
     this.algorithm.update(dt);
-    this.algorithm.render();
+    this.renderFrame();
     this.lastFrameMs = performance.now() - t0;
     this.elapsedSeconds += dt;
     this.frameCount += 1;
@@ -231,7 +281,7 @@ export class RenderingScheduler {
       if (this.algorithm) {
         const frameStart = performance.now();
         this.algorithm.update(dt);
-        this.algorithm.render();
+        this.renderFrame();
         this.lastFrameMs = performance.now() - frameStart;
         this.elapsedSeconds += dt;
         this.frameCount += 1;
@@ -271,6 +321,7 @@ export class RenderingScheduler {
     }
     this.algorithm?.dispose();
     this.algorithm = null;
+    this.releaseWorkCanvas();
     this.config = null;
   }
 }

@@ -92,7 +92,6 @@ export const particlesConfigSchema = z
         trailFade: z.number().finite().min(0.02).max(1),
         maxLinks: z.number().int().min(1).max(8).optional(),
         nodeShape: z.enum(["circle", "square", "diamond"]).optional(),
-        orbitBias: z.number().finite().min(0).max(1).optional(),
         linkWidth: z.number().finite().min(0.3).max(3).optional(),
       })
       .strict(),

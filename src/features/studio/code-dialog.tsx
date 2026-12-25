@@ -8,7 +8,7 @@ import {
   type BackgroundPlacement,
   type CodeFormat,
 } from "@/engine/codegen";
-import { cn, copyTextSafe } from "@/lib/utils";
+import { cn, copyTextSafe, downloadTextFile } from "@/lib/utils";
 
 interface CodeDialogProps {
   open: boolean;
@@ -87,16 +87,7 @@ function CodeDialogContent({
   };
 
   const handleDownload = () => {
-    const blob = new Blob([result.code], { type: result.mimeType });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = result.filename;
-    anchor.rel = "noopener";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadTextFile(result.code, result.filename, result.mimeType);
   };
 
   return (

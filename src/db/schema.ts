@@ -11,23 +11,13 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import type { ArtworkConfig } from "@/schemas/artwork-config";
+
 /**
- * Placeholder structural type for stored artwork JSONB until Phase 2
- * introduces the full discriminated-union Zod ArtworkConfig contract.
- * Always validate JSONB values with Zod at runtime before rendering.
+ * Shared runtime/persistence artwork configuration contract.
+ * Always validate JSONB values with `artworkConfigSchema` at runtime before rendering.
  */
-export type StoredArtworkConfig = {
-  version: number;
-  algorithm: "flow-field" | "particles" | "waves" | "geometry";
-  seed: number;
-  canvas: {
-    width: number;
-    height: number;
-    background: string;
-  };
-  parameters: Record<string, unknown>;
-  palette: string[];
-};
+export type StoredArtworkConfig = ArtworkConfig;
 
 export const userStatusEnum = pgEnum("user_status", [
   "active",

@@ -1,5 +1,57 @@
-import type { FinishFxConfig } from "@/schemas/artwork-config";
+import type {
+  FinishBlendMode,
+  FinishFxConfig,
+  FinishMirrorMode,
+} from "@/schemas/artwork-config";
 import { createPrng } from "@/engine/prng";
+
+export function toCssBlendMode(
+  mode: FinishBlendMode,
+): "normal" | "plus-lighter" | "screen" | "multiply" | "overlay" {
+  if (mode === "lighter") return "plus-lighter";
+  if (mode === "source-over") return "normal";
+  return mode;
+}
+
+export function drawMirroredCanvas(
+  ctx: CanvasRenderingContext2D,
+  sourceCanvas: HTMLCanvasElement,
+  w: number,
+  h: number,
+  mirror: FinishMirrorMode,
+): void {
+  if (mirror === "quad") {
+    const hw = w / 2;
+    const hh = h / 2;
+    ctx.drawImage(sourceCanvas, 0, 0, hw, hh, -hw, -hh, hw, hh);
+    ctx.save();
+    ctx.scale(-1, 1);
+    ctx.drawImage(sourceCanvas, 0, 0, hw, hh, -hw, -hh, hw, hh);
+    ctx.restore();
+    ctx.save();
+    ctx.scale(1, -1);
+    ctx.drawImage(sourceCanvas, 0, 0, hw, hh, -hw, -hh, hw, hh);
+    ctx.restore();
+    ctx.save();
+    ctx.scale(-1, -1);
+    ctx.drawImage(sourceCanvas, 0, 0, hw, hh, -hw, -hh, hw, hh);
+    ctx.restore();
+  } else if (mirror === "x") {
+    ctx.drawImage(sourceCanvas, 0, 0, w / 2, h, -w / 2, -h / 2, w / 2, h);
+    ctx.save();
+    ctx.scale(-1, 1);
+    ctx.drawImage(sourceCanvas, 0, 0, w / 2, h, -w / 2, -h / 2, w / 2, h);
+    ctx.restore();
+  } else if (mirror === "y") {
+    ctx.drawImage(sourceCanvas, 0, 0, w, h / 2, -w / 2, -h / 2, w, h / 2);
+    ctx.save();
+    ctx.scale(1, -1);
+    ctx.drawImage(sourceCanvas, 0, 0, w, h / 2, -w / 2, -h / 2, w, h / 2);
+    ctx.restore();
+  } else {
+    ctx.drawImage(sourceCanvas, -w / 2, -h / 2);
+  }
+}
 
 export const DEFAULT_FINISH_FX: FinishFxConfig = {
   opacity: 1,
@@ -49,11 +101,8 @@ export function buildFinishCssFilter(fx: FinishFxConfig): string {
 }
 
 export function buildMirrorCssTransform(fx: FinishFxConfig): string {
-  const parts: string[] = [];
-  if (Math.abs(fx.rotation) > 0.1) parts.push(`rotate(${fx.rotation}deg)`);
-  if (fx.mirror === "x") parts.push("scaleX(-1)");
-  else if (fx.mirror === "y") parts.push("scaleY(-1)");
-  return parts.length > 0 ? parts.join(" ") : "none";
+  // Mirror symmetry (x/y/quad) is composited identically on Canvas 2D in both preview and export.
+  return Math.abs(fx.rotation) > 0.1 ? `rotate(${fx.rotation}deg)` : "none";
 }
 
 /**
@@ -83,6 +132,7 @@ export function compositeFinishedCanvas(
 
   ctx.save();
   ctx.globalAlpha = fx.opacity;
+  ctx.globalCompositeOperation = fx.blendMode;
   const filter = buildFinishCssFilter(fx);
   if (filter !== "none" && "filter" in ctx) {
     ctx.filter = filter;
@@ -93,33 +143,7 @@ export function compositeFinishedCanvas(
     ctx.rotate((fx.rotation * Math.PI) / 180);
   }
 
-  if (fx.mirror === "quad") {
-    const hw = w / 2;
-    const hh = h / 2;
-    ctx.drawImage(sourceCanvas, 0, 0, hw, hh, -hw, -hh, hw, hh);
-    ctx.save();
-    ctx.scale(-1, 1);
-    ctx.drawImage(sourceCanvas, 0, 0, hw, hh, -hw, -hh, hw, hh);
-    ctx.restore();
-    ctx.save();
-    ctx.scale(1, -1);
-    ctx.drawImage(sourceCanvas, 0, 0, hw, hh, -hw, -hh, hw, hh);
-    ctx.restore();
-    ctx.save();
-    ctx.scale(-1, -1);
-    ctx.drawImage(sourceCanvas, 0, 0, hw, hh, -hw, -hh, hw, hh);
-    ctx.restore();
-  } else if (fx.mirror === "x") {
-    ctx.drawImage(sourceCanvas, 0, 0, w / 2, h, -w / 2, -h / 2, w / 2, h);
-    ctx.scale(-1, 1);
-    ctx.drawImage(sourceCanvas, 0, 0, w / 2, h, -w / 2, -h / 2, w / 2, h);
-  } else if (fx.mirror === "y") {
-    ctx.drawImage(sourceCanvas, 0, 0, w, h / 2, -w / 2, -h / 2, w, h / 2);
-    ctx.scale(1, -1);
-    ctx.drawImage(sourceCanvas, 0, 0, w, h / 2, -w / 2, -h / 2, w, h / 2);
-  } else {
-    ctx.drawImage(sourceCanvas, -w / 2, -h / 2);
-  }
+  drawMirroredCanvas(ctx, sourceCanvas, w, h, fx.mirror);
   ctx.restore();
 
   // Center luminous glow halo
@@ -181,6 +205,8 @@ export function compositeFinishedCanvas(
         ctx.fillRect(0, 0, w, h);
         ctx.restore();
       }
+      tile.width = 0;
+      tile.height = 0;
     }
   }
 
