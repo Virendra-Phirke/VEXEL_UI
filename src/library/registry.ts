@@ -1,6 +1,15 @@
 "use client";
 
-import { createElement, lazy, Suspense, type ComponentType } from "react";
+import {
+  Component,
+  createElement,
+  lazy,
+  Suspense,
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import type { CategoryId, ComponentPreviewProps, LibraryComponentDef } from "@/library/types";
 import {
   ALL_COMPONENT_META,
@@ -115,17 +124,21 @@ const LAZY_PACK_LOADERS: Partial<Record<CategoryId, PackLoader>> = {
 };
 
 // Cache each dynamic pack promise once so switching inside a category triggers zero extra requests.
+// Evict rejected promises so transient network failures or deploy skew can recover on retry.
 const PACK_PROMISE_CACHE = new Map<CategoryId, Promise<Record<string, ComponentType<ComponentPreviewProps>>>>();
 
-function createLazyPreview(category: CategoryId, slug: string): ComponentType<ComponentPreviewProps> {
-  const loader = LAZY_PACK_LOADERS[category];
-  if (!loader) {
-    throw new Error(`Missing preview component for slug: ${slug}`);
-  }
-  const LazyComp = lazy(async () => {
+function loadPackComponent(
+  category: CategoryId,
+  slug: string,
+  loader: PackLoader,
+) {
+  return lazy(async () => {
     let pending = PACK_PROMISE_CACHE.get(category);
     if (!pending) {
-      pending = loader();
+      pending = loader().catch((err: unknown) => {
+        PACK_PROMISE_CACHE.delete(category);
+        throw err;
+      });
       PACK_PROMISE_CACHE.set(category, pending);
     }
     const map = await pending;
@@ -135,17 +148,103 @@ function createLazyPreview(category: CategoryId, slug: string): ComponentType<Co
     }
     return { default: Comp };
   });
+}
+
+interface PreviewErrorBoundaryProps {
+  children?: ReactNode;
+  compact?: boolean;
+  onRetry: () => void;
+}
+
+interface PreviewErrorBoundaryState {
+  hasError: boolean;
+}
+
+class PreviewErrorBoundary extends Component<
+  PreviewErrorBoundaryProps,
+  PreviewErrorBoundaryState
+> {
+  override state: PreviewErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): PreviewErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  private handleRetry = () => {
+    this.setState({ hasError: false });
+    this.props.onRetry();
+  };
+
+  override render() {
+    if (!this.state.hasError) return this.props.children;
+    if (this.props.compact) {
+      return createElement(
+        "span",
+        {
+          role: "status",
+          className:
+            "inline-flex items-center rounded-md border border-border-strong bg-surface/90 px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-muted-foreground uppercase",
+        },
+        "Preview unavailable",
+      );
+    }
+    return createElement(
+      "div",
+      {
+        role: "alert",
+        className:
+          "flex flex-col items-center justify-center gap-2.5 rounded-lg border border-border-strong bg-surface/90 px-5 py-4 text-center",
+      },
+      createElement(
+        "span",
+        { className: "font-mono text-[11px] tracking-[0.08em] text-foreground uppercase" },
+        "Preview failed to load",
+      ),
+      createElement(
+        "button",
+        {
+          type: "button",
+          onClick: this.handleRetry,
+          className:
+            "flux-press rounded-full border border-border-strong bg-surface-elevated px-3.5 py-1.5 font-mono text-[10px] tracking-[0.08em] text-foreground uppercase hover:border-signal/60",
+        },
+        "Retry",
+      ),
+    );
+  }
+}
+
+function createLazyPreview(category: CategoryId, slug: string): ComponentType<ComponentPreviewProps> {
+  const loader = LAZY_PACK_LOADERS[category];
+  if (!loader) {
+    throw new Error(`Missing preview component for slug: ${slug}`);
+  }
+  const resolvedLoader: PackLoader = loader;
+  const initialLazy = loadPackComponent(category, slug, resolvedLoader);
 
   function LazyPreviewWrapper(props: ComponentPreviewProps) {
+    const [attempt, setAttempt] = useState(0);
+    const ActiveLazy = useMemo(
+      () => (attempt === 0 ? initialLazy : loadPackComponent(category, slug, resolvedLoader)),
+      [attempt],
+    );
+    const handleRetry = () => {
+      PACK_PROMISE_CACHE.delete(category);
+      setAttempt((a) => a + 1);
+    };
     return createElement(
-      Suspense,
-      {
-        fallback: createElement("span", {
-          "aria-hidden": true,
-          className: "inline-block h-10 w-24 animate-pulse rounded-md bg-border/60",
-        }),
-      },
-      createElement(LazyComp, props),
+      PreviewErrorBoundary,
+      { key: attempt, compact: props.compact, onRetry: handleRetry },
+      createElement(
+        Suspense,
+        {
+          fallback: createElement("span", {
+            "aria-hidden": true,
+            className: "inline-block h-10 w-24 animate-pulse rounded-md bg-border/60",
+          }),
+        },
+        createElement(ActiveLazy, props),
+      ),
     );
   }
   LazyPreviewWrapper.displayName = `Lazy(${slug})`;

@@ -306,11 +306,29 @@ function FloatingEmberBg({ config }: ComponentPreviewProps) {
 function BokehDepthFieldBg({ config }: ComponentPreviewProps) {
   const a = nextAccent(config, "#f472b6");
   const b = nextSecondary(config, "#60a5fa");
+  const orbs = [
+    { top: "8%", left: "10%", size: "h-40 w-40", color: a, opacity: 0.34, blur: "blur-2xl", dur: "7200ms", rev: false },
+    { top: "54%", left: "68%", size: "h-48 w-48", color: b, opacity: 0.36, blur: "blur-3xl", dur: "8400ms", rev: true },
+    { top: "30%", left: "40%", size: "h-32 w-32", color: a, opacity: 0.38, blur: "blur-xl", dur: "6400ms", rev: false },
+    { top: "14%", left: "66%", size: "h-24 w-24", color: b, opacity: 0.32, blur: "blur-xl", dur: "5800ms", rev: true },
+    { top: "62%", left: "22%", size: "h-28 w-28", color: b, opacity: 0.28, blur: "blur-2xl", dur: "7800ms", rev: false },
+    { top: "42%", left: "54%", size: "h-16 w-16", color: a, opacity: 0.42, blur: "blur-md", dur: "5200ms", rev: true },
+  ];
   return (
     <div className="relative h-full w-full overflow-hidden bg-stage">
-      <span style={{ backgroundColor: a }} className="absolute top-12 left-16 h-24 w-24 rounded-full opacity-20 blur-xl" />
-      <span style={{ backgroundColor: b }} className="absolute right-20 bottom-10 h-32 w-32 rounded-full opacity-20 blur-2xl" />
-      <span style={{ backgroundColor: a }} className="absolute top-1/2 left-1/2 h-16 w-16 rounded-full opacity-25 blur-lg" />
+      {orbs.map((orb, i) => (
+        <span
+          key={i}
+          style={{
+            top: orb.top,
+            left: orb.left,
+            opacity: orb.opacity,
+            background: `radial-gradient(circle, ${orb.color} 0%, ${orb.color}55 45%, transparent 72%)`,
+            animation: `vx-extra-drift ${orb.dur} ease-in-out infinite${orb.rev ? " reverse" : ""}`,
+          }}
+          className={`vx-next-anim absolute rounded-full ${orb.size} ${orb.blur}`}
+        />
+      ))}
     </div>
   );
 }

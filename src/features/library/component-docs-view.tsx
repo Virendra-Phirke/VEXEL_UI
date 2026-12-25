@@ -968,16 +968,28 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => {
               const RelPreview = item.preview;
+              const relFill = isFullBleedSurface(item.category, item.slug);
               return (
                 <Link
                   key={item.slug}
                   href={`/components/${item.slug}`}
                   className="group overflow-hidden rounded-lg border border-border bg-surface transition-colors hover:border-border-strong"
                 >
-                  <ViewportStage className="flex h-28 items-center justify-center border-b border-border bg-stage px-3">
-                    <div className="scale-[0.78] transition-transform duration-200 ease-[var(--ease-out)] group-hover:scale-[0.84]">
-                      <RelPreview config={item.defaults} compact />
-                    </div>
+                  <ViewportStage
+                    className={cn(
+                      "relative flex h-28 items-center justify-center overflow-hidden border-b border-border bg-stage",
+                      relFill ? "p-0" : "px-3",
+                    )}
+                  >
+                    {relFill ? (
+                      <div data-fx-stage-mode="fill" className="vx-config-scope">
+                        <RelPreview config={item.defaults} compact />
+                      </div>
+                    ) : (
+                      <div className="scale-[0.78] transition-transform duration-200 ease-[var(--ease-out)] group-hover:scale-[0.84]">
+                        <RelPreview config={item.defaults} compact />
+                      </div>
+                    )}
                   </ViewportStage>
                   <div className="p-3">
                     <p className="truncate text-xs font-medium text-foreground group-hover:text-signal">
