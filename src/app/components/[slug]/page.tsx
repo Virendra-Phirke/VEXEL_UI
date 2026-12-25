@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { VexelLoader } from "@/components/vexel-loader";
 import { ComponentsBrowserShell } from "@/features/library/components-browser-shell";
 import {
   CORE_COMPONENT_META,
@@ -46,8 +47,8 @@ export default async function ComponentDetailPage({
       <SiteHeader variant="solid" fluid />
       <Suspense
         fallback={
-          <div className="p-10 font-mono text-xs text-muted-foreground uppercase">
-            Loading component docs…
+          <div className="flex flex-1 items-center justify-center p-12">
+            <VexelLoader compact label="Loading component docs" />
           </div>
         }
       >

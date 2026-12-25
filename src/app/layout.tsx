@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SiteSplashLoader } from "@/components/site-splash-loader";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -55,7 +56,10 @@ export default function RootLayout({
         <a href="#main-content" className="vx-skip-link">
           Skip to main content
         </a>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <SiteSplashLoader />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

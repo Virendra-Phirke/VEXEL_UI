@@ -472,3 +472,172 @@ input[type="range"].flux-slider::-moz-range-thumb {
     transform: none;
   }
 }
+
+/* Signature GPU-composited Vexel UI Loader & Initial Splash Curtain */
+@keyframes vx-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vx-loader-spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes vx-loader-pulse {
+  0%,
+  100% {
+    transform: scale(0.86);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.9;
+  }
+}
+
+@keyframes vx-loader-core {
+  0%,
+  100% {
+    transform: rotate(45deg) scale(0.86);
+  }
+  50% {
+    transform: rotate(225deg) scale(1.06);
+  }
+}
+
+@keyframes vx-loader-corner-lock {
+  0%,
+  100% {
+    transform: scale(1.08);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(0.96);
+    opacity: 1;
+  }
+}
+
+@keyframes vx-loader-bar-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.85;
+  }
+  65% {
+    transform: scaleX(0.92);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes vx-loader-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vx-splash-exit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.035);
+    visibility: hidden;
+  }
+}
+
+.vx-loader-halo {
+  background: radial-gradient(circle, color-mix(in srgb, var(--signal) 30%, transparent) 0%, transparent 68%);
+  animation: vx-loader-pulse 1.8s var(--ease-in-out) infinite;
+}
+
+.vx-loader-ring-outer {
+  animation: vx-loader-spin 9s linear infinite;
+}
+
+.vx-loader-arc {
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 210deg, var(--signal) 340deg, var(--foreground) 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation: vx-loader-spin 1.15s cubic-bezier(0.55, 0.12, 0.35, 0.88) infinite;
+}
+
+.vx-loader-ring-inner {
+  border-style: solid;
+  border-top-color: var(--signal);
+  border-bottom-color: var(--signal);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  animation: vx-loader-spin-rev 2.2s linear infinite;
+}
+
+.vx-loader-orbit {
+  animation: vx-loader-spin 1.6s linear infinite;
+}
+
+.vx-loader-corner {
+  animation: vx-loader-corner-lock 1.6s var(--ease-in-out) infinite;
+}
+
+.vx-loader-core {
+  animation: vx-loader-core 2.1s var(--ease-in-out) infinite;
+}
+
+.vx-loader-wordmark {
+  animation: vx-loader-rise 420ms var(--ease-out) both;
+}
+
+.vx-loader-bar {
+  animation: vx-loader-bar-sweep 760ms var(--ease-out) forwards;
+}
+
+.vx-splash-curtain {
+  pointer-events: none;
+  animation: vx-splash-exit 380ms var(--ease-out) 640ms forwards;
+}
+
+html[data-motion="reduced"] .vx-loader-halo,
+html[data-motion="reduced"] .vx-loader-ring-outer,
+html[data-motion="reduced"] .vx-loader-arc,
+html[data-motion="reduced"] .vx-loader-ring-inner,
+html[data-motion="reduced"] .vx-loader-orbit,
+html[data-motion="reduced"] .vx-loader-corner,
+html[data-motion="reduced"] .vx-loader-core,
+html[data-motion="reduced"] .vx-loader-wordmark,
+html[data-motion="reduced"] .vx-loader-bar {
+  animation: none !important;
+}
+
+html[data-motion="reduced"] .vx-splash-curtain {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-loader-halo,
+  .vx-loader-ring-outer,
+  .vx-loader-arc,
+  .vx-loader-ring-inner,
+  .vx-loader-orbit,
+  .vx-loader-corner,
+  .vx-loader-core,
+  .vx-loader-wordmark,
+  .vx-loader-bar {
+    animation: none !important;
+  }
+
+  .vx-splash-curtain {
+    display: none !important;
+  }
+}
