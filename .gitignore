@@ -10,6 +10,8 @@ build/
 next-env.d.ts
 
 # Testing & coverage
+tests/
+vitest.config.ts
 coverage/
 playwright-report/
 test-results/
