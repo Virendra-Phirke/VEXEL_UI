@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Copy, Moon, RotateCcw, Sun, X } from "lucide-react";
 import {
   formatThemeCss,
@@ -8,6 +8,7 @@ import {
   useThemeStore,
   type FontPresetId,
 } from "@/stores/theme-store";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { cn, copyTextSafe } from "@/lib/utils";
 
 const SIGNAL_SWATCHES = [
@@ -38,45 +39,8 @@ export function ThemeCustomizer() {
 
   const [copied, setCopied] = useState(false);
   const dialogRef = useRef<HTMLElement | null>(null);
-  const returnFocusRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const dialog = dialogRef.current;
-    const focusables = () =>
-      Array.from(
-        dialog?.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ) ?? [],
-      );
-    focusables()[0]?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setDrawerOpen(false);
-        return;
-      }
-      if (event.key === "Tab") {
-        const list = focusables();
-        if (list.length === 0) return;
-        const first = list[0]!;
-        const last = list[list.length - 1]!;
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      returnFocusRef.current?.focus();
-    };
-  }, [open, setDrawerOpen]);
+  useFocusTrap(open, dialogRef, () => setDrawerOpen(false));
 
   if (!open) return null;
 

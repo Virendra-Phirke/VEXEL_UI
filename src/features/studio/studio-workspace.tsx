@@ -29,6 +29,7 @@ import { StudioCanvasStage } from "@/features/studio/studio-canvas-stage";
 import { StudioLeftSidebar } from "@/features/studio/studio-left-sidebar";
 import { StudioRightInspector } from "@/features/studio/studio-right-inspector";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { cn } from "@/lib/utils";
 
 const ExportDialog = dynamic(
@@ -40,6 +41,12 @@ const CodeDialog = dynamic(
   () => import("@/features/studio/code-dialog").then((m) => m.CodeDialog),
   { ssr: false },
 );
+
+function getWarmupSteps(algorithm: string): number {
+  if (algorithm === "flow-field") return 42;
+  if (algorithm === "particles") return 26;
+  return 12;
+}
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -60,6 +67,9 @@ export function StudioWorkspace() {
   const schedulerRef = useRef<RenderingScheduler | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const appliedPresetRef = useRef<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const leftDrawerRef = useRef<HTMLDivElement | null>(null);
+  const rightDrawerRef = useRef<HTMLDivElement | null>(null);
 
   const title = useStudioStore((s) => s.title);
   const config = useStudioStore((s) => s.config);
@@ -92,6 +102,15 @@ export function StudioWorkspace() {
   const [rightDrawerOpen, setRightDrawerOpen] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  useFocusTrap(leftDrawerOpen, leftDrawerRef, () => setLeftDrawerOpen(false));
+  useFocusTrap(rightDrawerOpen, rightDrawerRef, () => setRightDrawerOpen(false));
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   // Load saved local drafts once on mount
   useEffect(() => {
@@ -142,18 +161,16 @@ export function StudioWorkspace() {
   useEffect(() => {
     const scheduler = schedulerRef.current;
     if (!scheduler) return;
-    const warmup =
-      config.algorithm === "flow-field"
-        ? 42
-        : config.algorithm === "particles"
-          ? 26
-          : 12;
-    scheduler.applyConfig(config, warmup);
+    scheduler.applyConfig(config, getWarmupSteps(config.algorithm));
   }, [config]);
 
   const showToast = useCallback((message: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(message);
-    window.setTimeout(() => {
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
       setToast((current) => (current === message ? null : current));
     }, 2600);
   }, []);
@@ -171,13 +188,7 @@ export function StudioWorkspace() {
   }, []);
 
   const handleReset = useCallback(() => {
-    const warmup =
-      config.algorithm === "flow-field"
-        ? 48
-        : config.algorithm === "particles"
-          ? 30
-          : 12;
-    schedulerRef.current?.reset(warmup);
+    schedulerRef.current?.reset(getWarmupSteps(config.algorithm));
   }, [config.algorithm]);
 
   const handleStep = useCallback(() => {
@@ -220,8 +231,7 @@ export function StudioWorkspace() {
 
       if (mod && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        saveDraft();
-        showToast("Saved locally in browser");
+        if (saveDraft()) showToast("Saved locally in browser");
         return;
       }
 
@@ -289,6 +299,7 @@ export function StudioWorkspace() {
             <PanelLeft className="h-4 w-4" aria-hidden="true" />
           </button>
 
+          <h1 className="sr-only">Vexel BG Studio</h1>
           <label htmlFor="studio-title" className="sr-only">
             Composition name
           </label>
@@ -406,8 +417,7 @@ export function StudioWorkspace() {
           <button
             type="button"
             onClick={() => {
-              saveDraft();
-              showToast("Saved locally in browser");
+              if (saveDraft()) showToast("Saved locally in browser");
             }}
             title="Save locally in browser (Ctrl+S)"
             className="flux-press inline-flex h-8 items-center gap-1.5 rounded border border-border px-2.5 font-mono text-[11px] text-foreground hover:border-border-strong"
@@ -473,11 +483,13 @@ export function StudioWorkspace() {
         </div>
 
         {/* Center live canvas */}
-        <StudioCanvasStage
-          canvasRef={canvasRef}
-          config={config}
-          onImportFile={(file) => void handleImportFile(file)}
-        />
+        <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 focus:outline-none">
+          <StudioCanvasStage
+            canvasRef={canvasRef}
+            config={config}
+            onImportFile={(file) => void handleImportFile(file)}
+          />
+        </main>
 
         {/* Desktop right inspector */}
         <div className="hidden w-72 shrink-0 border-l border-border lg:block xl:w-80">
@@ -492,7 +504,13 @@ export function StudioWorkspace() {
               if (event.target === event.currentTarget) setLeftDrawerOpen(false);
             }}
           >
-            <div className="vx-drawer-in-left h-full w-[min(86vw,300px)] border-r border-border-strong shadow-2xl will-change-transform">
+            <div
+              ref={leftDrawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Studio library drawer"
+              className="vx-drawer-in-left h-full w-[min(86vw,300px)] border-r border-border-strong shadow-2xl will-change-transform"
+            >
               <StudioLeftSidebar onCloseMobile={() => setLeftDrawerOpen(false)} />
             </div>
           </div>
@@ -506,7 +524,13 @@ export function StudioWorkspace() {
               if (event.target === event.currentTarget) setRightDrawerOpen(false);
             }}
           >
-            <div className="vx-drawer-in-right h-full w-[min(86vw,310px)] border-l border-border-strong shadow-2xl will-change-transform">
+            <div
+              ref={rightDrawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Studio inspector drawer"
+              className="vx-drawer-in-right h-full w-[min(86vw,310px)] border-l border-border-strong shadow-2xl will-change-transform"
+            >
               <StudioRightInspector onCloseMobile={() => setRightDrawerOpen(false)} />
             </div>
           </div>

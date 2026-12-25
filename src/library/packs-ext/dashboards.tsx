@@ -183,7 +183,7 @@ function DashSubtaskList({ config }: ComponentPreviewProps) {
 
 function DashDuePill() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 font-mono text-[9px] text-amber-300">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 font-mono text-[9px] text-warning">
       <Clock className="h-3 w-3" /><span>Due in 2d</span>
     </span>
   );
@@ -412,14 +412,14 @@ function DashLogFilter({ config }: ComponentPreviewProps) {
 function DashIncidentBanner() {
   return (
     <div className="flex w-48 items-center justify-between rounded border border-amber-400/40 bg-amber-400/10 px-2.5 py-1.5 font-mono text-[8.5px]">
-      <span className="text-amber-300">Degraded EU cache</span><span className="text-muted-foreground">Investigating</span>
+      <span className="text-warning">Degraded EU cache</span><span className="text-muted-foreground">Investigating</span>
     </div>
   );
 }
 
 function DashMaintenancePill() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-stage px-3 py-1 font-mono text-[9px] text-amber-300">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-stage px-3 py-1 font-mono text-[9px] text-warning">
       <Wrench className="h-3 w-3" /><span>Window: Sun 02:00 UTC</span>
     </span>
   );

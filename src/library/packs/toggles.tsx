@@ -30,7 +30,7 @@ function SpringSwitch({ config }: ComponentPreviewProps) {
           transform: on ? "translateX(20px)" : "translateX(0px)",
           transition: `transform ${dur}ms ${ease}`,
         }}
-        className="block h-5.5 w-5.5 rounded-full bg-white shadow-sm"
+        className="block h-5.5 w-5.5 rounded-full bg-white shadow-sm ring-1 ring-black/25"
       />
     </button>
   );

@@ -96,7 +96,7 @@ function CodeJsonTreeNode({ config }: ComponentPreviewProps) {
       <button type="button" onClick={() => setOpen((o) => !o)} className="text-foreground">
         {open ? "▾" : "▸"} <span style={{ color: accent }}>&quot;motion&quot;</span>: {open ? "{" : "{…}"}
       </button>
-      {open && <div className="pl-3 text-muted-foreground">&quot;fps&quot;: <span className="text-amber-300">60</span></div>}
+      {open && <div className="pl-3 text-muted-foreground">&quot;fps&quot;: <span className="text-warning">60</span></div>}
       {open && <div className="text-foreground">{"}"}</div>}
     </div>
   );
@@ -108,7 +108,7 @@ function CodeYamlBlock({ config }: ComponentPreviewProps) {
     <div className="w-48 space-y-0.5 rounded border border-border-strong bg-stage p-2 font-mono text-[9px]">
       <div><span style={{ color: accent }}>runtime:</span> <span className="text-foreground">edge</span></div>
       <div><span style={{ color: accent }}>regions:</span> <span className="text-success">[iad1, fra1]</span></div>
-      <div><span style={{ color: accent }}>cache:</span> <span className="text-amber-300">true</span></div>
+      <div><span style={{ color: accent }}>cache:</span> <span className="text-warning">true</span></div>
     </div>
   );
 }
@@ -132,7 +132,7 @@ function CodeRegexHighlight({ config }: ComponentPreviewProps) {
       <span className="text-muted-foreground">/^</span>
       <span style={{ backgroundColor: `${accent}28`, color: accent }} className="rounded px-0.5">[a-z0-9-]+</span>
       <span className="text-muted-foreground">$/</span>
-      <span className="ml-1.5 text-amber-300">gi</span>
+      <span className="ml-1.5 text-warning">gi</span>
     </div>
   );
 }
@@ -141,7 +141,7 @@ function CodeHttpBadges() {
   return (
     <div className="flex gap-1.5 font-mono text-[9px] font-medium">
       <span className="rounded bg-success/15 px-2 py-1 text-success">200 OK</span>
-      <span className="rounded bg-amber-400/15 px-2 py-1 text-amber-300">304</span>
+      <span className="rounded bg-amber-400/15 px-2 py-1 text-warning">304</span>
       <span className="rounded bg-danger/15 px-2 py-1 text-danger">401</span>
     </div>
   );
@@ -152,7 +152,7 @@ function CodeCurlCard({ config }: ComponentPreviewProps) {
   return (
     <div className="w-48 rounded border border-border-strong bg-stage p-2 font-mono text-[8.5px] leading-relaxed">
       <div><span style={{ color: accent }}>curl</span> -X GET \</div>
-      <div className="pl-2 text-success">https://vexel.ui/api/health</div>
+      <div className="pl-2 text-success">https://vexel.itsvirendra.in/api/health</div>
     </div>
   );
 }
@@ -160,7 +160,7 @@ function CodeCurlCard({ config }: ComponentPreviewProps) {
 function CodeRestMethodRow() {
   return (
     <div className="flex w-48 items-center gap-2 rounded border border-border-strong bg-stage px-2.5 py-1.5 font-mono text-[9px]">
-      <span className="rounded bg-amber-400/20 px-1.5 py-0.5 font-bold text-amber-300">POST</span>
+      <span className="rounded bg-amber-400/20 px-1.5 py-0.5 font-bold text-warning">POST</span>
       <span className="truncate text-foreground">/v1/exports</span>
     </div>
   );
@@ -440,7 +440,7 @@ function CodeCoverageMeter() {
 function CodeLintDiagnostic() {
   return (
     <div className="flex w-48 items-center justify-between rounded border border-amber-400/40 bg-amber-400/10 px-2.5 py-2 font-mono text-[8.5px]">
-      <span className="text-amber-300">no-unused-vars</span>
+      <span className="text-warning">no-unused-vars</span>
       <span className="text-muted-foreground">L42:7</span>
     </div>
   );

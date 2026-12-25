@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { Download, FileJson, Loader2, X } from "lucide-react";
 import {
   MAX_EXPORT_DIMENSION,
@@ -13,6 +13,7 @@ import {
   sanitizeFilename,
 } from "@/engine/export";
 import { ALGORITHM_REGISTRY } from "@/engine/registry";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 
 interface ExportDialogProps {
   open: boolean;
@@ -54,14 +55,9 @@ function ExportDialogContent({
   const [exporting, setExporting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  useFocusTrap(true, dialogRef, onClose);
 
   const handleExportPng = async () => {
     setExporting(true);
@@ -102,6 +98,7 @@ function ExportDialogContent({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="export-dialog-title"

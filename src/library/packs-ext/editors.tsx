@@ -293,9 +293,9 @@ function EditorGradientStopBar({ config }: ComponentPreviewProps) {
   return (
     <div className="w-44 space-y-1.5">
       <div style={{ background: `linear-gradient(90deg, #141518, ${accent}, #34d399)` }} className="relative h-4 rounded border border-border-strong">
-        <span className="absolute top-0 bottom-0 left-[12%] w-1 rounded bg-white" />
-        <span className="absolute top-0 bottom-0 left-[54%] w-1 rounded bg-white" />
-        <span className="absolute top-0 bottom-0 left-[92%] w-1 rounded bg-white" />
+        <span className="absolute top-0 bottom-0 left-[12%] w-1 rounded bg-white ring-1 ring-black/25" />
+        <span className="absolute top-0 bottom-0 left-[54%] w-1 rounded bg-white ring-1 ring-black/25" />
+        <span className="absolute top-0 bottom-0 left-[92%] w-1 rounded bg-white ring-1 ring-black/25" />
       </div>
     </div>
   );

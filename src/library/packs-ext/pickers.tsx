@@ -687,7 +687,7 @@ function AudioDevicePicker({ config }: ComponentPreviewProps) {
   return (
     <div className="flex gap-1.5">
       {devs.map(([name, Icon], i) => (
-        <button key={name} type="button" onClick={() => setIdx(i)} style={{ borderColor: idx === i ? accent : "var(--border-strong)", color: idx === i ? accent : "var(--muted-foreground)" }} className="flex h-10 w-10 flex-col items-center justify-center gap-0.5 rounded-full border bg-stage">
+        <button key={name} type="button" aria-label={name} aria-pressed={idx === i} onClick={() => setIdx(i)} style={{ borderColor: idx === i ? accent : "var(--border-strong)", color: idx === i ? accent : "var(--muted-foreground)" }} className="flex h-10 w-10 flex-col items-center justify-center gap-0.5 rounded-full border bg-stage">
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       ))}

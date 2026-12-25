@@ -35,26 +35,6 @@ import { SOCIAL_PREVIEWS } from "@/library/packs/social";
 import { TIMELINE_PREVIEWS } from "@/library/packs/timelines";
 import { CALLOUT_PREVIEWS } from "@/library/packs/callouts";
 import { DIVIDER_PREVIEWS } from "@/library/packs/dividers";
-import { SLIDER_PREVIEWS } from "@/library/packs-ext/sliders";
-import { PICKER_PREVIEWS } from "@/library/packs-ext/pickers";
-import { CHART_PREVIEWS } from "@/library/packs-ext/charts";
-import { TABLE_PREVIEWS } from "@/library/packs-ext/tables";
-import { CODE_PREVIEWS } from "@/library/packs-ext/code-ui";
-import { MEDIA_PLAYER_PREVIEWS } from "@/library/packs-ext/media-players";
-import { COMMERCE_PREVIEWS } from "@/library/packs-ext/commerce";
-import { EDITOR_PREVIEWS } from "@/library/packs-ext/editors";
-import { DASHBOARD_PREVIEWS } from "@/library/packs-ext/dashboards";
-import { ONBOARDING_PREVIEWS } from "@/library/packs-ext/onboarding";
-import { MOTION_FX_PREVIEWS } from "@/library/packs-ext/motion-fx";
-import { LAYOUT_SHELL_PREVIEWS } from "@/library/packs-ext/layout-shells";
-import { DOODLE_ARROW_PREVIEWS } from "@/library/packs-doodles/arrows";
-import { DOODLE_SHAPE_PREVIEWS } from "@/library/packs-doodles/shapes";
-import { DOODLE_ANNOTATION_PREVIEWS } from "@/library/packs-doodles/annotations";
-import { DOODLE_ICON_PREVIEWS } from "@/library/packs-doodles/icons";
-import { DOODLE_NATURE_PREVIEWS } from "@/library/packs-doodles/nature";
-import { DOODLE_EXPRESSION_PREVIEWS } from "@/library/packs-doodles/expressions";
-import { DOODLE_TECH_PREVIEWS } from "@/library/packs-doodles/tech";
-import { DOODLE_DIVIDER_PREVIEWS } from "@/library/packs-doodles/dividers";
 
 const ALL_PREVIEWS: Record<string, ComponentType<ComponentPreviewProps>> = {
   ...BUTTON_PREVIEWS,
@@ -75,31 +55,31 @@ const ALL_PREVIEWS: Record<string, ComponentType<ComponentPreviewProps>> = {
   ...TIMELINE_PREVIEWS,
   ...CALLOUT_PREVIEWS,
   ...DIVIDER_PREVIEWS,
-  ...SLIDER_PREVIEWS,
-  ...PICKER_PREVIEWS,
-  ...CHART_PREVIEWS,
-  ...TABLE_PREVIEWS,
-  ...CODE_PREVIEWS,
-  ...MEDIA_PLAYER_PREVIEWS,
-  ...COMMERCE_PREVIEWS,
-  ...EDITOR_PREVIEWS,
-  ...DASHBOARD_PREVIEWS,
-  ...ONBOARDING_PREVIEWS,
-  ...MOTION_FX_PREVIEWS,
-  ...LAYOUT_SHELL_PREVIEWS,
-  ...DOODLE_ARROW_PREVIEWS,
-  ...DOODLE_SHAPE_PREVIEWS,
-  ...DOODLE_ANNOTATION_PREVIEWS,
-  ...DOODLE_ICON_PREVIEWS,
-  ...DOODLE_NATURE_PREVIEWS,
-  ...DOODLE_EXPRESSION_PREVIEWS,
-  ...DOODLE_TECH_PREVIEWS,
-  ...DOODLE_DIVIDER_PREVIEWS,
 };
 
 type PackLoader = () => Promise<Record<string, ComponentType<ComponentPreviewProps>>>;
 
 const LAZY_PACK_LOADERS: Partial<Record<CategoryId, PackLoader>> = {
+  sliders: () => import("@/library/packs-ext/sliders").then((m) => m.SLIDER_PREVIEWS),
+  pickers: () => import("@/library/packs-ext/pickers").then((m) => m.PICKER_PREVIEWS),
+  charts: () => import("@/library/packs-ext/charts").then((m) => m.CHART_PREVIEWS),
+  tables: () => import("@/library/packs-ext/tables").then((m) => m.TABLE_PREVIEWS),
+  code: () => import("@/library/packs-ext/code-ui").then((m) => m.CODE_PREVIEWS),
+  "media-players": () => import("@/library/packs-ext/media-players").then((m) => m.MEDIA_PLAYER_PREVIEWS),
+  commerce: () => import("@/library/packs-ext/commerce").then((m) => m.COMMERCE_PREVIEWS),
+  editors: () => import("@/library/packs-ext/editors").then((m) => m.EDITOR_PREVIEWS),
+  dashboards: () => import("@/library/packs-ext/dashboards").then((m) => m.DASHBOARD_PREVIEWS),
+  onboarding: () => import("@/library/packs-ext/onboarding").then((m) => m.ONBOARDING_PREVIEWS),
+  "motion-fx": () => import("@/library/packs-ext/motion-fx").then((m) => m.MOTION_FX_PREVIEWS),
+  "layout-shells": () => import("@/library/packs-ext/layout-shells").then((m) => m.LAYOUT_SHELL_PREVIEWS),
+  "doodle-arrows": () => import("@/library/packs-doodles/arrows").then((m) => m.DOODLE_ARROW_PREVIEWS),
+  "doodle-shapes": () => import("@/library/packs-doodles/shapes").then((m) => m.DOODLE_SHAPE_PREVIEWS),
+  "doodle-annotations": () => import("@/library/packs-doodles/annotations").then((m) => m.DOODLE_ANNOTATION_PREVIEWS),
+  "doodle-icons": () => import("@/library/packs-doodles/icons").then((m) => m.DOODLE_ICON_PREVIEWS),
+  "doodle-nature": () => import("@/library/packs-doodles/nature").then((m) => m.DOODLE_NATURE_PREVIEWS),
+  "doodle-expressions": () => import("@/library/packs-doodles/expressions").then((m) => m.DOODLE_EXPRESSION_PREVIEWS),
+  "doodle-tech": () => import("@/library/packs-doodles/tech").then((m) => m.DOODLE_TECH_PREVIEWS),
+  "doodle-dividers": () => import("@/library/packs-doodles/dividers").then((m) => m.DOODLE_DIVIDER_PREVIEWS),
   "magic-text": () => import("@/library/packs-next/magic-text").then((m) => m.MAGIC_TEXT_PREVIEWS),
   "magic-surfaces": () => import("@/library/packs-next/magic-surfaces").then((m) => m.MAGIC_SURFACE_PREVIEWS),
   "magic-cards": () => import("@/library/packs-next/magic-cards").then((m) => m.MAGIC_CARD_PREVIEWS),

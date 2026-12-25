@@ -177,7 +177,7 @@ function OpacityCheckerSlider({ config }: ComponentPreviewProps) {
         className="relative h-4 overflow-hidden rounded border border-border-strong"
       >
         <span style={{ background: `linear-gradient(90deg,transparent,${accent})` }} className="pointer-events-none absolute inset-0" />
-        <span style={{ left: `${alpha}%` }} className="pointer-events-none absolute top-0 bottom-0 w-1 -translate-x-1/2 bg-white shadow" />
+        <span style={{ left: `${alpha}%` }} className="pointer-events-none absolute top-0 bottom-0 w-1 -translate-x-1/2 bg-white shadow ring-1 ring-black/25" />
         <input type="range" min={0} max={100} value={alpha} onChange={(e) => setAlpha(Number(e.target.value))} aria-label="Opacity percentage" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
       </div>
     </div>

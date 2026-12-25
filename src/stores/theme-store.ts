@@ -1,7 +1,6 @@
 "use client";
 
 import { create } from "zustand";
-import { z } from "zod";
 
 export type FontPresetId = "editorial" | "sans" | "mono";
 export type ThemeMode = "dark" | "light";
@@ -219,27 +218,58 @@ export const THEME_PRESETS: readonly ThemeTokens[] = [
 const STORAGE_KEY = "flux-ui:theme:v1";
 export const DEFAULT_THEME = THEME_PRESETS[0]!;
 
-const hexColorSchema = z.string().trim().regex(/^#[0-9a-fA-F]{6}$/);
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const FONT_PRESETS = new Set<FontPresetId>(["editorial", "sans", "mono"]);
 
-const themeTokensSchema = z.object({
-  id: z.string().min(1).max(64).optional(),
-  name: z.string().min(1).max(64).optional(),
-  mode: z.enum(["dark", "light"]).optional(),
-  background: hexColorSchema.optional(),
-  stage: hexColorSchema.optional(),
-  surface: hexColorSchema.optional(),
-  surfaceElevated: hexColorSchema.optional(),
-  border: hexColorSchema.optional(),
-  borderStrong: hexColorSchema.optional(),
-  foreground: hexColorSchema.optional(),
-  mutedForeground: hexColorSchema.optional(),
-  signal: hexColorSchema.optional(),
-  radius: z.number().finite().min(0).max(24).optional(),
-  speedScale: z.number().finite().min(0).max(2.5).optional(),
-  fontPreset: z.enum(["editorial", "sans", "mono"]).optional(),
-  highContrast: z.boolean().optional(),
-  comfortableText: z.boolean().optional(),
-});
+function isHexColor(v: unknown): v is string {
+  return typeof v === "string" && HEX_COLOR_RE.test(v.trim());
+}
+
+function parseStoredTheme(raw: string): Partial<ThemeTokens> | null {
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const obj = parsed as Record<string, unknown>;
+  if (!isHexColor(obj.background) || !isHexColor(obj.signal)) return null;
+
+  const num = (v: unknown, min: number, max: number) =>
+    typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? v : undefined;
+
+  // Require valid values for all present fields so corrupt storage never leaks into CSS tokens.
+  if (obj.mode !== undefined && obj.mode !== "dark" && obj.mode !== "light") return null;
+  if (obj.fontPreset !== undefined && !FONT_PRESETS.has(obj.fontPreset as FontPresetId)) return null;
+  if (obj.radius !== undefined && num(obj.radius, 0, 24) === undefined) return null;
+  if (obj.speedScale !== undefined && num(obj.speedScale, 0, 2.5) === undefined) return null;
+  for (const key of ["stage", "surface", "surfaceElevated", "border", "borderStrong", "foreground", "mutedForeground"]) {
+    if (obj[key] !== undefined && !isHexColor(obj[key])) return null;
+  }
+  if (obj.highContrast !== undefined && typeof obj.highContrast !== "boolean") return null;
+  if (obj.comfortableText !== undefined && typeof obj.comfortableText !== "boolean") return null;
+
+  const out: Partial<ThemeTokens> = {
+    background: obj.background.trim(),
+    signal: obj.signal.trim(),
+  };
+  if (typeof obj.id === "string" && obj.id.length > 0 && obj.id.length <= 64) out.id = obj.id;
+  if (typeof obj.name === "string" && obj.name.length > 0 && obj.name.length <= 64) out.name = obj.name;
+  if (obj.mode === "dark" || obj.mode === "light") out.mode = obj.mode;
+  if (isHexColor(obj.stage)) out.stage = obj.stage.trim();
+  if (isHexColor(obj.surface)) out.surface = obj.surface.trim();
+  if (isHexColor(obj.surfaceElevated)) out.surfaceElevated = obj.surfaceElevated.trim();
+  if (isHexColor(obj.border)) out.border = obj.border.trim();
+  if (isHexColor(obj.borderStrong)) out.borderStrong = obj.borderStrong.trim();
+  if (isHexColor(obj.foreground)) out.foreground = obj.foreground.trim();
+  if (isHexColor(obj.mutedForeground)) out.mutedForeground = obj.mutedForeground.trim();
+  const radius = num(obj.radius, 0, 24);
+  if (radius !== undefined) out.radius = radius;
+  const speedScale = num(obj.speedScale, 0, 2.5);
+  if (speedScale !== undefined) out.speedScale = speedScale;
+  if (typeof obj.fontPreset === "string" && FONT_PRESETS.has(obj.fontPreset as FontPresetId)) {
+    out.fontPreset = obj.fontPreset as FontPresetId;
+  }
+  if (typeof obj.highContrast === "boolean") out.highContrast = obj.highContrast;
+  if (typeof obj.comfortableText === "boolean") out.comfortableText = obj.comfortableText;
+  return out;
+}
 
 interface ThemeState {
   theme: ThemeTokens;
@@ -315,12 +345,8 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsedJson: unknown = JSON.parse(raw);
-        const validated = themeTokensSchema.safeParse(parsedJson);
-        if (validated.success && validated.data.background && validated.data.signal) {
-          const clean = Object.fromEntries(
-            Object.entries(validated.data).filter(([, v]) => v !== undefined),
-          ) as Partial<ThemeTokens>;
+        const clean = parseStoredTheme(raw);
+        if (clean) {
           const merged: ThemeTokens = { ...DEFAULT_THEME, ...clean };
           applyThemeToDocument(merged);
           set({ theme: merged, hydrated: true });

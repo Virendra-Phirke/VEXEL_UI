@@ -9,6 +9,7 @@ import { ComponentsSidebar } from "@/features/library/components-sidebar";
 import { ComponentDocsView } from "@/features/library/component-docs-view";
 import { ComponentsCatalog } from "@/features/library/components-catalog";
 import { ALL_COMPONENT_META } from "@/library/catalog-meta";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 
 interface ComponentsBrowserShellProps {
   activeSlug?: string;
@@ -20,7 +21,6 @@ export function ComponentsBrowserShell({ activeSlug, footer }: ComponentsBrowser
   const searchParams = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
-  const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
 
   // Reset only the right content pane when switching components; the sidebar stays locked.
@@ -30,23 +30,7 @@ export function ComponentsBrowserShell({ activeSlug, footer }: ComponentsBrowser
     }
   }, [activeSlug]);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const trigger = mobileTriggerRef.current;
-    const drawer = mobileDrawerRef.current;
-    drawer?.querySelector<HTMLElement>('button, a[href], input')?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMobileOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      trigger?.focus();
-    };
-  }, [mobileOpen]);
+  useFocusTrap(mobileOpen, mobileDrawerRef, () => setMobileOpen(false));
 
   const rawView = searchParams.get("view");
   const rawCat = searchParams.get("category") as CategoryId | null;
@@ -136,7 +120,6 @@ export function ComponentsBrowserShell({ activeSlug, footer }: ComponentsBrowser
           {/* Mobile sidebar trigger */}
           <div className="mb-5 flex items-center justify-between lg:hidden">
             <button
-              ref={mobileTriggerRef}
               type="button"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}

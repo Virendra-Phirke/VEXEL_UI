@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, X } from "lucide-react";
 import type { ArtworkConfig } from "@/schemas/artwork-config";
 import {
@@ -8,6 +8,7 @@ import {
   type BackgroundPlacement,
   type CodeFormat,
 } from "@/engine/codegen";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { cn, copyTextSafe, downloadTextFile } from "@/lib/utils";
 
 interface CodeDialogProps {
@@ -50,14 +51,9 @@ function CodeDialogContent({
   const [respectReducedMotion, setRespectReducedMotion] = useState(true);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  useFocusTrap(true, dialogRef, onClose);
 
   const result = useMemo(
     () =>
@@ -98,6 +94,7 @@ function CodeDialogContent({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="code-dialog-title"

@@ -70,7 +70,7 @@ interface StudioState {
   shufflePalette: () => void;
   undo: () => void;
   redo: () => void;
-  saveDraft: () => void;
+  saveDraft: () => boolean;
   duplicateDraft: (id: string) => void;
   openDraft: (id: string) => void;
   removeDraft: (id: string) => void;
@@ -462,9 +462,10 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         saveState: "saved",
         saveMessage: "Saved locally in browser",
       });
-    } else {
-      set({ saveState: "error", saveMessage: result.error });
+      return true;
     }
+    set({ saveState: "error", saveMessage: result.error });
+    return false;
   },
 
   duplicateDraft: (id) => {

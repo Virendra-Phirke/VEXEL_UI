@@ -124,7 +124,7 @@ function CommerceFreeShippingMeter({ config }: ComponentPreviewProps) {
 function CommerceStockScarcityBar() {
   return (
     <div className="w-44 space-y-1 font-mono text-[9px]">
-      <span className="text-amber-300">Only 3 left in stock</span>
+      <span className="text-warning">Only 3 left in stock</span>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
         <span style={{ transform: "scaleX(0.2)", transformOrigin: "left" }} className="block h-full w-full bg-amber-400" />
       </div>
@@ -134,7 +134,7 @@ function CommerceStockScarcityBar() {
 
 function CommerceLowStockDot() {
   return (
-    <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 font-mono text-[9px] text-amber-300">
+    <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 font-mono text-[9px] text-warning">
       <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
       <span>Low inventory</span>
     </div>

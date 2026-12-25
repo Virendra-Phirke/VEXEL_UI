@@ -16,6 +16,7 @@
   --signal: #8fa2ff;
   --danger: #f06464;
   --success: #52c48c;
+  --warning: #f5b942;
 
   --code-bg: #0b0c10;
   --code-kw: #ff8b8b;
@@ -36,6 +37,7 @@ html[data-theme-mode="light"] {
   --accent-subtle: #e6e1d5;
   --danger: #c82e2e;
   --success: #147a4f;
+  --warning: #9a5b08;
 
   --code-bg: #f3f0e8;
   --code-kw: #b83232;
@@ -277,6 +279,7 @@ html[data-font-preset="mono"] .font-serif {
   --color-signal: var(--signal);
   --color-danger: var(--danger);
   --color-success: var(--success);
+  --color-warning: var(--warning);
 
   --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;

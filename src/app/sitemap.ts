@@ -1,8 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ALL_COMPONENT_META } from "@/library/catalog-meta";
-
-const BASE_URL =
-  process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ?? "https://vexel.ui";
+import { SITE_URL } from "@/lib/site-url";
 
 const STATIC_ROUTES = [
   "",
@@ -21,13 +19,13 @@ const STATIC_ROUTES = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
-    url: `${BASE_URL}${route}`,
+    url: `${SITE_URL}${route}`,
     changeFrequency: route === "" || route === "/components" ? "weekly" : "monthly",
     priority: route === "" ? 1 : route === "/components" ? 0.9 : 0.6,
   }));
 
   const componentEntries: MetadataRoute.Sitemap = ALL_COMPONENT_META.map((item) => ({
-    url: `${BASE_URL}/components/${item.slug}`,
+    url: `${SITE_URL}/components/${item.slug}`,
     changeFrequency: "monthly",
     priority: 0.7,
   }));
