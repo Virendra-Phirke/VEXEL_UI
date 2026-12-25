@@ -91,7 +91,7 @@ export function ComponentsBrowserShell({ activeSlug, footer }: ComponentsBrowser
 
       {/* Mobile slide-over drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="vx-backdrop-in fixed inset-0 z-50 flex lg:hidden">
           <button
             type="button"
             aria-label="Close component menu backdrop"
@@ -103,7 +103,7 @@ export function ComponentsBrowserShell({ activeSlug, footer }: ComponentsBrowser
             role="dialog"
             aria-modal="true"
             aria-label="Component navigation menu"
-            className="relative flex h-full w-[280px] max-w-[85vw] flex-col border-l border-border-strong bg-background shadow-2xl"
+            className="vx-drawer-in-right relative flex h-full w-[280px] max-w-[85vw] flex-col border-l border-border-strong bg-background shadow-2xl will-change-transform"
           >
             <button
               type="button"

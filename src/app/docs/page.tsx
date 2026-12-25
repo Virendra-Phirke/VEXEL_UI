@@ -3,6 +3,9 @@ import Link from "next/link";
 import { LegalPageShell } from "@/components/legal-page-shell";
 import { ALL_COMPONENT_META } from "@/library/catalog-meta";
 import { LIBRARY_CATEGORIES } from "@/library/categories";
+import { ALGORITHM_LIST } from "@/engine/registry";
+import { STUDIO_PRESETS } from "@/features/presets/catalog";
+import { THEME_PRESETS } from "@/stores/theme-store";
 
 export const metadata: Metadata = {
   title: "Documentation",
@@ -63,7 +66,7 @@ export default function DocsPage() {
         <h2>Theme Studio &amp; Tokens</h2>
         <p>
           Click <strong>Theme</strong> in the top header on any page to switch
-          between 8 dark and light presets, tune signal accent/surface colors,
+          between {THEME_PRESETS.length} dark and light presets, tune signal accent/surface colors,
           adjust global corner radius, scale animation speed (including{" "}
           <code>0×</code> instant pause), switch heading fonts, and copy the
           live <code>:root</code> CSS token sheet.
@@ -116,9 +119,11 @@ export default function DocsPage() {
           <Link href="/studio" className="text-foreground underline underline-offset-4">
             BG Studio
           </Link>{" "}
-          to compose deterministic Flow Field, Particle System, and Wave
-          Generator backgrounds, export high-resolution PNGs, save local drafts,
-          and copy standalone React, Vanilla JS, or HTML background code.
+          to compose deterministic backgrounds across{" "}
+          <strong>{ALGORITHM_LIST.length} generative Canvas 2D engines</strong>{" "}
+          and <strong>{STUDIO_PRESETS.length} curated presets</strong>, tune
+          12 Finish FX controls, export high-resolution PNGs, save local drafts,
+          and copy standalone React, Vanilla JS, HTML Embed, or JSON code.
         </p>
       </section>
     </LegalPageShell>

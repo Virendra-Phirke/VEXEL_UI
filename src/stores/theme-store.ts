@@ -325,7 +325,15 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   toggleMode: () => {
     const current = get().theme;
     const target = current.mode === "dark" ? THEME_PRESETS[1]! : THEME_PRESETS[0]!;
-    const next: ThemeTokens = { ...target, signal: current.signal, radius: current.radius, speedScale: current.speedScale, fontPreset: current.fontPreset };
+    const next: ThemeTokens = {
+      ...target,
+      signal: current.signal,
+      radius: current.radius,
+      speedScale: current.speedScale,
+      fontPreset: current.fontPreset,
+      highContrast: current.highContrast,
+      comfortableText: current.comfortableText,
+    };
     applyThemeToDocument(next);
     persistTheme(next);
     set({ theme: next });

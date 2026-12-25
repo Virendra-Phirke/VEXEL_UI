@@ -92,7 +92,7 @@ export function ThemeCustomizer() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
+      className="vx-backdrop-in fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
       onClick={(event) => {
         if (event.target === event.currentTarget) setDrawerOpen(false);
       }}
@@ -102,7 +102,7 @@ export function ThemeCustomizer() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="theme-drawer-title"
-        className="flex h-full w-[min(92vw,360px)] flex-col border-l border-border-strong bg-surface shadow-2xl"
+        className="vx-drawer-in-right flex h-full w-[min(92vw,360px)] flex-col border-l border-border-strong bg-surface shadow-2xl will-change-transform"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>

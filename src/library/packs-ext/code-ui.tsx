@@ -243,7 +243,7 @@ function CodeStackTraceLine() {
 
 function CodeConsoleLogRow() {
   const [idx, setIdx] = useState(0);
-  const levels = [["INFO", "#8fa2ff", "Compiled 656 items"], ["WARN", "#e0ad52", "Cache miss"], ["ERR", "#f06464", "Timeout 5s"]] as const;
+  const levels = [["INFO", "#8fa2ff", "Compiled 1,440 items"], ["WARN", "#e0ad52", "Cache miss"], ["ERR", "#f06464", "Timeout 5s"]] as const;
   const cur = levels[idx]!;
   return (
     <button type="button" onClick={() => setIdx((i) => (i + 1) % levels.length)} className="flex w-48 items-center gap-2 rounded border border-border-strong bg-stage px-2.5 py-2 font-mono text-[9px]">
@@ -421,7 +421,7 @@ function CodeTestResultRow() {
   return (
     <div className="flex w-48 items-center justify-between rounded border border-border-strong bg-stage px-2.5 py-2 font-mono text-[9px]">
       <span className="text-success">✓ library.test.ts</span>
-      <span className="text-muted-foreground tabular-nums">656 passed</span>
+      <span className="text-muted-foreground tabular-nums">1,440 passed</span>
     </div>
   );
 }

@@ -633,11 +633,77 @@ html[data-motion="reduced"] .vx-splash-curtain {
   .vx-loader-corner,
   .vx-loader-core,
   .vx-loader-wordmark,
-  .vx-loader-bar {
+  .vx-loader-bar,
+  .vx-backdrop-in,
+  .vx-drawer-in-right,
+  .vx-drawer-in-left,
+  .vx-dialog-in {
     animation: none !important;
   }
 
   .vx-splash-curtain {
     display: none !important;
   }
+}
+
+/* Composite-only drawer, modal & backdrop entrances */
+@keyframes vx-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vx-drawer-in-right {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vx-drawer-in-left {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vx-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.vx-backdrop-in {
+  animation: vx-backdrop-in 180ms var(--ease-out) both;
+}
+
+.vx-drawer-in-right {
+  animation: vx-drawer-in-right 240ms var(--ease-drawer) both;
+}
+
+.vx-drawer-in-left {
+  animation: vx-drawer-in-left 240ms var(--ease-drawer) both;
+}
+
+.vx-dialog-in {
+  animation: vx-dialog-in 210ms var(--ease-out) both;
+}
+
+html[data-motion="reduced"] .vx-backdrop-in,
+html[data-motion="reduced"] .vx-drawer-in-right,
+html[data-motion="reduced"] .vx-drawer-in-left,
+html[data-motion="reduced"] .vx-dialog-in {
+  animation: none !important;
 }

@@ -8,7 +8,7 @@ import {
   type BackgroundPlacement,
   type CodeFormat,
 } from "@/engine/codegen";
-import { cn } from "@/lib/utils";
+import { cn, copyTextSafe } from "@/lib/utils";
 
 interface CodeDialogProps {
   open: boolean;
@@ -75,24 +75,11 @@ function CodeDialogContent({
 
   const handleCopy = async () => {
     setCopyError(null);
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(result.code);
-      } else {
-        const area = document.createElement("textarea");
-        area.value = result.code;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        const ok = document.execCommand("copy");
-        area.remove();
-        if (!ok) throw new Error("Clipboard command rejected");
-      }
+    const ok = await copyTextSafe(result.code);
+    if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-    } catch {
+    } else {
       setCopyError(
         "Clipboard access was blocked by the browser. Select the code block or download the file instead.",
       );
@@ -114,7 +101,7 @@ function CodeDialogContent({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      className="vx-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -123,7 +110,7 @@ function CodeDialogContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="code-dialog-title"
-        className="flex max-h-[90svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
+        className="vx-dialog-in flex max-h-[90svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
           <div>

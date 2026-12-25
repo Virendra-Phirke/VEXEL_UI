@@ -118,7 +118,7 @@ function RoleImpactStrip({ config }: ComponentPreviewProps) {
 function ViewportEmbedFrame({ config }: ComponentPreviewProps) {
   const [vp, setVp] = useState<"desk" | "tab" | "mob">("desk");
   const a = nextAccent(config, "#8fa2ff");
-  const widthMap = { desk: "w-56", tab: "w-36", mob: "w-20" };
+  const scaleMap = { desk: 1, tab: 0.66, mob: 0.36 };
   return (
     <div className="flex w-64 flex-col items-center gap-2">
       <div className="inline-flex gap-1 rounded-full border border-border-strong bg-surface p-0.5">
@@ -139,11 +139,18 @@ function ViewportEmbedFrame({ config }: ComponentPreviewProps) {
           </button>
         ))}
       </div>
-      <div
-        style={{ transition: "width 240ms cubic-bezier(0.23,1,0.32,1)" }}
-        className={`flex h-16 items-center justify-center rounded-lg border-2 border-border-strong bg-stage font-mono text-[8px] text-muted-foreground ${widthMap[vp]}`}
-      >
-        {vp === "desk" ? "1440px" : vp === "tab" ? "768px" : "375px"}
+      <div className="relative flex h-16 w-56 items-center justify-center">
+        <span
+          aria-hidden="true"
+          style={{
+            transform: `scaleX(${scaleMap[vp]})`,
+            transition: "transform 240ms cubic-bezier(0.23,1,0.32,1)",
+          }}
+          className="absolute inset-0 rounded-lg border-2 border-border-strong bg-stage"
+        />
+        <span className="relative font-mono text-[8px] text-muted-foreground">
+          {vp === "desk" ? "1440px" : vp === "tab" ? "768px" : "375px"}
+        </span>
       </div>
     </div>
   );

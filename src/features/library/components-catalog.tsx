@@ -9,7 +9,7 @@ import { LIBRARY_CATEGORIES } from "@/library/categories";
 import { ALL_LIBRARY_COMPONENTS, getCategoryCount } from "@/library/registry";
 import { generateComponentSnippet } from "@/library/codegen";
 import { ViewportStage } from "@/components/viewport-stage";
-import { cn } from "@/lib/utils";
+import { cn, copyTextSafe } from "@/lib/utils";
 
 type TriggerFilter = "all" | LibraryComponentDef["trigger"];
 
@@ -23,27 +23,6 @@ const TRIGGER_FILTERS: readonly { id: TriggerFilter; label: string }[] = [
   { id: "input", label: "Input" },
   { id: "loop", label: "Loop" },
 ];
-
-async function copyTextSafe(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
-  } catch {
-    return false;
-  }
-}
 
 const CatalogCard = memo(function CatalogCard({
   item,

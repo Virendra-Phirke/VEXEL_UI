@@ -26,7 +26,7 @@ import { generateComponentSnippet } from "@/library/codegen";
 import { ViewportStage } from "@/components/viewport-stage";
 import { CodeHighlighter } from "@/features/library/code-highlighter";
 import { useThemeStore } from "@/stores/theme-store";
-import { cn } from "@/lib/utils";
+import { cn, copyTextSafe } from "@/lib/utils";
 
 const SWATCHES = ["#8fa2ff", "#f2f0ec", "#52c48c", "#e3b261", "#f06464", "#c4a7ff"];
 
@@ -60,27 +60,6 @@ function isFullBleedSurface(category: string, slug: string): boolean {
 function defaultZoomForCategory(category?: string): (typeof ZOOM_STEPS)[number] {
   if (category && category.startsWith("doodle-")) return 1;
   return category && WIDE_CATEGORIES.has(category) ? 1.5 : 1.75;
-}
-
-async function copyTextSafe(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
-  } catch {
-    return false;
-  }
 }
 
 interface ComponentDocsViewProps {

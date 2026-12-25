@@ -179,20 +179,20 @@ export function ComponentsSidebar({
   }, [activeSlug]);
 
   const grouped = useMemo(() => {
-    const map = new Map<CategoryId, typeof ALL_COMPONENT_META>();
-    for (const cat of LIBRARY_CATEGORIES) {
-      const items = ALL_COMPONENT_META.filter((item) => {
-        if (item.category !== cat.id) return false;
-        if (!deferredQuery) return true;
-        return (
+    const buckets = new Map<CategoryId, (typeof ALL_COMPONENT_META)[number][]>();
+    for (const item of ALL_COMPONENT_META) {
+      if (deferredQuery) {
+        const match =
           item.name.toLowerCase().includes(deferredQuery) ||
           item.slug.toLowerCase().includes(deferredQuery) ||
-          item.tags.some((t) => t.toLowerCase().includes(deferredQuery))
-        );
-      });
-      if (items.length > 0) map.set(cat.id, items);
+          item.tags.some((t) => t.toLowerCase().includes(deferredQuery));
+        if (!match) continue;
+      }
+      const list = buckets.get(item.category);
+      if (list) list.push(item);
+      else buckets.set(item.category, [item]);
     }
-    return map;
+    return buckets;
   }, [deferredQuery]);
 
   const toggleGroup = (id: CategoryId, currentlyOpen: boolean) => {

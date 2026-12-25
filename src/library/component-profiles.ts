@@ -208,7 +208,7 @@ function getCategoryExtraProfile(
   const pillOk = ["buttons", "badges", "marquees"].includes(item.category) || /pill|badge|dot|chip|knob|dial|vinyl|shutter|volume/.test(s);
   const tunedRadius = baseRadius === 999 && !pillOk ? 10 : baseRadius;
 
-  // Deterministic per-slug step so all 656 items receive genuinely distinct cadences
+  // Deterministic per-slug step so every component receives a genuinely distinct cadence
   const baseDuration = 110 + (h2 % 40) * 10; // 110ms – 500ms in crisp 10ms steps
   const longDuration = 800 + (h2 % 60) * 20; // 800ms – 1980ms for loops/ambient fx
   const baseEasing =
@@ -1062,7 +1062,7 @@ function getCategoryExtraProfile(
 }
 
 /**
- * Loops over every single component (all 656) and produces a uniquely tailored
+ * Loops over every component and produces a uniquely tailored
  * configuration profile: distinct accent, timing, easing, radius, theme overrides,
  * and category/keyword-specific controls.
  */

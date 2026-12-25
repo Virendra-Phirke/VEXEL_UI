@@ -487,12 +487,12 @@ export function StudioWorkspace() {
         {/* Mobile/tablet Left drawer */}
         {leftDrawerOpen && (
           <div
-            className="fixed inset-0 z-40 flex bg-black/70 lg:hidden"
+            className="vx-backdrop-in fixed inset-0 z-40 flex bg-black/70 lg:hidden"
             onClick={(event) => {
               if (event.target === event.currentTarget) setLeftDrawerOpen(false);
             }}
           >
-            <div className="h-full w-[min(86vw,300px)] border-r border-border-strong shadow-2xl">
+            <div className="vx-drawer-in-left h-full w-[min(86vw,300px)] border-r border-border-strong shadow-2xl will-change-transform">
               <StudioLeftSidebar onCloseMobile={() => setLeftDrawerOpen(false)} />
             </div>
           </div>
@@ -501,12 +501,12 @@ export function StudioWorkspace() {
         {/* Mobile/tablet Right drawer */}
         {rightDrawerOpen && (
           <div
-            className="fixed inset-0 z-40 flex justify-end bg-black/70 lg:hidden"
+            className="vx-backdrop-in fixed inset-0 z-40 flex justify-end bg-black/70 lg:hidden"
             onClick={(event) => {
               if (event.target === event.currentTarget) setRightDrawerOpen(false);
             }}
           >
-            <div className="h-full w-[min(86vw,310px)] border-l border-border-strong shadow-2xl">
+            <div className="vx-drawer-in-right h-full w-[min(86vw,310px)] border-l border-border-strong shadow-2xl will-change-transform">
               <StudioRightInspector onCloseMobile={() => setRightDrawerOpen(false)} />
             </div>
           </div>

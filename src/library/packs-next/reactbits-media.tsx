@@ -202,7 +202,7 @@ function LogStreamScroll({ config }: ComponentPreviewProps) {
   return (
     <div className="w-44 space-y-0.5 rounded-lg border border-border-strong bg-stage p-2 font-mono text-[8px]">
       <div className="text-muted-foreground">[info] compiled</div>
-      <div style={{ color: a }}>[ok] 1,216 ready</div>
+      <div style={{ color: a }}>[ok] 1,440 ready</div>
     </div>
   );
 }

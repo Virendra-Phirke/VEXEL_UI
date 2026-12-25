@@ -228,9 +228,35 @@ function MorphSearchPill({ config }: ComponentPreviewProps) {
   const [open, setOpen] = useState(false);
   const a = nextAccent(config, "#8fa2ff");
   return (
-    <button type="button" onClick={() => setOpen((v) => !v)} style={{ width: open ? "156px" : "40px", borderColor: a, transition: "width 240ms ease" }} className="flex h-9 items-center justify-center gap-1.5 overflow-hidden rounded-full border bg-surface px-2.5 text-[10px] text-foreground">
-      <Search className="h-3.5 w-3.5 shrink-0" />
-      {open && <span className="truncate font-mono text-[9px] text-muted-foreground">Search…</span>}
+    <button
+      type="button"
+      onClick={() => setOpen((v) => !v)}
+      aria-expanded={open}
+      aria-label="Toggle search bar"
+      className="relative flex h-9 w-40 items-center justify-center overflow-hidden rounded-full text-[10px] text-foreground"
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          borderColor: a,
+          transform: open ? "scaleX(1)" : "scaleX(0.28)",
+          transition: "transform 240ms cubic-bezier(0.23,1,0.32,1)",
+        }}
+        className="absolute inset-0 rounded-full border bg-surface"
+      />
+      <span className="relative flex items-center gap-1.5">
+        <Search className="h-3.5 w-3.5 shrink-0" />
+        <span
+          style={{
+            opacity: open ? 1 : 0,
+            transform: open ? "translateX(0)" : "translateX(-6px)",
+            transition: "opacity 180ms ease, transform 220ms cubic-bezier(0.23,1,0.32,1)",
+          }}
+          className={open ? "truncate font-mono text-[9px] text-muted-foreground" : "sr-only"}
+        >
+          Search…
+        </span>
+      </span>
     </button>
   );
 }
@@ -250,7 +276,7 @@ function StepperProgressLine({ config }: ComponentPreviewProps) {
 
 function RollingNumberChip({ config }: ComponentPreviewProps) {
   const a = nextAccent(config, "#8fa2ff");
-  return <span style={{ color: a }} className="rounded-full border border-border-strong bg-stage px-3 py-1 font-mono text-xs font-bold tabular-nums">1,336</span>;
+  return <span style={{ color: a }} className="rounded-full border border-border-strong bg-stage px-3 py-1 font-mono text-xs font-bold tabular-nums">1,440</span>;
 }
 
 function TabUnderlineGlide({ config }: ComponentPreviewProps) {

@@ -311,7 +311,7 @@ function LayoutDualBreadcrumb() {
   return (
     <div className="flex w-48 items-center justify-between rounded border border-border-strong bg-stage px-2.5 py-1.5 font-mono text-[8.5px]">
       <span className="text-muted-foreground">UI / <span className="text-foreground">Motion</span></span>
-      <span className="text-muted-foreground">656 items</span>
+      <span className="text-muted-foreground">1,440 items</span>
     </div>
   );
 }

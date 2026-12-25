@@ -96,7 +96,7 @@ function ExportDialogContent({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      className="vx-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -105,7 +105,7 @@ function ExportDialogContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="export-dialog-title"
-        className="w-full max-w-md rounded-xl border border-border-strong bg-surface p-6 shadow-2xl"
+        className="vx-dialog-in w-full max-w-md rounded-xl border border-border-strong bg-surface p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
