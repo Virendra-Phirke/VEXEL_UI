@@ -6,7 +6,7 @@ This file is mandatory reading for every AI agent and engineer working in this r
 
 **Vexel UI** is a darkroom animated UI component library and generative Canvas 2D studio built with Next.js App Router, React, TypeScript (strict mode), Tailwind CSS v4, Zustand, Zod, Drizzle ORM, and Neon PostgreSQL.
 
-- **1,336 structurally distinct UI components, full-bleed shaders & hand-drawn SVG doodles** across **50 categories** (`src/library/`, including 12 lazy-loaded packs).
+- **1,400 structurally distinct UI components, full-bleed shaders, portfolio blocks & large SVG doodles** across **53 categories** (`src/library/`, including 15 lazy-loaded packs).
 - **Animate-UI-style Docs Workbench** (`/components` and `/components/[slug]`) + paginated Grid View (`/components?view=grid`).
 - **Global Theme Studio** (`src/stores/theme-store.ts`, `src/components/theme-customizer.tsx`).
 - **Canvas 2D Background Studio** (`/studio` & `/presets`, framework-independent `src/engine/`).
@@ -30,7 +30,7 @@ This file is mandatory reading for every AI agent and engineer working in this r
 ## Architecture Map
 
 - `src/app/` — Next.js App Router pages, legal/docs routes, `sitemap.ts`, `robots.ts`, `not-found.tsx`, `error.tsx`, `loading.tsx`, and `/api/health`.
-- `src/library/` — 1,336 unique components across 50 categories (`packs/` core 18 + `packs-ext/` 12 + `packs-doodles/` 8 SVG doodles + `packs-next/` 8 lazy-loaded + `packs-extra/` 4 lazy-loaded Aceternity/Kokonut/Cult/Motion Primitives packs), server-safe metadata (`catalog-meta.ts`, `extended-meta.ts`, `packs-ext-meta.ts`, `doodles-meta.ts`, `packs-next-meta.ts`, `packs-extra-meta.ts`), `component-profiles.ts`, `codegen.ts`, and `runtime.css`.
+- `src/library/` — 1,400 unique components across 53 categories (`packs/` core 18 + `packs-ext/` 12 + `packs-doodles/` 8 SVG doodles + `packs-next/` 8 lazy + `packs-extra/` 4 lazy + `packs-portfolio/` 3 lazy social/hero/portfolio packs), server-safe metadata, `component-profiles.ts`, `codegen.ts`, and `runtime.css`.
 - `src/engine/` — Framework-independent Canvas 2D rendering engine (`flow-field`, `particles`, `waves`), PRNG, scheduler, PNG/JSON export, and standalone codegen.
 - `src/features/` — Feature modules (`library/`, `studio/`, `presets/`).
 - `src/components/` — Shared layout chrome (`site-header`, `site-footer`, `legal-page-shell`, `theme-customizer`, `viewport-stage`, `scroll-progress-rail`, `scroll-reveal`, `canvas-preview`).

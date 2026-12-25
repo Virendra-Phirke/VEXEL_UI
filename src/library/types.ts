@@ -50,7 +50,10 @@ export type CategoryId =
   | "shader-bgs"
   | "ai-ui"
   | "halo-widgets"
-  | "motion-blocks";
+  | "motion-blocks"
+  | "doodle-social"
+  | "doodle-hero"
+  | "portfolio-blocks";
 
 export type EasingId = "ease-out" | "spring" | "ease-in-out" | "linear";
 

@@ -64,6 +64,17 @@ function pickPaletteForComponent(slug: string, category: CategoryId, hash: numbe
   if (/prism|foil|holo|morph|blob|graphql|hue|sat|gradient|blend|conic|iris|helix|origami|ribbon|sparkle|welcome|aurora|chroma|glitch/.test(s)) {
     return PALETTES.iris[hash % PALETTES.iris.length]!;
   }
+  if (category === "doodle-social") {
+    if (/whatsapp|spotify|cal/.test(s)) return PALETTES.emerald[hash % PALETTES.emerald.length]!;
+    if (/youtube|gmail|instagram|dribbble|reddit/.test(s)) return PALETTES.coral[hash % PALETTES.coral.length]!;
+    return PALETTES.cobalt[hash % PALETTES.cobalt.length]!;
+  }
+  if (category === "doodle-hero") {
+    return PALETTES.amber[hash % PALETTES.amber.length]!;
+  }
+  if (category === "portfolio-blocks") {
+    return PALETTES.emerald[hash % PALETTES.emerald.length]!;
+  }
   if (category === "shader-bgs" || category === "motion-blocks") {
     return PALETTES.iris[hash % PALETTES.iris.length]!;
   }
@@ -876,7 +887,9 @@ function getCategoryExtraProfile(
     case "doodle-nature":
     case "doodle-expressions":
     case "doodle-tech":
-    case "doodle-dividers": {
+    case "doodle-dividers":
+    case "doodle-social":
+    case "doodle-hero": {
       const h4 = hashSlug(`${item.slug}:doodle`);
       const strokeChoices = [1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25] as const;
       const styleChoices = ["solid", "sketchy", "dashed", "dotted"] as const;
@@ -884,7 +897,7 @@ function getCategoryExtraProfile(
       const motionChoices =
         item.category === "doodle-dividers"
           ? (["draw", "pulse", "float", "none"] as const)
-          : item.category === "doodle-arrows"
+          : item.category === "doodle-arrows" || item.category === "doodle-social"
             ? (["draw", "wiggle", "float", "bounce"] as const)
             : (["wiggle", "float", "bounce", "pulse", "tilt", "draw"] as const);
       const secPool = [
@@ -894,8 +907,17 @@ function getCategoryExtraProfile(
         ...PALETTES.coral,
         ...PALETTES.iris,
       ];
+      const defaultSize =
+        item.category === "doodle-dividers"
+          ? 280
+          : item.category === "doodle-hero"
+            ? 200
+            : item.category === "doodle-social"
+              ? 156
+              : 132;
       return {
         controls: [
+          makeRange("doodleSize", "Doodle Size", 48, 300, 4, "px"),
           makeColor("secondaryColor", "Wash Tint"),
           makeRange("strokeWidth", "Ink Thickness", 1, 4, 0.25, "px"),
           makeSelect("strokeStyle", "Stroke Style", [
@@ -928,16 +950,17 @@ function getCategoryExtraProfile(
           PAUSED_FIELD,
         ],
         defaults: {
+          doodleSize: defaultSize,
           secondaryColor: secPool[h4 % secPool.length]!,
           strokeWidth: strokeChoices[h3 % strokeChoices.length]!,
-          strokeStyle: styleChoices[(h4 >>> 2) % styleChoices.length]!,
+          strokeStyle: item.category === "doodle-social" ? "solid" : styleChoices[(h4 >>> 2) % styleChoices.length]!,
           fillMode: item.category === "doodle-arrows" || item.category === "doodle-dividers" ? "none" : fillChoices[(h4 >>> 4) % fillChoices.length]!,
           doodleMotion: motionChoices[(h2 >>> 2) % motionChoices.length]!,
           speed: Number((0.7 + (h4 % 8) * 0.15).toFixed(2)),
-          rotation: item.category === "doodle-dividers" ? 0 : ((h3 % 13) - 6) * 2,
+          rotation: item.category === "doodle-dividers" || item.category === "doodle-hero" ? 0 : ((h3 % 13) - 6) * 2,
           flipX: false,
           glowStrength: (h4 % 4) === 0 ? 8 : 0,
-          showLabel: false,
+          showLabel: item.category === "doodle-social",
           caption: item.name,
           radius: 8,
           duration: 900 + (h2 % 70) * 25,
@@ -958,7 +981,8 @@ function getCategoryExtraProfile(
     case "shader-bgs":
     case "ai-ui":
     case "halo-widgets":
-    case "motion-blocks": {
+    case "motion-blocks":
+    case "portfolio-blocks": {
       const h5 = hashSlug(`${item.slug}:next`);
       const secPool = [
         ...PALETTES.cobalt,
@@ -1037,10 +1061,11 @@ export function enrichComponentConfig(item: RawComponentMeta): RawComponentMeta 
     item.defaults.accent === "#8fa2ff" &&
     (item.defaults.duration === 220 ||
       item.defaults.duration === 1400 ||
+      item.defaults.duration === 1300 ||
       item.defaults.duration === 240 ||
       item.defaults.duration === 260) &&
     item.defaults.easing === "ease-out" &&
-    item.defaults.radius === 8;
+    (item.defaults.radius === 8 || item.defaults.radius === 10);
 
   const origAccent = typeof item.defaults.accent === "string" ? item.defaults.accent : undefined;
   const accent =

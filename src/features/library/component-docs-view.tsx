@@ -58,6 +58,7 @@ function isFullBleedSurface(category: string, slug: string): boolean {
 }
 
 function defaultZoomForCategory(category?: string): (typeof ZOOM_STEPS)[number] {
+  if (category && category.startsWith("doodle-")) return 1;
   return category && WIDE_CATEGORIES.has(category) ? 1.5 : 1.75;
 }
 

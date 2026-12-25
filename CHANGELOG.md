@@ -34,6 +34,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Moved **React TSX / CSS / Props** tabs directly into the code panel header bar alongside the filename, line count, line-number toggle, download, and copy buttons instead of floating above the preview stage.
 
 ### Added
+- **64 Portfolio & Social Doodle Components + Live Doodle Size Slider (1,400 Total Across 53 Categories)**:
+  - Added 3 lazy-loaded packs in `src/library/packs-portfolio/`: **Social Brand Doodles** (`doodle-social`, 24 large WhatsApp/Facebook/Instagram/GitHub/LinkedIn/etc. SVGs), **Hero & Story Doodles** (`doodle-hero`, 20 oversized centerpiece sketches), and **Portfolio Components** (`portfolio-blocks`, 20 drop-in personal site widgets).
+  - Enlarged all 320 existing doodles (`132px` squares / `280px` wide dividers) in `doodle-shared.tsx`, added a live **Doodle Size (`48px–300px`)** slider in `component-profiles.ts`, grouped them under **Portfolio & Social** in the sidebar, and verified `1,400/1,400` unique signatures and `424/424` lazy exports in `tests/unit/library.test.ts`.
 - **120 Lazy-Loaded Aceternity, Kokonut, Cult UI & Motion Primitives Components (1,336 Total Across 50 Categories)**:
   - Added 4 new code-split categories in `src/library/packs-extra/`: **Atmospheric Shaders** (`shader-bgs`, 30 full-bleed animated backgrounds), **AI & Agent UI** (`ai-ui`, 30), **Halo & App Widgets** (`halo-widgets`, 30), and **Motion Primitives** (`motion-blocks`, 30).
   - Placed `shader-bgs` under **Backgrounds & Patterns** in the sidebar with full-bleed `data-fx-stage-mode="fill"` presentation across Docs Workbench and Grid View.

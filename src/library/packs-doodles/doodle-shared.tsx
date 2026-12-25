@@ -33,7 +33,6 @@ function dashForStyle(style: string): string | undefined {
 
 export function createDoodleComponent(spec: DoodleSpec): ComponentType<ComponentPreviewProps> {
   const viewBox = spec.viewBox ?? (spec.wide ? "0 0 180 48" : "0 0 80 80");
-  const wClass = spec.wide ? "w-44 h-12" : "w-16 h-16";
 
   function DoodlePreview({ config, compact }: ComponentPreviewProps) {
     const [replay, setReplay] = useState(0);
@@ -50,6 +49,12 @@ export function createDoodleComponent(spec: DoodleSpec): ComponentType<Component
     const paused = config.paused === true;
     const showLabel = config.showLabel === true && !compact;
     const caption = readStr(config, "caption", spec.name);
+    const customSize = readNum(config, "doodleSize", spec.wide ? 280 : 128);
+    const svgStyle: CSSProperties | undefined = compact
+      ? undefined
+      : spec.wide
+        ? { width: `${Math.round(customSize)}px`, height: `${Math.round(customSize * 0.28)}px` }
+        : { width: `${Math.round(customSize)}px`, height: `${Math.round(customSize)}px` };
 
     const dash = dashForStyle(strokeStyle);
     const durMs = Math.round(baseDur / speed);
@@ -95,8 +100,12 @@ export function createDoodleComponent(spec: DoodleSpec): ComponentType<Component
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeDasharray={dash}
+          style={svgStyle}
           aria-hidden="true"
-          className={cn("vx-doodle-svg block", compact && !spec.wide ? "h-12 w-12" : wClass)}
+          className={cn(
+            "vx-doodle-svg block max-w-full",
+            compact && (spec.wide ? "h-14 w-52" : "h-24 w-24"),
+          )}
         >
           {spec.body.map((prim, idx) => {
             const kind = prim[0];

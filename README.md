@@ -5,12 +5,12 @@
 <h1 align="center">Vexel UI</h1>
 
 <p align="center">
-  <strong>1,336 distinct, GPU-composited animated UI components, full-bleed shaders, and hand-drawn SVG doodles across 50 categories — paired with lazy-loaded packs, a live docs workbench, global Theme Studio, and deterministic Canvas 2D background studio.</strong>
+  <strong>1,400 distinct, GPU-composited animated UI components, full-bleed shaders, portfolio blocks, and large hand-drawn SVG doodles across 53 categories.</strong>
 </p>
 
 <p align="center">
-  <img alt="Components" src="https://img.shields.io/badge/components-1%2C336%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
-  <img alt="Categories" src="https://img.shields.io/badge/categories-50-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Components" src="https://img.shields.io/badge/components-1%2C400%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Categories" src="https://img.shields.io/badge/categories-53-8fa2ff?style=flat-square&labelColor=0e0f14" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="React" src="https://img.shields.io/badge/React-19.3-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-52c48c?style=flat-square&labelColor=0e0f14" />
@@ -45,7 +45,7 @@
 
 ---
 
-## Component Catalog (1,336 Unique Across 50 Categories)
+## Component Catalog (1,400 Unique Across 53 Categories)
 
 | Category | Count | Highlights |
 | --- | ---: | --- |
@@ -99,7 +99,10 @@
 | **AI & Agent UI** *(lazy)* | 30 | Prompt Composer, Tool Call, Approval Gate, Reasoning Trace, Voice Wave, Cost Strip |
 | **Halo & App Widgets** *(lazy)* | 30 | Activity Rings, Boarding Pass, Receipt Slip, Slide-to-Confirm, Dynamic Island, Seat Map |
 | **Motion Primitives** *(lazy)* | 30 | Morphing Dialog, Border Trail, Transition Panel, Progressive Blur, Comet Card, Gooey Pill |
-| **Total** | **1,336** | **50 categories · 0 color clones** |
+| **Social Brand Doodles** *(lazy)* | 24 | Large WhatsApp, Facebook, Instagram, LinkedIn, GitHub, X, YouTube, Discord, Figma, Gmail |
+| **Hero & Story Doodles** *(lazy)* | 20 | Hire Me Arrow, Available Stamp, Cursive Signature, Dev Desk Scene, Taped Polaroid, Banner |
+| **Portfolio Components** *(lazy)* | 20 | Copy Email Card, Social Dock, Case Card, Beam Timeline, Heatmap, CV Button, Command Bar |
+| **Total** | **1,400** | **53 categories · 0 color clones** |
 
 ---
 

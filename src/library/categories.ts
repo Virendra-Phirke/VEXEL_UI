@@ -301,4 +301,22 @@ export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
     shortName: "Primitives+",
     description: "Morphing dialogs, border trails, progressive blurs, dynamic toolbars, and elastic reveals.",
   },
+  {
+    id: "doodle-social",
+    name: "Social Brand Doodles",
+    shortName: "Social Art",
+    description: "Large animated hand-drawn WhatsApp, Facebook, Instagram, GitHub, LinkedIn, and contact doodles.",
+  },
+  {
+    id: "doodle-hero",
+    name: "Hero & Story Doodles",
+    shortName: "Story Art",
+    description: "Oversized centerpiece sketches — Hire Me arrows, rotating stamps, signatures, and desk scenes.",
+  },
+  {
+    id: "portfolio-blocks",
+    name: "Portfolio Components",
+    shortName: "Portfolio",
+    description: "Drop-in personal site blocks — contact cards, social docks, timelines, heatmaps, and CV buttons.",
+  },
 ];
