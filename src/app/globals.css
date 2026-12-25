@@ -704,6 +704,28 @@ html[data-motion="reduced"] .vx-splash-curtain {
 html[data-motion="reduced"] .vx-backdrop-in,
 html[data-motion="reduced"] .vx-drawer-in-right,
 html[data-motion="reduced"] .vx-drawer-in-left,
-html[data-motion="reduced"] .vx-dialog-in {
+html[data-motion="reduced"] .vx-dialog-in,
+html[data-motion="reduced"] .vx-stage-swap {
   animation: none !important;
+}
+
+@keyframes vx-stage-swap {
+  from {
+    opacity: 0.45;
+    transform: scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.vx-stage-swap {
+  animation: vx-stage-swap 240ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-stage-swap {
+    animation: none !important;
+  }
 }

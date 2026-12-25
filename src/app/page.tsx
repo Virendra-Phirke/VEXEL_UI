@@ -14,10 +14,14 @@ import {
 } from "@/features/library/landing-sections";
 import { ALL_COMPONENT_META } from "@/library/catalog-meta";
 import { LIBRARY_CATEGORIES } from "@/library/categories";
+import { ALGORITHM_LIST } from "@/engine/registry";
+import { STUDIO_PRESETS } from "@/features/presets/catalog";
 
 export default function HomePage() {
   const componentCount = ALL_COMPONENT_META.length;
   const categoryCount = LIBRARY_CATEGORIES.length;
+  const engineCount = ALGORITHM_LIST.length;
+  const presetCount = STUDIO_PRESETS.length;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -36,7 +40,11 @@ export default function HomePage() {
 
         <LandingWorkbenchPreview />
 
-        <LandingWorkflowAndSurfaces componentCount={componentCount} />
+        <LandingWorkflowAndSurfaces
+          componentCount={componentCount}
+          engineCount={engineCount}
+          presetCount={presetCount}
+        />
 
         <LandingFaqSection componentCount={componentCount} />
 

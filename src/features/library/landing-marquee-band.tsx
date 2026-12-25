@@ -6,51 +6,74 @@ import { ViewportStage } from "@/components/viewport-stage";
 
 interface SpecimenItem {
   readonly slug: string;
+  readonly href?: string;
   readonly name: string;
   readonly render: () => ReactNode;
 }
 
-// Pure lightweight inline specimens so `/` skips downloading all 50 library packs.
+// Lightweight inline specimens so `/` renders 12 rich diverse previews without downloading 59 packs.
 const ROW_ONE: readonly SpecimenItem[] = [
+  {
+    slug: "aurora-bg",
+    href: "/studio?preset=velvet-aurora",
+    name: "Aurora Mesh BG",
+    render: () => (
+      <span
+        style={{
+          background:
+            "radial-gradient(circle at 25% 30%, rgba(143,162,255,0.65), transparent 58%), radial-gradient(circle at 75% 70%, rgba(52,211,153,0.5), transparent 58%), radial-gradient(circle at 60% 25%, rgba(244,114,182,0.45), transparent 55%)",
+        }}
+        className="block h-22 w-44 rounded-xl border border-border-strong/50"
+      />
+    ),
+  },
   {
     slug: "border-beam-button",
     name: "Border Beam",
     render: () => (
-      <span className="relative inline-flex items-center overflow-hidden rounded-full border border-signal/60 bg-surface-elevated px-5 py-2 text-xs font-medium text-foreground">
-        <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-signal to-transparent" />
+      <span className="relative inline-flex items-center overflow-hidden rounded-full border border-signal/60 bg-surface-elevated px-5 py-2.5 text-xs font-medium text-foreground shadow-lg">
+        <span
+          style={{ animation: "vx-next-beam-flow 2200ms linear infinite" }}
+          className="vx-next-anim pointer-events-none absolute inset-x-0 top-0 h-px w-20 bg-gradient-to-r from-transparent via-signal to-transparent"
+        />
         Border Beam
       </span>
     ),
   },
   {
-    slug: "spring-switch",
-    name: "Spring Switch",
+    slug: "prism-reticle-loader",
+    name: "Prism Reticle Loader",
     render: () => (
-      <span className="inline-flex h-7 w-12 items-center rounded-full bg-signal p-1">
-        <span className="ml-auto h-5 w-5 rounded-full bg-stage shadow-xs" />
+      <span className="relative flex h-14 w-14 items-center justify-center">
+        <span className="vx-loader-ring-outer absolute inset-0 rounded-full border border-dashed border-border-strong" />
+        <span className="vx-loader-arc absolute inset-1 rounded-full" />
+        <span className="vx-loader-core h-2.5 w-2.5 rotate-45 rounded-[2px] border border-signal bg-foreground" />
       </span>
+    ),
+  },
+  {
+    slug: "starfield-warp",
+    href: "/studio?preset=hyperspace-cobalt",
+    name: "Starfield Warp BG",
+    render: () => (
+      <svg viewBox="0 0 160 80" className="h-20 w-40 rounded-lg bg-[#05060b]" fill="none" aria-hidden="true">
+        <line x1="80" y1="40" x2="20" y2="12" stroke="#8fa2ff" strokeWidth="1.4" strokeLinecap="round" />
+        <line x1="80" y1="40" x2="146" y2="16" stroke="#c4a7ff" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="80" y1="40" x2="18" y2="66" stroke="#38bdf8" strokeWidth="1.3" strokeLinecap="round" />
+        <line x1="80" y1="40" x2="148" y2="68" stroke="#f8fafc" strokeWidth="1.2" strokeLinecap="round" />
+        <line x1="80" y1="40" x2="80" y2="4" stroke="#93c5fd" strokeWidth="1.1" strokeLinecap="round" />
+        <line x1="80" y1="40" x2="118" y2="74" stroke="#8fa2ff" strokeWidth="1.2" strokeLinecap="round" />
+        <circle cx="80" cy="40" r="2.5" fill="#f8fafc" />
+      </svg>
     ),
   },
   {
     slug: "radial-knob-dial",
     name: "Radial Knob",
     render: () => (
-      <span className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-border-strong bg-stage">
+      <span className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-border-strong bg-stage shadow-inner">
         <span className="h-5 w-0.5 -translate-y-2 rotate-45 rounded-full bg-signal" />
       </span>
-    ),
-  },
-  {
-    slug: "pulse-dot-grid",
-    name: "Pulse Dot Grid",
-    render: () => (
-      <span
-        style={{
-          backgroundImage: "radial-gradient(var(--signal) 1.5px, transparent 1.5px)",
-          backgroundSize: "12px 12px",
-        }}
-        className="block h-20 w-40 rounded-lg opacity-80"
-      />
     ),
   },
   {
@@ -66,12 +89,26 @@ const ROW_ONE: readonly SpecimenItem[] = [
 
 const ROW_TWO: readonly SpecimenItem[] = [
   {
+    slug: "circuit-traces",
+    href: "/studio?preset=jade-microchip",
+    name: "Circuit Board BG",
+    render: () => (
+      <svg viewBox="0 0 160 80" className="h-20 w-40 rounded-lg bg-[#050b09]" fill="none" aria-hidden="true">
+        <path d="M12 20 H54 L70 36 H112 L134 18 H150" stroke="#34d399" strokeOpacity="0.45" strokeWidth="1.6" />
+        <path d="M22 60 H62 L80 42 H126 L146 62" stroke="#2dd4bf" strokeOpacity="0.65" strokeWidth="1.6" />
+        <circle cx="54" cy="20" r="3" fill="#34d399" />
+        <circle cx="112" cy="36" r="3" fill="#60a5fa" />
+        <circle cx="80" cy="42" r="3.5" fill="#ecfdf5" />
+      </svg>
+    ),
+  },
+  {
     slug: "code-diff-hunk",
     name: "Diff Hunk",
     render: () => (
       <span className="block w-44 overflow-hidden rounded-md border border-border-strong bg-stage font-mono text-[9px]">
-        <span className="block bg-danger/12 px-2.5 py-1 text-danger">- return null;</span>
-        <span className="block bg-success/12 px-2.5 py-1 text-success">+ return &lt;Stage /&gt;;</span>
+        <span className="block bg-danger/12 px-2.5 py-1 text-danger">- transition: all;</span>
+        <span className="block bg-success/12 px-2.5 py-1 text-success">+ transform: scaleX(1);</span>
       </span>
     ),
   },
@@ -81,32 +118,29 @@ const ROW_TWO: readonly SpecimenItem[] = [
     render: () => (
       <svg viewBox="0 0 80 64" className="h-14 w-20" fill="none" aria-hidden="true">
         <polygon points="40,6 70,26 58,58 22,58 10,26" stroke="var(--border-strong)" strokeWidth="1" />
-        <polygon points="40,14 60,30 52,50 28,48 20,28" stroke="var(--signal)" fill="var(--signal)" fillOpacity="0.18" strokeWidth="1.5" />
+        <polygon points="40,14 60,30 52,50 28,48 20,28" stroke="var(--signal)" fill="var(--signal)" fillOpacity="0.2" strokeWidth="1.5" />
       </svg>
     ),
   },
   {
-    slug: "sb-heatmap-gradient",
-    name: "Heatmap Shader",
+    slug: "silk-lissajous",
+    href: "/studio?preset=iris-spirograph",
+    name: "Silk Spirograph BG",
     render: () => (
-      <span
-        style={{
-          background:
-            "radial-gradient(circle at 28% 35%, rgba(245,158,11,0.55), transparent 62%), radial-gradient(circle at 72% 65%, rgba(240,100,100,0.48), transparent 62%)",
-        }}
-        className="block h-20 w-40 rounded-lg"
-      />
+      <svg viewBox="0 0 120 70" className="h-18 w-32" fill="none" aria-hidden="true">
+        <ellipse cx="60" cy="35" rx="44" ry="18" stroke="#c4a7ff" strokeWidth="1.2" transform="rotate(-18 60 35)" />
+        <ellipse cx="60" cy="35" rx="44" ry="18" stroke="#38bdf8" strokeWidth="1.2" transform="rotate(18 60 35)" />
+        <ellipse cx="60" cy="35" rx="44" ry="18" stroke="#f472b6" strokeWidth="1" transform="rotate(52 60 35)" />
+      </svg>
     ),
   },
   {
-    slug: "doodle-nat-monstera-leaf",
-    name: "Monstera Doodle",
+    slug: "ds-whatsapp-chat",
+    name: "WhatsApp Doodle",
     render: () => (
-      <svg viewBox="0 0 80 80" className="h-14 w-14" fill="none" stroke="var(--success)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M40 62 C18 56, 14 28, 36 14 C48 8, 66 20, 62 42 C60 54, 50 60, 40 62 Z" />
-        <line x1="40" y1="14" x2="40" y2="70" />
-        <line x1="40" y1="30" x2="26" y2="24" />
-        <line x1="40" y1="42" x2="56" y2="36" />
+      <svg viewBox="0 0 80 80" className="h-14 w-14" fill="none" stroke="#34d399" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M40 12 C24 12, 12 24, 12 39 C12 45, 14 51, 18 55 L14 68 L28 63 C32 65, 36 66, 40 66 C56 66, 68 54, 68 39 C68 24, 56 12, 40 12 Z" />
+        <path d="M30 30 C28 34, 31 44, 39 50 C44 53, 49 52, 51 48 L47 44 L43 46 C39 44, 35 40, 34 36 L36 33 Z" />
       </svg>
     ),
   },
@@ -142,14 +176,14 @@ function MarqueeStrip({
       />
       <div
         style={{
-          animation: `${reverse ? "fx-marquee-x-rev" : "fx-marquee-x"} ${reverse ? "46s" : "40s"} linear infinite`,
+          animation: `${reverse ? "fx-marquee-x-rev" : "fx-marquee-x"} ${reverse ? "50s" : "44s"} linear infinite`,
         }}
         className="fx-marquee-track flex w-max gap-5"
       >
         {doubled.map((item, idx) => (
           <Link
             key={`${item.slug}-${idx}`}
-            href={`/components/${item.slug}`}
+            href={item.href ?? `/components/${item.slug}`}
             aria-label={item.name}
             className="group relative flex h-36 w-60 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/80 bg-surface/65 transition-[border-color,transform] duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-border-strong"
           >

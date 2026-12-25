@@ -43,26 +43,30 @@ export function LandingMetricsStrip({
       aria-label="Library overview"
       className="mx-auto max-w-[1160px] border-t border-border px-5 py-14 md:px-10 md:py-16"
     >
-      <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-        {metrics.map((item, idx) => (
-          <ScrollReveal key={item.label} variant="rise" delayMs={idx * 45}>
-            <div className="space-y-1 text-center md:text-left">
-              <p className="font-serif text-4xl font-normal tracking-[-0.025em] text-foreground tabular-nums md:text-5xl">
-                {item.value}
-              </p>
-              <p className="text-xs text-muted-foreground">{item.label}</p>
-            </div>
-          </ScrollReveal>
-        ))}
-      </div>
+        <div className="grid grid-cols-2 gap-y-8 md:grid-cols-4 md:divide-x md:divide-border">
+          {metrics.map((item, idx) => (
+            <ScrollReveal key={item.label} variant="rise" delayMs={idx * 45}>
+              <div className="space-y-1.5 text-center md:px-6 md:first:pl-0 md:last:pr-0 md:text-left">
+                <p className="font-serif text-4xl font-normal tracking-[-0.025em] text-foreground tabular-nums md:text-5xl">
+                  {item.value}
+                </p>
+                <p className="text-xs text-muted-foreground">{item.label}</p>
+              </div>
+            </ScrollReveal>
+          ))}
+        </div>
     </section>
   );
 }
 
 export function LandingWorkflowAndSurfaces({
   componentCount,
+  engineCount,
+  presetCount,
 }: {
   componentCount: number;
+  engineCount: number;
+  presetCount: number;
 }) {
   return (
     <>
@@ -126,7 +130,7 @@ export function LandingWorkflowAndSurfaces({
         <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-3">
           <Link
             href="/components"
-            className="group flex flex-col justify-between gap-8 bg-surface p-7 transition-colors duration-200 hover:bg-surface-elevated"
+            className="group flex flex-col justify-between gap-8 bg-surface p-8 transition-colors duration-200 hover:bg-surface-elevated"
           >
             <div className="space-y-3">
               <Layers className="h-5 w-5 text-signal" aria-hidden="true" />
@@ -146,7 +150,7 @@ export function LandingWorkflowAndSurfaces({
 
           <Link
             href="/components?view=grid&category=shader-bgs"
-            className="group flex flex-col justify-between gap-8 bg-surface p-7 transition-colors duration-200 hover:bg-surface-elevated"
+            className="group flex flex-col justify-between gap-8 bg-surface p-8 transition-colors duration-200 hover:bg-surface-elevated"
           >
             <div className="space-y-3">
               <Palette className="h-5 w-5 text-signal" aria-hidden="true" />
@@ -166,7 +170,7 @@ export function LandingWorkflowAndSurfaces({
 
           <Link
             href="/studio"
-            className="group flex flex-col justify-between gap-8 bg-surface p-7 transition-colors duration-200 hover:bg-surface-elevated"
+            className="group flex flex-col justify-between gap-8 bg-surface p-8 transition-colors duration-200 hover:bg-surface-elevated"
           >
             <div className="space-y-3">
               <Sparkles className="h-5 w-5 text-signal" aria-hidden="true" />
@@ -174,8 +178,9 @@ export function LandingWorkflowAndSurfaces({
                 BG Studio
               </h3>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Generate deterministic Flow Field, Particle, and Wave Canvas 2D
-                backgrounds. Export PNGs or copy standalone React, JS, or HTML.
+                Generate deterministic backgrounds across {engineCount} Canvas 2D
+                engines &amp; {presetCount} curated presets. Export PNGs or copy
+                standalone React, JS, HTML, or JSON.
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground transition-colors group-hover:text-signal">
@@ -198,7 +203,7 @@ export function LandingFaqSection({
   const faqs = [
     {
       q: "Are there repeated color clones inflating the component count?",
-      a: `No. Every single one of the ${componentCount.toLocaleString()} components (including 320 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 360 lazy-loaded primitives) has its own distinct structure, artwork, or interaction.`,
+      a: `No. Every single one of the ${componentCount.toLocaleString()} components (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 463 lazy-loaded primitives) has its own distinct structure, artwork, or interaction.`,
     },
     {
       q: "Do I need to install a Vexel UI npm package?",

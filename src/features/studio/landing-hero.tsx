@@ -113,8 +113,8 @@ export function LandingHero({ componentCount }: LandingHeroProps) {
         aria-hidden="true"
         className={
           mode === "light"
-            ? "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(255,255,255,0.28)_0%,rgba(244,241,234,0.68)_52%,var(--background)_100%)]"
-            : "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(143,162,255,0.12)_0%,rgba(6,6,8,0.62)_48%,rgba(6,6,8,0.94)_100%)]"
+            ? "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(255,255,255,0.22)_0%,rgba(244,241,234,0.62)_54%,var(--background)_100%)]"
+            : "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(143,162,255,0.14)_0%,rgba(6,6,8,0.52)_50%,rgba(6,6,8,0.92)_100%)]"
         }
       />
       <div
@@ -124,7 +124,7 @@ export function LandingHero({ componentCount }: LandingHeroProps) {
 
       {/* Focused, serene editorial centerpiece */}
       <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
-        <h1 className="flux-enter font-serif text-[clamp(3.3rem,8.8vw,6.2rem)] leading-[0.94] font-normal tracking-[-0.03em] text-foreground [text-wrap:balance]">
+        <h1 className="flux-enter font-serif text-[clamp(3.3rem,8.8vw,6rem)] leading-[0.92] font-normal tracking-[-0.032em] text-foreground [text-wrap:balance]">
           Crafted motion,{" "}
           <em className="italic text-foreground/88">effortless by default.</em>
         </h1>
@@ -137,7 +137,7 @@ export function LandingHero({ componentCount }: LandingHeroProps) {
         <div className="flux-enter flux-enter-delay-2 mt-9">
           <Link
             href="/components"
-            className="group flux-press inline-flex items-center gap-2.5 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-stage shadow-[0_12px_40px_rgba(0,0,0,0.4)] transition-[background-color,transform] duration-200 ease-[var(--ease-out)] hover:bg-signal"
+            className="group flux-press inline-flex items-center gap-2.5 rounded-full bg-foreground px-7 py-3.5 text-sm font-medium text-stage transition-[background-color,transform] duration-200 ease-[var(--ease-out)] hover:bg-signal"
           >
             <span>Browse Components</span>
             <ArrowRight

@@ -122,14 +122,16 @@ export class RenderingScheduler {
     const maxH = this.config.canvas.height;
     const rect = this.canvas.getBoundingClientRect();
 
-    const targetW =
-      rect.width > 0
-        ? Math.min(maxW, Math.max(128, Math.round(rect.width * dpr)))
-        : maxW;
-    const targetH =
-      rect.height > 0
-        ? Math.min(maxH, Math.max(128, Math.round(rect.height * dpr)))
-        : maxH;
+    let targetW = maxW;
+    let targetH = maxH;
+    if (rect.width > 0 && rect.height > 0) {
+      const rawW = rect.width * dpr;
+      const rawH = rect.height * dpr;
+      // Scale uniformly when clamping to maxW/maxH so shapes never stretch horizontally or vertically.
+      const scale = Math.min(1, maxW / rawW, maxH / rawH);
+      targetW = Math.max(128, Math.round(rawW * scale));
+      targetH = Math.max(128, Math.round(rawH * scale));
+    }
 
     this.width = targetW;
     this.height = targetH;
