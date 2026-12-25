@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Added automated contrast & dark-only trap regression test in `tests/unit/library.test.ts`.
 
 ### Added
+- **240 Lazy-Loaded Magic UI, React Bits & Animate UI Inspired Components (1,216 Total Across 46 Categories)**:
+  - Added 8 new code-split categories (`magic-text`, `magic-surfaces`, `magic-cards`, `magic-mockups`, `animate-primitives`, `animate-numbers`, `reactbits-motion`, `reactbits-media`) with 30 distinct modified components each in `src/library/packs-next/`.
+  - Wired per-category `React.lazy` dynamic imports with promise caching and `<Suspense>` fallbacks inside `src/library/registry.ts` so the initial `/components` bundle avoids downloading packs until viewed.
+  - Added composite-only `vx-next-*` keyframes in `src/library/runtime.css`, pure metadata in `src/library/packs-next-meta.ts`, distinct theme/config profiles in `src/library/component-profiles.ts`, and expanded `tests/unit/library.test.ts` to assert `1,216/1,216` unique default signatures and full AST/`transition-all`/contrast/lazy-export integrity across all 46 packs.
 - **320 Unique Hand-Drawn SVG Doodle Components (976 Total Across 38 Categories)**:
   - Added 8 new doodle categories (`doodle-arrows`, `doodle-shapes`, `doodle-annotations`, `doodle-icons`, `doodle-nature`, `doodle-expressions`, `doodle-tech`, `doodle-dividers`) with **40 bespoke SVG artworks each** (320 zero-clone doodles) in `src/library/packs-doodles/`.
   - Created `src/library/packs-doodles/doodle-shared.tsx` with theme-adaptive strokes, click-to-redraw stroke animation, and live controls (`strokeWidth`, `strokeStyle`, `fillMode`, `doodleMotion`, `rotation`, `flipX`, `secondaryColor`, `glowStrength`, `speed`, `showLabel`, `caption`, `paused`).

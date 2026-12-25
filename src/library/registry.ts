@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { createElement, lazy, Suspense, type ComponentType } from "react";
 import type { CategoryId, ComponentPreviewProps, LibraryComponentDef } from "@/library/types";
 import {
   ALL_COMPONENT_META,
@@ -88,12 +88,61 @@ const ALL_PREVIEWS: Record<string, ComponentType<ComponentPreviewProps>> = {
   ...DOODLE_DIVIDER_PREVIEWS,
 };
 
+type PackLoader = () => Promise<Record<string, ComponentType<ComponentPreviewProps>>>;
+
+const LAZY_PACK_LOADERS: Partial<Record<CategoryId, PackLoader>> = {
+  "magic-text": () => import("@/library/packs-next/magic-text").then((m) => m.MAGIC_TEXT_PREVIEWS),
+  "magic-surfaces": () => import("@/library/packs-next/magic-surfaces").then((m) => m.MAGIC_SURFACE_PREVIEWS),
+  "magic-cards": () => import("@/library/packs-next/magic-cards").then((m) => m.MAGIC_CARD_PREVIEWS),
+  "magic-mockups": () => import("@/library/packs-next/magic-mockups").then((m) => m.MAGIC_MOCKUP_PREVIEWS),
+  "animate-primitives": () => import("@/library/packs-next/animate-primitives").then((m) => m.ANIMATE_PRIMITIVE_PREVIEWS),
+  "animate-numbers": () => import("@/library/packs-next/animate-numbers").then((m) => m.ANIMATE_NUMBER_PREVIEWS),
+  "reactbits-motion": () => import("@/library/packs-next/reactbits-motion").then((m) => m.REACTBITS_MOTION_PREVIEWS),
+  "reactbits-media": () => import("@/library/packs-next/reactbits-media").then((m) => m.REACTBITS_MEDIA_PREVIEWS),
+};
+
+// Cache each dynamic pack promise once so switching inside a category triggers zero extra requests.
+const PACK_PROMISE_CACHE = new Map<CategoryId, Promise<Record<string, ComponentType<ComponentPreviewProps>>>>();
+
+function createLazyPreview(category: CategoryId, slug: string): ComponentType<ComponentPreviewProps> {
+  const loader = LAZY_PACK_LOADERS[category];
+  if (!loader) {
+    throw new Error(`Missing preview component for slug: ${slug}`);
+  }
+  const LazyComp = lazy(async () => {
+    let pending = PACK_PROMISE_CACHE.get(category);
+    if (!pending) {
+      pending = loader();
+      PACK_PROMISE_CACHE.set(category, pending);
+    }
+    const map = await pending;
+    const Comp = map[slug];
+    if (!Comp) {
+      throw new Error(`Lazy pack "${category}" missing export for slug: ${slug}`);
+    }
+    return { default: Comp };
+  });
+
+  function LazyPreviewWrapper(props: ComponentPreviewProps) {
+    return createElement(
+      Suspense,
+      {
+        fallback: createElement("span", {
+          "aria-hidden": true,
+          className: "inline-block h-10 w-24 animate-pulse rounded-md bg-border/60",
+        }),
+      },
+      createElement(LazyComp, props),
+    );
+  }
+  LazyPreviewWrapper.displayName = `Lazy(${slug})`;
+  return LazyPreviewWrapper;
+}
+
 export const ALL_LIBRARY_COMPONENTS: readonly LibraryComponentDef[] =
   ALL_COMPONENT_META.map((meta) => {
-    const preview = ALL_PREVIEWS[meta.slug];
-    if (!preview) {
-      throw new Error(`Missing preview component for slug: ${meta.slug}`);
-    }
+    const eager = ALL_PREVIEWS[meta.slug];
+    const preview = eager ?? createLazyPreview(meta.category, meta.slug);
     return { ...meta, preview };
   });
 

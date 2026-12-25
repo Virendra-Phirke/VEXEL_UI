@@ -64,6 +64,21 @@ function pickPaletteForComponent(slug: string, category: CategoryId, hash: numbe
   if (/prism|foil|holo|morph|blob|graphql|hue|sat|gradient|blend|conic|iris|helix|origami|ribbon|sparkle|welcome|aurora|chroma|glitch/.test(s)) {
     return PALETTES.iris[hash % PALETTES.iris.length]!;
   }
+  if (category === "magic-text" || category === "reactbits-motion") {
+    return PALETTES.iris[hash % PALETTES.iris.length]!;
+  }
+  if (category === "magic-surfaces" || category === "animate-numbers") {
+    return PALETTES.emerald[hash % PALETTES.emerald.length]!;
+  }
+  if (category === "magic-cards" || category === "reactbits-media") {
+    return PALETTES.cobalt[hash % PALETTES.cobalt.length]!;
+  }
+  if (category === "magic-mockups") {
+    return PALETTES.slate[hash % PALETTES.slate.length]!;
+  }
+  if (category === "animate-primitives") {
+    return PALETTES.amber[hash % PALETTES.amber.length]!;
+  }
   if (category === "doodle-nature" || category === "doodle-dividers") {
     return PALETTES.emerald[hash % PALETTES.emerald.length]!;
   }
@@ -922,6 +937,61 @@ function getCategoryExtraProfile(
         },
       };
     }
+
+    case "magic-text":
+    case "magic-surfaces":
+    case "magic-cards":
+    case "magic-mockups":
+    case "animate-primitives":
+    case "animate-numbers":
+    case "reactbits-motion":
+    case "reactbits-media": {
+      const h5 = hashSlug(`${item.slug}:next`);
+      const secPool = [
+        ...PALETTES.cobalt,
+        ...PALETTES.emerald,
+        ...PALETTES.amber,
+        ...PALETTES.coral,
+        ...PALETTES.iris,
+      ];
+      return {
+        controls: [
+          makeColor("secondaryColor", "Secondary Color"),
+          SPEED_FIELD,
+          makeSelect("elevation", "Surface Depth", ELEVATION_OPTIONS),
+          makeSelect("density", "Layout Density", DENSITY_OPTIONS),
+          makeSelect("fontVariant", "Typography", FONT_VARIANT_OPTIONS),
+          makeRange("glowStrength", "Ambient Glow", 0, 32, 4, "px"),
+          makeSelect("loopMode", "Loop Mode", LOOP_MODE_OPTIONS),
+          makeSelect("direction", "Motion Direction", [
+            { label: "Forward", value: "normal" },
+            { label: "Reverse", value: "reverse" },
+          ]),
+          BORDER_WIDTH_FIELD,
+          PAUSED_FIELD,
+        ],
+        defaults: {
+          secondaryColor: secPool[h5 % secPool.length]!,
+          speed: Number((0.65 + (h5 % 9) * 0.15).toFixed(2)),
+          elevation: (["flat", "soft", "deep"] as const)[h5 % 3]!,
+          density: (["compact", "normal", "roomy"] as const)[(h5 >>> 2) % 3]!,
+          fontVariant:
+            item.category === "animate-numbers"
+              ? "mono"
+              : item.category === "magic-text"
+                ? (["sans", "serif", "mono"] as const)[(h5 >>> 3) % 3]!
+                : "sans",
+          glowStrength: item.category === "magic-surfaces" || item.category === "magic-cards" ? (h5 % 4) * 4 : 0,
+          loopMode: item.category === "magic-surfaces" ? (["infinite", "alternate"] as const)[h5 % 2]! : "infinite",
+          direction: (h5 % 5) === 0 ? "reverse" : "normal",
+          borderWidth: 1,
+          radius: 4 + (h3 % 7) * 2,
+          duration: item.category === "magic-surfaces" ? 1100 + (h2 % 60) * 30 : 140 + (h2 % 50) * 15,
+          easing: baseEasing,
+          paused: false,
+        },
+      };
+    }
   }
 }
 
@@ -941,7 +1011,7 @@ export function enrichComponentConfig(item: RawComponentMeta): RawComponentMeta 
   const isUniformExtBoilerplate =
     (item.controls.length === 4 || item.controls.length === 0) &&
     item.defaults.accent === "#8fa2ff" &&
-    (item.defaults.duration === 220 || item.defaults.duration === 1400) &&
+    (item.defaults.duration === 220 || item.defaults.duration === 1400 || item.defaults.duration === 240) &&
     item.defaults.easing === "ease-out" &&
     item.defaults.radius === 8;
 

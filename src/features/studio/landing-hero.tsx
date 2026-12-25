@@ -125,7 +125,7 @@ export function LandingHero() {
         </h1>
 
         <p className="flux-enter flux-enter-delay-1 mt-6 max-w-lg text-[15px] leading-relaxed text-foreground/72 md:text-lg">
-          976 distinct, GPU-composited UI components and hand-drawn SVG doodles
+          1,216 distinct, GPU-composited UI components and hand-drawn SVG doodles
           ready to configure, theme, and copy straight into your project.
         </p>
 

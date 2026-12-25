@@ -38,7 +38,15 @@ export type CategoryId =
   | "doodle-nature"
   | "doodle-expressions"
   | "doodle-tech"
-  | "doodle-dividers";
+  | "doodle-dividers"
+  | "magic-text"
+  | "magic-surfaces"
+  | "magic-cards"
+  | "magic-mockups"
+  | "animate-primitives"
+  | "animate-numbers"
+  | "reactbits-motion"
+  | "reactbits-media";
 
 export type EasingId = "ease-out" | "spring" | "ease-in-out" | "linear";
 

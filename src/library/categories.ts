@@ -229,4 +229,52 @@ export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
     shortName: "Rules",
     description: "Sketchy wave lines, garlands, borders, stitching, and editorial flourishes.",
   },
+  {
+    id: "magic-text",
+    name: "Magic Text FX",
+    shortName: "Magic Text",
+    description: "Aurora headlines, kinetic proximity, decrypt reveals, flips, and comic strokes.",
+  },
+  {
+    id: "magic-surfaces",
+    name: "Patterns & Shaders",
+    shortName: "Patterns",
+    description: "Flickering SVG grids, meteors, orbits, contours, dither plates, and starfields.",
+  },
+  {
+    id: "magic-cards",
+    name: "Spatial & Holo Cards",
+    shortName: "Holo Cards",
+    description: "Spotlight borders, shine sweeps, glare planes, bounce stacks, and pixel reveals.",
+  },
+  {
+    id: "magic-mockups",
+    name: "Device & Window Frames",
+    shortName: "Mockups",
+    description: "Phone, tablet, browser, terminal, viewfinder, and app shell mockups.",
+  },
+  {
+    id: "animate-primitives",
+    name: "Animated Primitives",
+    shortName: "Primitives",
+    description: "Motion-enhanced accordions, comboboxes, menubars, sheets, OTPs, and wizards.",
+  },
+  {
+    id: "animate-numbers",
+    name: "Animated Numbers",
+    shortName: "Numbers",
+    description: "Sliding digits, split flaps, flip clocks, odometers, telemetry ticks, and timers.",
+  },
+  {
+    id: "reactbits-motion",
+    name: "Kinetic Interactions",
+    shortName: "Kinetic",
+    description: "Click sparks, scratch foils, magnifier lenses, bubbles, docks, and peel tags.",
+  },
+  {
+    id: "reactbits-media",
+    name: "Scroll & Layout Blocks",
+    shortName: "Blocks",
+    description: "Velocity marquees, compare curtains, masonry grids, beams, and story carousels.",
+  },
 ];

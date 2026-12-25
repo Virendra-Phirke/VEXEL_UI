@@ -6,7 +6,7 @@ This file is mandatory reading for every AI agent and engineer working in this r
 
 **Vexel UI** is a darkroom animated UI component library and generative Canvas 2D studio built with Next.js App Router, React, TypeScript (strict mode), Tailwind CSS v4, Zustand, Zod, Drizzle ORM, and Neon PostgreSQL.
 
-- **976 structurally distinct UI components & hand-drawn SVG doodles** across **38 categories** (`src/library/`).
+- **1,216 structurally distinct UI components & hand-drawn SVG doodles** across **46 categories** (`src/library/`, including 8 lazy-loaded packs).
 - **Animate-UI-style Docs Workbench** (`/components` and `/components/[slug]`) + paginated Grid View (`/components?view=grid`).
 - **Global Theme Studio** (`src/stores/theme-store.ts`, `src/components/theme-customizer.tsx`).
 - **Canvas 2D Background Studio** (`/studio` & `/presets`, framework-independent `src/engine/`).
@@ -30,7 +30,7 @@ This file is mandatory reading for every AI agent and engineer working in this r
 ## Architecture Map
 
 - `src/app/` — Next.js App Router pages, legal/docs routes, `sitemap.ts`, `robots.ts`, `not-found.tsx`, `error.tsx`, `loading.tsx`, and `/api/health`.
-- `src/library/` — 976 unique components across 38 categories (`packs/` core 18 categories + `packs-ext/` 12 categories + `packs-doodles/` 8 SVG doodle categories = 320 unique doodles), server-safe metadata (`catalog-meta.ts`, `extended-meta.ts`, `packs-ext-meta.ts`, `doodles-meta.ts`), `component-profiles.ts`, `codegen.ts`, and `runtime.css`.
+- `src/library/` — 1,216 unique components across 46 categories (`packs/` core 18 categories + `packs-ext/` 12 categories + `packs-doodles/` 8 SVG doodle categories = 320 unique doodles + `packs-next/` 8 lazy-loaded Magic UI / React Bits / Animate UI inspired categories = 240), server-safe metadata (`catalog-meta.ts`, `extended-meta.ts`, `packs-ext-meta.ts`, `doodles-meta.ts`, `packs-next-meta.ts`), `component-profiles.ts`, `codegen.ts`, and `runtime.css`.
 - `src/engine/` — Framework-independent Canvas 2D rendering engine (`flow-field`, `particles`, `waves`), PRNG, scheduler, PNG/JSON export, and standalone codegen.
 - `src/features/` — Feature modules (`library/`, `studio/`, `presets/`).
 - `src/components/` — Shared layout chrome (`site-header`, `site-footer`, `legal-page-shell`, `theme-customizer`, `viewport-stage`, `scroll-progress-rail`, `scroll-reveal`, `canvas-preview`).
