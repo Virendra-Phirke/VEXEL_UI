@@ -119,6 +119,25 @@ html[data-motion="reduced"] .vx-reveal {
 }
 
 /* Live per-component configuration overrides inside preview stages */
+.vx-config-scope[data-fx-stage-mode="fill"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vx-config-scope[data-fx-stage-mode="fill"] > * {
+  width: 100% !important;
+  height: 100% !important;
+  border-width: 0 !important;
+  border-radius: 0 !important;
+}
+
+.vx-config-scope[data-fx-stage-mode="fill"] > * > svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+
 .vx-config-scope[data-fx-user-paused="true"],
 .vx-config-scope[data-fx-user-paused="true"] * {
   animation-play-state: paused !important;

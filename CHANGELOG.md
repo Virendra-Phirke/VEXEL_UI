@@ -7,12 +7,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- **Full-Bleed Background Stage Presentation, Grouping & Persistent Sidebar Scroll**:
+  - Rendered all `backgrounds` and `magic-surfaces` components edge-to-edge inside the preview stage (`data-fx-stage-mode="fill"`, zero border/padding/radius) in both Docs Workbench (`component-docs-view.tsx`) and Grid View (`components-catalog.tsx`), keeping `live-canvas-portal` framed as a compact studio link card, and enlarged `SubtleAuroraSurface` glow for full-box coverage.
+  - Grouped sidebar navigation in `components-sidebar.tsx` under clear section headers (**Backgrounds & Patterns**, **UI Primitives**, **Extended App UI**, **Magic & Kinetic FX**, **Hand-Drawn Doodles**).
+  - Persisted sidebar expanded groups, search query, and exact `scrollTop` across route changes via module-level state + `useLayoutEffect` restoration so clicking deep items never collapses groups or jumps back to the top.
 - **Light/Dark Contrast & Theme Audit Fixes**:
   - Fixed invisible ivory-on-ivory text on `ArrowSlideButton` (and ~60 accent-filled pills/buttons/tabs/checkboxes/seats across 22 packs) in Light Mode by switching `bg-foreground text-stage` where appropriate and adding a WCAG luminance helper `contrastInk(hex)` in `src/library/packs/shared.tsx`.
   - Fixed hardcoded `#f2f0ec`, `#23232b`, `#26262f`, `#3f3f4a`, `#11131a`, `to-black`, `text-white`, and `rgba(242,240,236,...)` traps across `buttons`, `navigation`, `text`, `feedback`, `overlays`, `toggles`, `media-players`, `layout-shells`, `motion-fx`, `charts`, `tables`, `studio-canvas-stage`, `code-dialog`, `export-dialog`, and `catalog-meta.ts` defaults.
   - Deduplicated field definitions in `src/library/packs/shared.tsx` by re-exporting from `src/library/field-defs.ts` (Ponytail cleanup).
   - Improved active accent swatch rings (`ring-2 ring-signal/50`) and stage footer readout contrast (`opacity-75`).
   - Added automated contrast & dark-only trap regression test in `tests/unit/library.test.ts`.
+
+### Changed
+- **Live Site-Wide Interactive Theme & System Controls**:
+  - Wired `ThemeToggle` (`theme-toggle-morph`), `ThemeRippleBtn` (`rb-theme-ripple-btn`), `RadioCardGroup` (`anim-radio-cards`), `ThemeTonePicker` (`theme-tone-picker`), `SwatchMatrixPicker` (`swatch-matrix-picker`), `ShadeRampPicker` (`shade-ramp-picker`), `FontPairingPicker` (`font-pairing-picker`), `RadiusMorphSlider` (`radius-morph-slider`), and `ContrastRatioBar` (`contrast-ratio-bar`) directly to `useThemeStore` so interacting with them updates the live Vexel UI site (mode, preset, accent, heading font, corner radius, and high contrast) in real time and persists to `flux-ui:theme:v1`.
+  - Replaced `ring-white`/`text-black` in `SwatchMatrixPicker` and `ShadeRampPicker` with theme-adaptive `ring-foreground`/`contrastInk(hex)`.
+- **Larger Preview Stage & Inline Code Language Tabs** (`src/features/library/component-docs-view.tsx`):
+  - Enlarged default preview zoom (`1.75×` for compact/card/doodle components, `1.5×` for wide strips), expanded `ZOOM_STEPS` to `[1, 1.25, 1.5, 1.75, 2]`, and raised preview stage height to `min-h-[420px]`.
+  - Moved **React TSX / CSS / Props** tabs directly into the code panel header bar alongside the filename, line count, line-number toggle, download, and copy buttons instead of floating above the preview stage.
 
 ### Added
 - **240 Lazy-Loaded Magic UI, React Bits & Animate UI Inspired Components (1,216 Total Across 46 Categories)**:

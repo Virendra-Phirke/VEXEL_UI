@@ -4,6 +4,7 @@ import { useState, type ComponentType } from "react";
 import { Bell, BellOff, BellRing, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, FileCode, FileImage, FileText, Headphones, Mic, Repeat, Shield, Volume2 } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { contrastInk, readStr } from "@/library/packs/shared";
+import { useThemeStore, type FontPresetId } from "@/stores/theme-store";
 
 function MiniCalendarGrid({ config }: ComponentPreviewProps) {
   const [day, setDay] = useState(14);
@@ -156,27 +157,51 @@ function MonthWheelSwitcher({ config }: ComponentPreviewProps) {
 }
 
 function SwatchMatrixPicker() {
-  const [idx, setIdx] = useState(0);
-  const hexes = ["#8fa2ff", "#34d399", "#ea6a47", "#e0ad52", "#f472b6", "#f2f0ec"];
+  const signal = useThemeStore((s) => s.theme.signal);
+  const updateTheme = useThemeStore((s) => s.updateTheme);
+  const hexes = ["#8fa2ff", "#34d399", "#ea6a47", "#e0ad52", "#f472b6", "#2e4fbf"];
   return (
-    <div className="grid grid-cols-3 gap-2">
-      {hexes.map((hex, i) => (
-        <button key={hex} type="button" onClick={() => setIdx(i)} aria-label={`Color ${hex}`} style={{ backgroundColor: hex }} className={`flex h-6 w-6 items-center justify-center rounded-full border ${idx === i ? "border-white ring-2 ring-white/40" : "border-border-strong"}`}>
-          {idx === i && <Check className="h-3 w-3 text-black" aria-hidden="true" />}
-        </button>
-      ))}
+    <div role="group" aria-label="Apply site accent color" className="grid grid-cols-3 gap-2">
+      {hexes.map((hex) => {
+        const active = signal.toLowerCase() === hex.toLowerCase();
+        return (
+          <button
+            key={hex}
+            type="button"
+            onClick={() => updateTheme({ signal: hex })}
+            aria-label={`Apply site accent ${hex}`}
+            aria-pressed={active}
+            style={{ backgroundColor: hex }}
+            className={`flex h-6 w-6 items-center justify-center rounded-full border ${active ? "border-foreground ring-2 ring-signal/50" : "border-border-strong"}`}
+          >
+            {active && <Check style={{ color: contrastInk(hex) }} className="h-3 w-3" aria-hidden="true" />}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
 function ShadeRampPicker() {
-  const [idx, setIdx] = useState(3);
+  const signal = useThemeStore((s) => s.theme.signal);
+  const updateTheme = useThemeStore((s) => s.updateTheme);
   const ramp = ["#161b2e", "#2b365e", "#4b61b5", "#8fa2ff", "#cfd8ff"];
   return (
-    <div className="flex overflow-hidden rounded-full border border-border-strong">
-      {ramp.map((hex, i) => (
-        <button key={hex} type="button" onClick={() => setIdx(i)} aria-label={`Shade ${i + 1}`} style={{ backgroundColor: hex }} className={`h-7 w-7 transition-transform ${idx === i ? "scale-y-110 ring-1 ring-inset ring-white" : ""}`} />
-      ))}
+    <div role="group" aria-label="Apply site accent shade" className="flex overflow-hidden rounded-full border border-border-strong">
+      {ramp.map((hex, i) => {
+        const active = signal.toLowerCase() === hex.toLowerCase();
+        return (
+          <button
+            key={hex}
+            type="button"
+            onClick={() => updateTheme({ signal: hex })}
+            aria-label={`Apply accent shade ${i + 1}`}
+            aria-pressed={active}
+            style={{ backgroundColor: hex }}
+            className={`h-7 w-7 transition-transform ${active ? "scale-y-110 ring-1 ring-inset ring-foreground" : ""}`}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -200,21 +225,32 @@ function GradientAnglePicker({ config }: ComponentPreviewProps) {
 }
 
 function FontPairingPicker({ config }: ComponentPreviewProps) {
-  const [idx, setIdx] = useState(0);
+  const fontPreset = useThemeStore((s) => s.theme.fontPreset);
+  const updateTheme = useThemeStore((s) => s.updateTheme);
   const accent = readStr(config, "accent", "#8fa2ff");
-  const styles = [
-    ["Serif", "font-serif text-lg"],
-    ["Sans", "font-sans text-sm font-medium"],
-    ["Mono", "font-mono text-xs"],
-  ] as const;
+  const styles: readonly { id: FontPresetId; label: string; cls: string }[] = [
+    { id: "editorial", label: "Serif", cls: "font-serif text-lg" },
+    { id: "sans", label: "Sans", cls: "font-sans text-sm font-medium" },
+    { id: "mono", label: "Mono", cls: "font-mono text-xs" },
+  ];
   return (
-    <div className="flex gap-1.5">
-      {styles.map(([label, cls], i) => (
-        <button key={label} type="button" onClick={() => setIdx(i)} style={{ borderColor: idx === i ? accent : "var(--border-strong)" }} className="flex h-12 w-12 flex-col items-center justify-center rounded-md border bg-stage">
-          <span className={`text-foreground ${cls}`}>Aa</span>
-          <span className="font-mono text-[7px] text-muted-foreground uppercase">{label}</span>
-        </button>
-      ))}
+    <div role="group" aria-label="Switch site heading font" className="flex gap-1.5">
+      {styles.map((s) => {
+        const active = fontPreset === s.id;
+        return (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => updateTheme({ fontPreset: s.id })}
+            style={{ borderColor: active ? accent : "var(--border-strong)" }}
+            className="flex h-12 w-12 flex-col items-center justify-center rounded-md border bg-stage"
+          >
+            <span className={`text-foreground ${s.cls}`}>Aa</span>
+            <span className="font-mono text-[7px] text-muted-foreground uppercase">{s.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -614,17 +650,32 @@ function AlignmentAnchorPicker({ config }: ComponentPreviewProps) {
 }
 
 function ThemeTonePicker({ config }: ComponentPreviewProps) {
-  const [idx, setIdx] = useState(0);
+  const activeId = useThemeStore((s) => s.theme.id);
+  const applyPreset = useThemeStore((s) => s.applyPreset);
   const accent = readStr(config, "accent", "#8fa2ff");
-  const tones = [["Dark", "#0a0b0f", "#181a22"], ["Slate", "#141824", "#242b3d"], ["Paper", "#edeae2", "#fbfaf7"]];
+  const tones = [
+    { id: "obsidian-optical", name: "Dark", a: "#0a0b0f", b: "#181a22" },
+    { id: "midnight-nordic", name: "Slate", a: "#141824", b: "#242b3d" },
+    { id: "archival-paper", name: "Paper", a: "#edeae2", b: "#fbfaf7" },
+  ] as const;
   return (
-    <div className="flex gap-2">
-      {tones.map(([name, a, b], i) => (
-        <button key={name} type="button" onClick={() => setIdx(i)} style={{ borderColor: idx === i ? accent : "var(--border-strong)" }} className="flex flex-col items-center gap-1 rounded border p-1">
-          <span style={{ background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }} className="h-6 w-9 rounded-xs" />
-          <span className="font-mono text-[7px] text-muted-foreground">{name}</span>
-        </button>
-      ))}
+    <div role="group" aria-label="Apply site theme preset" className="flex gap-2">
+      {tones.map((t) => {
+        const active = activeId === t.id;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => applyPreset(t.id)}
+            style={{ borderColor: active ? accent : "var(--border-strong)" }}
+            className="flex flex-col items-center gap-1 rounded border p-1"
+          >
+            <span style={{ background: `linear-gradient(135deg, ${t.a} 50%, ${t.b} 50%)` }} className="h-6 w-9 rounded-xs" />
+            <span className="font-mono text-[7px] text-muted-foreground">{t.name}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

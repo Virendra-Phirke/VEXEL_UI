@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, ChevronDown, ChevronRight, Folder, Star } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { contrastInk, nextAccent, type PreviewMap } from "@/library/packs-next/next-shared";
+import { useThemeStore } from "@/stores/theme-store";
 
 function AnimAccordion({ config }: ComponentPreviewProps) {
   const [open, setOpen] = useState(0);
@@ -150,15 +151,33 @@ function CollapsibleDetail({ config }: ComponentPreviewProps) {
 }
 
 function RadioCardGroup({ config }: ComponentPreviewProps) {
-  const [sel, setSel] = useState(0);
+  const mode = useThemeStore((s) => s.theme.mode);
+  const toggleMode = useThemeStore((s) => s.toggleMode);
   const a = nextAccent(config, "#8fa2ff");
+  const options = [
+    { id: "dark", label: "Dark" },
+    { id: "light", label: "Light" },
+  ] as const;
   return (
-    <div className="grid w-44 grid-cols-2 gap-1.5">
-      {["Dark", "Light"].map((m, i) => (
-        <button key={m} type="button" onClick={() => setSel(i)} style={{ borderColor: sel === i ? a : undefined }} className="rounded-lg border border-border-strong bg-surface px-2 py-2 text-[10px] font-medium text-foreground">
-          {m}
-        </button>
-      ))}
+    <div role="radiogroup" aria-label="Site theme mode" className="grid w-44 grid-cols-2 gap-1.5">
+      {options.map((opt) => {
+        const active = mode === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => {
+              if (!active) toggleMode();
+            }}
+            style={{ borderColor: active ? a : undefined }}
+            className="rounded-lg border border-border-strong bg-surface px-2 py-2 text-[10px] font-medium text-foreground"
+          >
+            {opt.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

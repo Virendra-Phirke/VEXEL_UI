@@ -4,6 +4,7 @@ import { useState, type ComponentType } from "react";
 import { Bookmark, Eye, EyeOff, Heart, Lock, Moon, Star, Sun, Unlock } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { contrastInk, readEase, readNum, readStr } from "@/library/packs/shared";
+import { useThemeStore } from "@/stores/theme-store";
 
 function SpringSwitch({ config }: ComponentPreviewProps) {
   const [on, setOn] = useState(true);
@@ -119,14 +120,18 @@ function ElasticRadio({ config }: ComponentPreviewProps) {
 }
 
 function ThemeToggle({ config }: ComponentPreviewProps) {
-  const [dark, setDark] = useState(true);
+  const mode = useThemeStore((s) => s.theme.mode);
+  const toggleMode = useThemeStore((s) => s.toggleMode);
+  const dark = mode === "dark";
   const dur = readNum(config, "duration", 320);
   const ease = readEase(config);
   return (
     <button
       type="button"
-      onClick={() => setDark((v) => !v)}
-      aria-label="Switch theme"
+      onClick={toggleMode}
+      aria-label={`Switch site to ${dark ? "light" : "dark"} theme`}
+      aria-pressed={!dark}
+      title={`Switch site to ${dark ? "light" : "dark"} mode`}
       style={{
         backgroundColor: dark ? "#16161b" : "#edeae2",
         color: dark ? "#f2f0ec" : "#141416",

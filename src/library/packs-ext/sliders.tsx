@@ -4,6 +4,7 @@ import { useState, type ComponentType } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { readStr } from "@/library/packs/shared";
+import { useThemeStore } from "@/stores/theme-store";
 
 function PrecisionRangeFader({ config }: ComponentPreviewProps) {
   const [val, setVal] = useState(62);
@@ -628,6 +629,7 @@ function BorderCaliperSlider({ config }: ComponentPreviewProps) {
 
 function ContrastRatioBar() {
   const [ratio, setRatio] = useState(11);
+  const updateTheme = useThemeStore((s) => s.updateTheme);
   const badge = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "FAIL";
   const color = ratio >= 7 ? "#34d399" : ratio >= 4.5 ? "#e0ad52" : "#f06464";
   return (
@@ -636,7 +638,20 @@ function ContrastRatioBar() {
         <span className="text-foreground">{ratio.toFixed(1)}:1</span>
         <span style={{ color, borderColor: color }} className="rounded border px-1.5 py-0.5 text-[9px] font-medium">{badge}</span>
       </div>
-      <input type="range" min={2} max={18} step={0.5} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} aria-label="Contrast ratio" className="flux-slider" />
+      <input
+        type="range"
+        min={2}
+        max={18}
+        step={0.5}
+        value={ratio}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          setRatio(next);
+          updateTheme({ highContrast: next >= 7 });
+        }}
+        aria-label="Test site contrast level"
+        className="flux-slider"
+      />
     </div>
   );
 }
@@ -780,14 +795,23 @@ function SpringDampingSlider({ config }: ComponentPreviewProps) {
 }
 
 function RadiusMorphSlider({ config }: ComponentPreviewProps) {
-  const [r, setR] = useState(12);
+  const r = useThemeStore((s) => s.theme.radius);
+  const updateTheme = useThemeStore((s) => s.updateTheme);
   const accent = readStr(config, "accent", "#8fa2ff");
   return (
     <div className="flex items-center gap-3">
       <span style={{ borderRadius: `${r}px`, borderColor: accent }} className="flex h-11 w-11 shrink-0 items-center justify-center border-2 bg-stage font-mono text-[9px] text-foreground tabular-nums">
         {r}
       </span>
-      <input type="range" min={0} max={22} value={r} onChange={(e) => setR(Number(e.target.value))} aria-label="Corner radius" className="flux-slider w-28" />
+      <input
+        type="range"
+        min={0}
+        max={22}
+        value={r}
+        onChange={(e) => updateTheme({ radius: Number(e.target.value) })}
+        aria-label="Adjust site corner radius"
+        className="flux-slider w-28"
+      />
     </div>
   );
 }

@@ -64,18 +64,31 @@ const CatalogCard = memo(function CatalogCard({
     <article className="fx-card-item group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-colors duration-150 hover:border-border-strong">
       {/* Lazy-mounted, viewport-paused preview stage */}
       <ViewportStage
-        className="fx-dot-mat relative flex h-44 items-center justify-center overflow-hidden border-b border-border bg-stage px-4"
+        className={cn(
+          "fx-dot-mat relative flex h-44 items-center justify-center overflow-hidden border-b border-border bg-stage",
+          (item.category === "backgrounds" || item.category === "magic-surfaces") &&
+            item.slug !== "live-canvas-portal"
+            ? "p-0"
+            : "px-4",
+        )}
         fallback={
           <span className="font-mono text-[10px] tracking-[0.12em] text-muted-foreground/50 uppercase">
             {item.name}
           </span>
         }
       >
-        <Preview config={item.defaults} compact />
-        <span className="pointer-events-none absolute top-2.5 left-3 font-mono text-[9px] tracking-[0.14em] text-muted-foreground/80 uppercase">
+        {(item.category === "backgrounds" || item.category === "magic-surfaces") &&
+        item.slug !== "live-canvas-portal" ? (
+          <div data-fx-stage-mode="fill" className="vx-config-scope">
+            <Preview config={item.defaults} compact />
+          </div>
+        ) : (
+          <Preview config={item.defaults} compact />
+        )}
+        <span className="pointer-events-none absolute top-2.5 left-3 z-10 rounded bg-surface/80 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.14em] text-muted-foreground uppercase backdrop-blur-xs">
           {item.trigger}
         </span>
-        <span className="pointer-events-none absolute top-2.5 right-3 font-mono text-[9px] tracking-[0.1em] text-muted-foreground/60 uppercase">
+        <span className="pointer-events-none absolute top-2.5 right-3 z-10 rounded bg-surface/80 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.1em] text-muted-foreground uppercase backdrop-blur-xs">
           {item.category}
         </span>
       </ViewportStage>

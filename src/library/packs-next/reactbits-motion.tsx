@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy, Moon, Search, Star, Sun } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { contrastInk, nextAccent, nextSecondary, type PreviewMap } from "@/library/packs-next/next-shared";
+import { useThemeStore } from "@/stores/theme-store";
 
 function SmoothCursorTrail({ config }: ComponentPreviewProps) {
   const a = nextAccent(config, "#8fa2ff");
@@ -223,10 +224,32 @@ function GitHubStarsChip({ config }: ComponentPreviewProps) {
 }
 
 function ThemeRippleBtn({ config }: ComponentPreviewProps) {
-  const [dark, setDark] = useState(true);
+  const [pop, setPop] = useState(0);
+  const mode = useThemeStore((s) => s.theme.mode);
+  const toggleMode = useThemeStore((s) => s.toggleMode);
+  const dark = mode === "dark";
   const a = nextAccent(config, "#e3b261");
   return (
-    <button type="button" onClick={() => setDark((v) => !v)} aria-label="Toggle sample theme" style={{ borderColor: a }} className="flux-press inline-flex h-10 w-10 items-center justify-center rounded-full border bg-surface text-foreground">
+    <button
+      type="button"
+      onClick={() => {
+        setPop((n) => n + 1);
+        toggleMode();
+      }}
+      aria-label={`Switch site to ${dark ? "light" : "dark"} theme`}
+      aria-pressed={!dark}
+      title={`Switch site to ${dark ? "light" : "dark"} mode`}
+      style={{ borderColor: a }}
+      className="flux-press relative inline-flex h-10 w-10 items-center justify-center rounded-full border bg-surface text-foreground"
+    >
+      <span
+        key={pop}
+        style={{
+          borderColor: a,
+          animation: pop > 0 ? "vx-next-ripple-ring 520ms ease-out 1" : "none",
+        }}
+        className="vx-next-anim pointer-events-none absolute inset-0 rounded-full border"
+      />
       {dark ? <Moon className="h-4 w-4" /> : <Sun style={{ color: a }} className="h-4 w-4" />}
     </button>
   );

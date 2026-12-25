@@ -1,12 +1,89 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, LayoutGrid, Search, Sparkles, X } from "lucide-react";
 import type { CategoryId } from "@/library/types";
 import { LIBRARY_CATEGORIES } from "@/library/categories";
 import { ALL_COMPONENT_META } from "@/library/catalog-meta";
 import { cn } from "@/lib/utils";
+
+// Module-level persistence keeps expanded packs, search filter, and exact scroll
+// position intact when navigating between /components/[slug] routes.
+let persistedExpanded: Set<CategoryId> | null = null;
+let persistedScrollTop = 0;
+let persistedQuery = "";
+
+const SIDEBAR_SECTIONS: readonly { label: string; ids: readonly CategoryId[] }[] = [
+  {
+    label: "Backgrounds & Patterns",
+    ids: ["backgrounds", "magic-surfaces"],
+  },
+  {
+    label: "UI Primitives",
+    ids: [
+      "buttons",
+      "toggles",
+      "inputs",
+      "cards",
+      "navigation",
+      "feedback",
+      "badges",
+      "text",
+      "overlays",
+      "cursors",
+      "media",
+      "marquees",
+      "metrics",
+      "social",
+      "timelines",
+      "callouts",
+      "dividers",
+    ],
+  },
+  {
+    label: "Extended App UI",
+    ids: [
+      "sliders",
+      "pickers",
+      "charts",
+      "tables",
+      "code",
+      "media-players",
+      "commerce",
+      "editors",
+      "dashboards",
+      "onboarding",
+      "motion-fx",
+      "layout-shells",
+    ],
+  },
+  {
+    label: "Magic & Kinetic FX",
+    ids: [
+      "magic-text",
+      "magic-cards",
+      "magic-mockups",
+      "animate-primitives",
+      "animate-numbers",
+      "reactbits-motion",
+      "reactbits-media",
+    ],
+  },
+  {
+    label: "Hand-Drawn Doodles",
+    ids: [
+      "doodle-arrows",
+      "doodle-shapes",
+      "doodle-annotations",
+      "doodle-icons",
+      "doodle-nature",
+      "doodle-expressions",
+      "doodle-tech",
+      "doodle-dividers",
+    ],
+  },
+];
 
 interface ComponentsSidebarProps {
   activeSlug?: string;
@@ -27,9 +104,10 @@ export function ComponentsSidebar({
   onNavigate,
   className,
 }: ComponentsSidebarProps) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => persistedQuery);
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
   const searchRef = useRef<HTMLInputElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const activeItemRef = useRef<HTMLAnchorElement | null>(null);
 
   const activeItemCategory = useMemo(() => {
@@ -38,11 +116,26 @@ export function ComponentsSidebar({
   }, [activeSlug]);
 
   const [expanded, setExpanded] = useState<Set<CategoryId>>(() => {
-    const initial = new Set<CategoryId>(["buttons", "toggles", "inputs", "cards", "navigation"]);
-    if (activeItemCategory) initial.add(activeItemCategory);
-    return initial;
+    const base = persistedExpanded
+      ? new Set(persistedExpanded)
+      : new Set<CategoryId>(["backgrounds", "magic-surfaces", "buttons", "toggles", "inputs", "cards", "navigation"]);
+    if (activeItemCategory) base.add(activeItemCategory);
+    persistedExpanded = base;
+    return base;
   });
   const [collapsedActive, setCollapsedActive] = useState<CategoryId | null>(null);
+
+  // Restore exact scroll offset before paint so clicking deep items never jumps upward.
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (nav && persistedScrollTop > 0) {
+      nav.scrollTop = persistedScrollTop;
+    }
+  }, []);
+
+  useEffect(() => {
+    persistedQuery = query;
+  }, [query]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -62,8 +155,15 @@ export function ComponentsSidebar({
   }, []);
 
   useEffect(() => {
-    if (activeItemRef.current) {
-      activeItemRef.current.scrollIntoView({ block: "nearest" });
+    const nav = navRef.current;
+    const item = activeItemRef.current;
+    if (!nav || !item) return;
+    const navRect = nav.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    const isOutOfView = itemRect.top < navRect.top || itemRect.bottom > navRect.bottom;
+    if (isOutOfView) {
+      item.scrollIntoView({ block: "nearest" });
+      persistedScrollTop = nav.scrollTop;
     }
   }, [activeSlug]);
 
@@ -92,6 +192,7 @@ export function ComponentsSidebar({
       const next = new Set(prev);
       if (currentlyOpen) next.delete(id);
       else next.add(id);
+      persistedExpanded = next;
       return next;
     });
   };
@@ -202,7 +303,14 @@ export function ComponentsSidebar({
       </div>
 
       {/* Scrollable category + component tree */}
-      <nav aria-label="Components index" className="flux-scroll flex-1 overflow-y-auto px-3 py-3">
+      <nav
+        ref={navRef}
+        onScroll={(e) => {
+          persistedScrollTop = e.currentTarget.scrollTop;
+        }}
+        aria-label="Components index"
+        className="flux-scroll flex-1 overflow-y-auto px-3 py-3"
+      >
         {mode === "grid" && onSelectCategory && (
           <button
             type="button"
@@ -227,90 +335,111 @@ export function ComponentsSidebar({
             No matching components.
           </p>
         ) : (
-          <div className="space-y-2">
-            {LIBRARY_CATEGORIES.map((cat) => {
-              const items = grouped.get(cat.id);
-              if (!items) return null;
-              const isOpen =
-                Boolean(deferredQuery) ||
-                expanded.has(cat.id) ||
-                (cat.id === activeItemCategory && collapsedActive !== cat.id);
-
-              if (mode === "grid" && onSelectCategory) {
-                const isActiveCat = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectCategory(cat.id);
-                      onNavigate?.();
-                    }}
-                    className={cn(
-                      "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition-colors",
-                      isActiveCat
-                        ? "bg-surface-elevated font-medium text-foreground"
-                        : "text-muted-foreground hover:bg-surface hover:text-foreground",
-                    )}
-                  >
-                    <span className="truncate">{cat.shortName}</span>
-                    <span className="font-mono text-[10px] tabular-nums">{items.length}</span>
-                  </button>
-                );
-              }
+          <div className="space-y-4">
+            {SIDEBAR_SECTIONS.map((section) => {
+              const sectionCats = section.ids
+                .map((id) => LIBRARY_CATEGORIES.find((c) => c.id === id))
+                .filter((c): c is (typeof LIBRARY_CATEGORIES)[number] => Boolean(c && grouped.has(c.id)));
+              if (sectionCats.length === 0) return null;
 
               return (
-                <div key={cat.id}>
-                  <button
-                    type="button"
-                    onClick={() => toggleGroup(cat.id, isOpen)}
-                    aria-expanded={isOpen}
-                    aria-controls={`sidebar-group-${cat.id}`}
-                    className="flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-[11px] font-medium tracking-[0.02em] text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <span className="inline-flex items-center gap-1.5 truncate">
-                      <ChevronRight
-                        className={cn(
-                          "h-3 w-3 shrink-0 transition-transform duration-150",
-                          isOpen && "rotate-90",
-                        )}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{cat.shortName}</span>
-                    </span>
-                    <span className="font-mono text-[10px] text-muted-foreground/70 tabular-nums">
-                      {items.length}
-                    </span>
-                  </button>
+                <div key={section.label} className="space-y-1.5">
+                  <div className="px-2 font-mono text-[9.5px] font-medium tracking-[0.12em] text-muted-foreground/75 uppercase">
+                    {section.label}
+                  </div>
+                  <div className="space-y-1">
+                    {sectionCats.map((cat) => {
+                      const items = grouped.get(cat.id);
+                      if (!items) return null;
+                      const isOpen =
+                        Boolean(deferredQuery) ||
+                        expanded.has(cat.id) ||
+                        (cat.id === activeItemCategory && collapsedActive !== cat.id);
 
-                  {isOpen && (
-                    <ul
-                      id={`sidebar-group-${cat.id}`}
-                      className="mt-1 ml-3 space-y-0.5 border-l border-border pl-2.5"
-                    >
-                      {items.map((item) => {
-                        const active = item.slug === activeSlug;
+                      if (mode === "grid" && onSelectCategory) {
+                        const isActiveCat = activeCategory === cat.id;
                         return (
-                          <li key={item.slug}>
-                            <Link
-                              ref={active ? activeItemRef : undefined}
-                              href={`/components/${item.slug}`}
-                              onClick={onNavigate}
-                              aria-current={active ? "page" : undefined}
-                              className={cn(
-                                "block truncate rounded-r-md py-1 pl-2.5 pr-2 text-[12.5px] leading-snug transition-colors",
-                                active
-                                  ? "-ml-[11px] border-l-2 border-foreground pl-[20px] font-medium text-foreground"
-                                  : "text-muted-foreground hover:text-foreground",
-                              )}
-                            >
-                              {item.name}
-                            </Link>
-                          </li>
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => {
+                              onSelectCategory(cat.id);
+                              onNavigate?.();
+                            }}
+                            className={cn(
+                              "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition-colors",
+                              isActiveCat
+                                ? "bg-surface-elevated font-medium text-foreground"
+                                : "text-muted-foreground hover:bg-surface hover:text-foreground",
+                            )}
+                          >
+                            <span className="truncate">{cat.shortName}</span>
+                            <span className="font-mono text-[10px] tabular-nums">{items.length}</span>
+                          </button>
                         );
-                      })}
-                    </ul>
-                  )}
+                      }
+
+                      return (
+                        <div key={cat.id}>
+                          <button
+                            type="button"
+                            onClick={() => toggleGroup(cat.id, isOpen)}
+                            aria-expanded={isOpen}
+                            aria-controls={`sidebar-group-${cat.id}`}
+                            className="flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-[11px] font-medium tracking-[0.02em] text-muted-foreground transition-colors hover:text-foreground"
+                          >
+                            <span className="inline-flex items-center gap-1.5 truncate">
+                              <ChevronRight
+                                className={cn(
+                                  "h-3 w-3 shrink-0 transition-transform duration-150",
+                                  isOpen && "rotate-90",
+                                )}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{cat.shortName}</span>
+                            </span>
+                            <span className="font-mono text-[10px] text-muted-foreground/70 tabular-nums">
+                              {items.length}
+                            </span>
+                          </button>
+
+                          {isOpen && (
+                            <ul
+                              id={`sidebar-group-${cat.id}`}
+                              className="mt-1 ml-3 space-y-0.5 border-l border-border pl-2.5"
+                            >
+                              {items.map((item) => {
+                                const active = item.slug === activeSlug;
+                                return (
+                                  <li key={item.slug}>
+                                    <Link
+                                      ref={active ? activeItemRef : undefined}
+                                      href={`/components/${item.slug}`}
+                                      onClick={() => {
+                                        if (navRef.current) {
+                                          persistedScrollTop = navRef.current.scrollTop;
+                                        }
+                                        onNavigate?.();
+                                      }}
+                                      aria-current={active ? "page" : undefined}
+                                      className={cn(
+                                        "block truncate rounded-r-md py-1 pl-2.5 pr-2 text-[12.5px] leading-snug transition-colors",
+                                        active
+                                          ? "-ml-[11px] border-l-2 border-foreground pl-[20px] font-medium text-foreground"
+                                          : "text-muted-foreground hover:text-foreground",
+                                      )}
+                                    >
+                                      {item.name}
+                                    </Link>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               );
             })}

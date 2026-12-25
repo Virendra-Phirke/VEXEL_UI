@@ -39,7 +39,27 @@ const STAGE_SURFACES: readonly { id: StageSurface; label: string; className: str
   { id: "paper", label: "Light", className: "bg-[#f4f1ea] text-[#141416]" },
 ];
 
-const ZOOM_STEPS = [1, 1.25, 1.5] as const;
+const ZOOM_STEPS = [1, 1.25, 1.5, 1.75, 2] as const;
+
+const WIDE_CATEGORIES = new Set([
+  "marquees",
+  "dividers",
+  "doodle-dividers",
+  "tables",
+  "editors",
+  "layout-shells",
+  "reactbits-media",
+]);
+
+const FULL_BLEED_CATEGORIES = new Set(["backgrounds", "magic-surfaces"]);
+
+function isFullBleedSurface(category: string, slug: string): boolean {
+  return FULL_BLEED_CATEGORIES.has(category) && slug !== "live-canvas-portal";
+}
+
+function defaultZoomForCategory(category?: string): (typeof ZOOM_STEPS)[number] {
+  return category && WIDE_CATEGORIES.has(category) ? 1.5 : 1.75;
+}
 
 async function copyTextSafe(text: string): Promise<boolean> {
   try {
@@ -75,7 +95,9 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
 
   const [config, setConfig] = useState<ConfigValues>(() => ({ ...(def?.defaults ?? {}) }));
   const [surface, setSurface] = useState<StageSurface>("theme");
-  const [zoom, setZoom] = useState<(typeof ZOOM_STEPS)[number]>(1.25);
+  const [zoom, setZoom] = useState<(typeof ZOOM_STEPS)[number]>(() =>
+    defaultZoomForCategory(def?.category),
+  );
   const [replayKey, setReplayKey] = useState(0);
   const [configOpen, setConfigOpen] = useState(true);
   const [zenMode, setZenMode] = useState(false);
@@ -197,6 +219,8 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const isUserPaused = config.paused === true;
   const isDisabled = config.disabled === true;
 
+  const isFullBleed = isFullBleedSurface(def.category, def.slug);
+
   const scopeStyle = {
     "--fx-dur": `${Number(config.duration ?? 220)}ms`,
     "--fx-ease": easingCss,
@@ -214,7 +238,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
     letterSpacing: userTracking ? `${(userTracking * 0.01).toFixed(2)}em` : undefined,
     fontWeight: userWeight ? Number(userWeight) : undefined,
     textAlign: config.alignment === "center" ? "center" : undefined,
-    transform: `scale(${(zoom * userScale).toFixed(3)})`,
+    transform: isFullBleed ? undefined : `scale(${(zoom * userScale).toFixed(3)})`,
     opacity: isDisabled ? undefined : userOpacity,
     transition: "transform 180ms cubic-bezier(0.23,1,0.32,1), opacity 160ms ease",
   } as CSSProperties;
@@ -412,66 +436,16 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
         </div>
       </header>
 
-      {/* Source format tabs & Config toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="tablist"
-          aria-label="Component source format"
-          className="inline-flex items-center gap-1 rounded-lg bg-surface p-1 ring-1 ring-border"
-        >
-          {(
-            [
-              ["tsx", "React TSX"],
-              ["css", "CSS Tokens"],
-              ["api", "Props & API"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === id}
-              onClick={() => {
-                setActiveTab(id);
-                setCopyState("idle");
-              }}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                activeTab === id
-                  ? "bg-surface-elevated text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setConfigOpen((o) => !o)}
-          aria-expanded={configOpen}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
-            configOpen
-              ? "border-signal/60 bg-signal/12 text-foreground"
-              : "border-border-strong bg-surface text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{configOpen ? "Hide Config" : `Configure (${def.controls.length})`}</span>
-        </button>
-      </div>
-
       {/* Main stacked preview stage + live config + attached code block */}
       <div className="overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-[0_18px_50px_rgba(0,0,0,0.16)]">
         {/* Live Preview Canvas */}
         <div
           className={cn(
-            "relative flex items-center justify-center p-10 transition-colors duration-200",
+            "relative flex items-center justify-center overflow-hidden transition-colors duration-200",
+            isFullBleed ? "p-0" : "p-12",
             zenMode
               ? "fixed inset-4 z-50 rounded-2xl border border-border-strong shadow-2xl"
-              : "min-h-[360px]",
+              : "min-h-[420px]",
             activeStage.className,
           )}
         >
@@ -522,6 +496,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
           {/* Live config-scoped interactive preview */}
           <div
             style={scopeStyle}
+            data-fx-stage-mode={isFullBleed ? "fill" : "center"}
             data-fx-user-paused={isUserPaused ? "true" : "false"}
             data-fx-disabled={isDisabled ? "true" : "false"}
             data-fx-custom-radius={hasCustomRadius ? "true" : "false"}
@@ -544,8 +519,15 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
             <Preview key={replayKey} config={config} />
           </div>
 
-          <div className="pointer-events-none absolute bottom-3 left-3.5 font-mono text-[10px] tracking-[0.06em] opacity-75 tabular-nums">
-            {zoom}× · {surface} · {def.controls.length} options
+          <div
+            className={cn(
+              "pointer-events-none absolute bottom-3 left-3.5 z-20 font-mono text-[10px] tracking-[0.06em] tabular-nums",
+              isFullBleed
+                ? "rounded border border-border-strong bg-surface/85 px-2 py-0.5 text-foreground backdrop-blur-xs"
+                : "opacity-75",
+            )}
+          >
+            {isFullBleed ? "full bleed" : `${zoom}×`} · {surface} · {def.controls.length} options
           </div>
         </div>
 
@@ -793,58 +775,61 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
           </section>
         )}
 
-        {/* Attached Code / Props Panel (theme-aware light & dark) */}
-        {activeTab === "api" ? (
-          <div className="border-t border-border bg-[var(--code-bg)] p-5">
-            <h2 className="mb-3 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
-              Configurable Props ({def.controls.length})
-            </h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-border font-mono text-[10px] text-muted-foreground uppercase">
-                    <th className="py-2 pr-4 font-medium">Prop</th>
-                    <th className="py-2 pr-4 font-medium">Type</th>
-                    <th className="py-2 pr-4 font-medium">Default</th>
-                    <th className="py-2 font-medium">Constraints</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border font-mono text-[11px]">
-                  {def.controls.map((field) => (
-                    <tr key={field.key}>
-                      <td className="py-2.5 pr-4 text-[var(--code-type)]">{field.key}</td>
-                      <td className="py-2.5 pr-4 text-[var(--code-var)]">{field.type}</td>
-                      <td className="py-2.5 pr-4 text-[var(--code-str)]">
-                        {def.defaults[field.key] !== undefined ? String(def.defaults[field.key]) : "theme"}
-                      </td>
-                      <td className="py-2.5 text-muted-foreground">
-                        {field.type === "range"
-                          ? `${field.min ?? 0}–${field.max ?? 100}${field.unit ?? ""} (step ${field.step ?? 1})`
-                          : field.type === "select"
-                            ? (field.options ?? []).map((o) => o.value).join(" | ")
-                            : field.type === "boolean"
-                              ? "true | false"
-                              : "color / text"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        ) : (
-          <div className="border-t border-border bg-[var(--code-bg)]">
-            <div className="flex items-center justify-between border-b border-border/70 px-4 py-2.5">
-              <div className="flex items-center gap-3 font-mono text-[11px] text-muted-foreground">
-                <span className="text-foreground">
-                  {activeTab === "tsx" ? snippet.filename : `fx-${def.slug}.css`}
-                </span>
-                <span className="hidden text-border-strong sm:inline">·</span>
-                <span className="hidden tabular-nums sm:inline">
-                  {code.split("\n").length} lines
-                </span>
+        {/* Attached Code / Props Panel with React / CSS / Props tabs alongside the code */}
+        <div className="border-t border-border bg-[var(--code-bg)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-4 py-2.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <div
+                role="tablist"
+                aria-label="Component source format"
+                className="inline-flex items-center gap-1 rounded-md bg-surface p-0.5 ring-1 ring-border"
+              >
+                {(
+                  [
+                    ["tsx", "React TSX"],
+                    ["css", "CSS"],
+                    ["api", "Props"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === id}
+                    onClick={() => {
+                      setActiveTab(id);
+                      setCopyState("idle");
+                    }}
+                    className={cn(
+                      "rounded px-2.5 py-1 text-[11px] font-medium transition-colors",
+                      activeTab === id
+                        ? "bg-surface-elevated text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
 
+              {activeTab !== "api" ? (
+                <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                  <span className="text-foreground">
+                    {activeTab === "tsx" ? snippet.filename : `fx-${def.slug}.css`}
+                  </span>
+                  <span className="hidden text-border-strong sm:inline">·</span>
+                  <span className="hidden tabular-nums sm:inline">
+                    {code.split("\n").length} lines
+                  </span>
+                </div>
+              ) : (
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {def.controls.length} configurable props
+                </span>
+              )}
+            </div>
+
+            {activeTab !== "api" && (
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -884,9 +869,47 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                   )}
                 </button>
               </div>
-            </div>
+            )}
+          </div>
 
-            {copyState === "err" && (
+          {activeTab === "api" ? (
+            <div className="p-5">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-border font-mono text-[10px] text-muted-foreground uppercase">
+                      <th className="py-2 pr-4 font-medium">Prop</th>
+                      <th className="py-2 pr-4 font-medium">Type</th>
+                      <th className="py-2 pr-4 font-medium">Default</th>
+                      <th className="py-2 font-medium">Constraints</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border font-mono text-[11px]">
+                    {def.controls.map((field) => (
+                      <tr key={field.key}>
+                        <td className="py-2.5 pr-4 text-[var(--code-type)]">{field.key}</td>
+                        <td className="py-2.5 pr-4 text-[var(--code-var)]">{field.type}</td>
+                        <td className="py-2.5 pr-4 text-[var(--code-str)]">
+                          {def.defaults[field.key] !== undefined ? String(def.defaults[field.key]) : "theme"}
+                        </td>
+                        <td className="py-2.5 text-muted-foreground">
+                          {field.type === "range"
+                            ? `${field.min ?? 0}–${field.max ?? 100}${field.unit ?? ""} (step ${field.step ?? 1})`
+                            : field.type === "select"
+                              ? (field.options ?? []).map((o) => o.value).join(" | ")
+                              : field.type === "boolean"
+                                ? "true | false"
+                                : "color / text"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <>
+              {copyState === "err" && (
               <p role="alert" className="border-b border-danger/30 bg-danger/10 px-4 py-2 text-xs text-danger">
                 Clipboard blocked. Use Download or select manually.
               </p>
@@ -912,8 +935,9 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                 </button>
               </div>
             )}
-          </div>
-        )}
+            </>
+          )}
+        </div>
       </div>
 
       {/* Bottom Prev / Next docs cards */}

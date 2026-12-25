@@ -50,7 +50,7 @@ function SubtleAuroraSurface({ config }: ComponentPreviewProps) {
           background: `radial-gradient(circle, ${accent}99 0%, transparent 70%)`,
           animation: `fx-aurora ${dur}ms ease-in-out infinite`,
         }}
-        className="absolute -top-6 left-4 h-32 w-32 rounded-full blur-xl"
+        className="absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
       />
     </div>
   );
