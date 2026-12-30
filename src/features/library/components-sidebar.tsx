@@ -82,6 +82,10 @@ const SIDEBAR_SECTIONS: readonly { label: string; ids: readonly CategoryId[] }[]
     ids: ["workflow-ui", "saas-ui", "studio-ui", "mobile-ui"],
   },
   {
+    label: "Pro App Systems",
+    ids: ["collab-ui", "data-ops", "spatial-3d", "media-lab", "maps-geo"],
+  },
+  {
     label: "Hand-Drawn Doodles",
     ids: [
       "doodle-arrows",

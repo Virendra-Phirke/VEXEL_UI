@@ -36,12 +36,12 @@ export const metadata: Metadata = {
     template: "%s · Vexel UI",
   },
   description:
-    "1,440 distinct GPU-composited animated UI components, full-bleed shaders, product suites, portfolio blocks, and large hand-drawn SVG doodles across 59 categories.",
+    "1,490 distinct GPU-composited animated UI components, full-bleed shaders, product suites, portfolio blocks, and large hand-drawn SVG doodles across 64 categories.",
   applicationName: "Vexel UI",
   openGraph: {
     title: "Vexel UI — Animated Components & Generative Studio",
     description:
-      "1,440 distinct GPU-composited animated UI components, full-bleed shaders, product suites, portfolio blocks, and SVG doodles with live docs preview and copy-ready TSX/CSS.",
+      "1,490 distinct GPU-composited animated UI components, full-bleed shaders, product suites, portfolio blocks, and SVG doodles with live docs preview and copy-ready TSX/CSS.",
     siteName: "Vexel UI",
     type: "website",
   },

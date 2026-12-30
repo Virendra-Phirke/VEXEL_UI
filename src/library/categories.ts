@@ -355,4 +355,34 @@ export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
     shortName: "Mobile",
     description: "Snap bottom sheets, swipe rows, pull-to-refresh arcs, speed dials, story bars, and tab pills.",
   },
+  {
+    id: "collab-ui",
+    name: "Realtime & Collaboration",
+    shortName: "Collab",
+    description: "Cursor presence trails, voice huddle bars, document locks, comment pins, merge pickers, and invite scopes.",
+  },
+  {
+    id: "data-ops",
+    name: "Forms, Data & Filters",
+    shortName: "Data Ops",
+    description: "Boolean query builders, CSV column mappers, histogram filters, cron pickers, and webhook retry rows.",
+  },
+  {
+    id: "spatial-3d",
+    name: "Glass, Depth & Spatial UI",
+    shortName: "Spatial 3D",
+    description: "Gyro perspective badges, layered depth stacks, glass docks, isometric plates, and prism callouts.",
+  },
+  {
+    id: "media-lab",
+    name: "Video, Image & Creative FX",
+    shortName: "Media Lab",
+    description: "Filmstrip trimmers, aspect crop frames, LUT strips, keyframe tracks, waveform regions, and EV steppers.",
+  },
+  {
+    id: "maps-geo",
+    name: "Travel, Location & Scheduling",
+    shortName: "Maps & Geo",
+    description: "Route legs, timezone overlap bars, boarding strips, ETA beacons, UV meters, and map clusters.",
+  },
 ];

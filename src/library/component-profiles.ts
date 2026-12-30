@@ -75,8 +75,14 @@ function pickPaletteForComponent(slug: string, category: CategoryId, hash: numbe
   if (category === "portfolio-blocks" || category === "case-study-ui") {
     return PALETTES.emerald[hash % PALETTES.emerald.length]!;
   }
-  if (category === "workflow-ui" || category === "mobile-ui") {
+  if (category === "workflow-ui" || category === "mobile-ui" || category === "collab-ui" || category === "data-ops") {
     return PALETTES.cobalt[hash % PALETTES.cobalt.length]!;
+  }
+  if (category === "spatial-3d" || category === "media-lab") {
+    return PALETTES.iris[hash % PALETTES.iris.length]!;
+  }
+  if (category === "maps-geo") {
+    return PALETTES.emerald[hash % PALETTES.emerald.length]!;
   }
   if (category === "saas-ui") {
     return PALETTES.slate[hash % PALETTES.slate.length]!;
@@ -1000,7 +1006,12 @@ function getCategoryExtraProfile(
     case "workflow-ui":
     case "saas-ui":
     case "studio-ui":
-    case "mobile-ui": {
+    case "mobile-ui":
+    case "collab-ui":
+    case "data-ops":
+    case "spatial-3d":
+    case "media-lab":
+    case "maps-geo": {
       const h5 = hashSlug(`${item.slug}:next`);
       const secPool = [
         ...PALETTES.cobalt,

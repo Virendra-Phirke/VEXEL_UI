@@ -59,7 +59,12 @@ export type CategoryId =
   | "saas-ui"
   | "studio-ui"
   | "doodle-scenes"
-  | "mobile-ui";
+  | "mobile-ui"
+  | "collab-ui"
+  | "data-ops"
+  | "spatial-3d"
+  | "media-lab"
+  | "maps-geo";
 
 export type EasingId = "ease-out" | "spring" | "ease-in-out" | "linear";
 

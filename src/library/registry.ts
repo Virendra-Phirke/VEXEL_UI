@@ -101,6 +101,11 @@ const LAZY_PACK_LOADERS: Partial<Record<CategoryId, PackLoader>> = {
   "studio-ui": () => import("@/library/packs-suite/studio-ui").then((m) => m.STUDIO_TOOL_PREVIEWS),
   "doodle-scenes": () => import("@/library/packs-suite/doodle-scenes").then((m) => m.DOODLE_SCENE_PREVIEWS),
   "mobile-ui": () => import("@/library/packs-suite/mobile-ui").then((m) => m.MOBILE_UI_PREVIEWS),
+  "collab-ui": () => import("@/library/packs-pro/collab-ui").then((m) => m.COLLAB_UI_PREVIEWS),
+  "data-ops": () => import("@/library/packs-pro/data-ops").then((m) => m.DATA_OPS_PREVIEWS),
+  "spatial-3d": () => import("@/library/packs-pro/spatial-3d").then((m) => m.SPATIAL_3D_PREVIEWS),
+  "media-lab": () => import("@/library/packs-pro/media-lab").then((m) => m.MEDIA_LAB_PREVIEWS),
+  "maps-geo": () => import("@/library/packs-pro/maps-geo").then((m) => m.MAPS_GEO_PREVIEWS),
 };
 
 // Cache each dynamic pack promise once so switching inside a category triggers zero extra requests.
