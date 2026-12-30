@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { AlgorithmId } from "@/schemas/artwork-config";
@@ -13,6 +13,41 @@ type FilterValue = "all" | AlgorithmId;
 
 export function PresetsGallery() {
   const [filter, setFilter] = useState<FilterValue>("all");
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const sync = () => {
+      setCanScrollLeft(rail.scrollLeft > 4);
+      setCanScrollRight(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4);
+    };
+    sync();
+    rail.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync, { passive: true });
+    return () => {
+      rail.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    const activeTab = railRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (activeTab) {
+      activeTab.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+    }
+  }, [filter]);
+
+  const fadeMask =
+    canScrollLeft && canScrollRight
+      ? "linear-gradient(to right, transparent, black 20px, black calc(100% - 28px), transparent)"
+      : canScrollRight
+        ? "linear-gradient(to right, black 0%, black calc(100% - 28px), transparent)"
+        : canScrollLeft
+          ? "linear-gradient(to right, transparent, black 20px, black 100%)"
+          : undefined;
 
   const filtered =
     filter === "all"
@@ -22,8 +57,10 @@ export function PresetsGallery() {
   return (
     <div className="space-y-10">
       <div
+        ref={railRef}
         role="tablist"
         aria-label="Filter presets by algorithm"
+        style={{ maskImage: fadeMask, WebkitMaskImage: fadeMask }}
         className="fx-no-scrollbar -mx-5 flex flex-nowrap items-center gap-2 overflow-x-auto border-b border-border px-5 pb-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-5"
       >
         <button
@@ -32,7 +69,7 @@ export function PresetsGallery() {
           aria-selected={filter === "all"}
           onClick={() => setFilter("all")}
           className={cn(
-            "flux-press shrink-0 rounded-full px-4 py-1.5 font-mono text-xs tracking-[0.06em] whitespace-nowrap uppercase transition-colors",
+            "flux-press inline-flex min-h-8 shrink-0 items-center rounded-full px-4 py-1.5 font-mono text-xs tracking-[0.06em] whitespace-nowrap uppercase tabular-nums transition-colors",
             filter === "all"
               ? "bg-foreground text-stage"
               : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
@@ -51,7 +88,7 @@ export function PresetsGallery() {
               aria-selected={active}
               onClick={() => setFilter(algo.id)}
               className={cn(
-                "flux-press shrink-0 rounded-full px-4 py-1.5 font-mono text-xs tracking-[0.06em] whitespace-nowrap uppercase transition-colors",
+                "flux-press inline-flex min-h-8 shrink-0 items-center rounded-full px-4 py-1.5 font-mono text-xs tracking-[0.06em] whitespace-nowrap uppercase tabular-nums transition-colors",
                 active
                   ? "bg-foreground text-stage"
                   : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",

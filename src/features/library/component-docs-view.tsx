@@ -19,6 +19,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
+import { LIBRARY_CATEGORIES } from "@/library/categories";
 import { EASING_CSS, type ConfigValues, type EasingId } from "@/library/types";
 import {
   ALL_LIBRARY_COMPONENTS,
@@ -212,6 +213,8 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const isDisabled = config.disabled === true;
 
   const isFullBleed = isFullBleedSurface(def.category, def.slug);
+  const categoryName =
+    LIBRARY_CATEGORIES.find((c) => c.id === def.category)?.name ?? def.category;
 
   const scopeStyle = {
     "--fx-dur": `${Number(config.duration ?? 220)}ms`,
@@ -276,9 +279,9 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
           <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">
             <Link
               href={`/components?view=grid&category=${def.category}`}
-              className="inline-flex min-h-7 items-center py-1 hover:text-foreground"
+              className="inline-flex min-h-8 items-center py-1 transition-colors hover:text-foreground"
             >
-              {def.category}
+              {categoryName}
             </Link>
             <span className="text-border-strong">/</span>
             <span className="text-signal">{def.trigger}</span>
@@ -516,8 +519,8 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
             aria-label="Live component configurator"
             className="border-t border-border bg-surface p-5"
           >
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-              <div className="flex flex-wrap items-center gap-3">
+            <div className="mb-4 flex flex-col gap-2.5 border-b border-border pb-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center justify-between gap-2 sm:justify-start sm:gap-3">
                 <div role="group" aria-label="Stage backdrop" className="flex items-center gap-1">
                   {STAGE_SURFACES.map((s) => (
                     <button
@@ -526,7 +529,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                       aria-pressed={surface === s.id}
                       onClick={() => setSurface(s.id)}
                       className={cn(
-                        "rounded px-2 py-1 font-mono text-[10px] uppercase transition-colors",
+                        "flux-press min-h-7 rounded px-2 py-1 font-mono text-[10px] uppercase transition-colors",
                         surface === s.id
                           ? "bg-foreground font-medium text-stage"
                           : "text-muted-foreground hover:text-foreground",
@@ -536,8 +539,55 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                     </button>
                   ))}
                 </div>
-                <span className="hidden h-4 w-px bg-border sm:inline-block" />
-                <div role="group" aria-label="Preview zoom" className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5 sm:hidden">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfig({ ...def.defaults });
+                      setReplayKey((k) => k + 1);
+                      announce("Configuration reset to defaults.");
+                    }}
+                    className="flux-press inline-flex min-h-7 items-center gap-1 px-1.5 font-mono text-[10px] text-muted-foreground uppercase hover:text-foreground"
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    <span>Reset</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfigOpen(false)}
+                    aria-label="Close configurator"
+                    className="flux-press inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+                {!isFullBleed && (
+                  <>
+                    <span className="hidden h-4 w-px bg-border sm:inline-block" />
+                    <div role="group" aria-label="Preview zoom" className="hidden items-center gap-1 sm:flex">
+                      {ZOOM_STEPS.map((z) => (
+                        <button
+                          key={z}
+                          type="button"
+                          aria-pressed={zoom === z}
+                          onClick={() => setZoom(z)}
+                          className={cn(
+                            "flux-press min-h-7 rounded px-2 py-1 font-mono text-[10px] tabular-nums transition-colors",
+                            zoom === z
+                              ? "bg-surface-elevated font-medium text-foreground ring-1 ring-border-strong"
+                              : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {z}×
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {!isFullBleed && (
+                <div role="group" aria-label="Preview zoom" className="flex items-center gap-1 sm:hidden">
                   {ZOOM_STEPS.map((z) => (
                     <button
                       key={z}
@@ -545,7 +595,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                       aria-pressed={zoom === z}
                       onClick={() => setZoom(z)}
                       className={cn(
-                        "rounded px-2 py-1 font-mono text-[10px] tabular-nums transition-colors",
+                        "flux-press min-h-7 rounded px-2 py-1 font-mono text-[10px] tabular-nums transition-colors",
                         zoom === z
                           ? "bg-surface-elevated font-medium text-foreground ring-1 ring-border-strong"
                           : "text-muted-foreground hover:text-foreground",
@@ -555,9 +605,9 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                     </button>
                   ))}
                 </div>
-              </div>
+              )}
 
-              <div className="flex items-center gap-2">
+              <div className="hidden items-center gap-2 sm:flex">
                 <button
                   type="button"
                   onClick={() => {
@@ -565,7 +615,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                     setReplayKey((k) => k + 1);
                     announce("Configuration reset to defaults.");
                   }}
-                  className="inline-flex items-center gap-1 font-mono text-[10px] text-muted-foreground uppercase hover:text-foreground"
+                  className="flux-press inline-flex min-h-7 items-center gap-1 font-mono text-[10px] text-muted-foreground uppercase hover:text-foreground"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   <span>Reset</span>
@@ -574,7 +624,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
                   type="button"
                   onClick={() => setConfigOpen(false)}
                   aria-label="Close configurator"
-                  className="rounded p-1 text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
+                  className="flux-press inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

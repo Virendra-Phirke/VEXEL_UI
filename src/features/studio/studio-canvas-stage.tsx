@@ -76,7 +76,7 @@ export function StudioCanvasStage({
         aria-label={showUiOverlay ? "Hide UI contrast overlay" : "Test UI contrast overlay"}
         title="Preview how hero text & buttons read over this background"
         className={cn(
-          "flux-press absolute top-3 right-3 z-10 inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[10px] uppercase backdrop-blur-sm transition-colors sm:top-3.5 sm:right-3.5 sm:h-auto sm:px-3 sm:py-1",
+          "flux-press absolute top-3 right-3 z-10 inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-full border font-mono text-[10px] uppercase backdrop-blur-sm transition-colors sm:top-3.5 sm:right-3.5 sm:h-auto sm:w-auto sm:px-3 sm:py-1",
           showUiOverlay
             ? "border-signal/70 bg-foreground text-stage"
             : "border-border-strong bg-surface/85 text-muted-foreground hover:text-foreground",
@@ -199,12 +199,12 @@ export function StudioCanvasStage({
         {/* Dimensions & seed readout */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-7 left-0 right-0 flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.08em] text-muted-foreground/80 uppercase tabular-nums sm:text-[10px] sm:tracking-[0.1em]"
+          className="pointer-events-none absolute -bottom-7 left-0 right-0 flex items-center justify-between gap-3 font-mono text-[9.5px] tracking-[0.06em] text-muted-foreground/85 uppercase tabular-nums sm:text-[10px] sm:tracking-[0.1em]"
         >
-          <span>
+          <span className="shrink-0">
             {config.canvas.width} × {config.canvas.height}
           </span>
-          <span>
+          <span className="truncate text-right">
             {config.algorithm.toUpperCase()} · SEED {String(config.seed).padStart(6, "0")}
           </span>
         </div>

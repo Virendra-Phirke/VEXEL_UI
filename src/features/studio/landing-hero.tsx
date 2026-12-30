@@ -140,7 +140,7 @@ export function LandingHero({ componentCount }: LandingHeroProps) {
         className={
           mode === "light"
             ? "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(255,255,255,0.22)_0%,rgba(244,241,234,0.62)_54%,var(--background)_100%)]"
-            : "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(143,162,255,0.14)_0%,rgba(6,6,8,0.52)_50%,rgba(6,6,8,0.92)_100%)]"
+            : "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(6,6,8,0.68)_0%,rgba(6,6,8,0.56)_44%,rgba(6,6,8,0.92)_100%)]"
         }
       />
       <div
@@ -155,9 +155,9 @@ export function LandingHero({ componentCount }: LandingHeroProps) {
           <em className="italic text-foreground/88">effortless by default.</em>
         </h1>
 
-        <p className="flux-enter flux-enter-delay-1 mt-6 max-w-lg text-[15px] leading-relaxed text-foreground/75 md:text-lg">
-          {componentCount.toLocaleString()} distinct, GPU-composited UI components,
-          full-bleed shaders, and hand-drawn SVG doodles — ready to tune and copy.
+        <p className="flux-enter flux-enter-delay-1 mt-6 max-w-lg text-[15px] leading-relaxed text-foreground/80 [text-wrap:balance] md:text-lg">
+          {componentCount.toLocaleString("en-US")} distinct, GPU-composited UI components,
+          full-bleed shaders, and hand-drawn SVG doodles{"\u00a0—\u00a0"}ready to tune and copy.
         </p>
 
         <div className="flux-enter flux-enter-delay-2 mt-9">

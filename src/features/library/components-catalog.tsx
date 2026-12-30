@@ -181,6 +181,24 @@ export function ComponentsCatalog() {
     };
   }, []);
 
+  useEffect(() => {
+    const rail = tabRailRef.current;
+    if (!rail) return;
+    const activeTab = rail.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (activeTab) {
+      activeTab.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+    }
+  }, [activeCategory]);
+
+  const railFadeMask =
+    canScrollLeft && canScrollRight
+      ? "linear-gradient(to right, transparent, black 20px, black calc(100% - 28px), transparent)"
+      : canScrollRight
+        ? "linear-gradient(to right, black 0%, black calc(100% - 28px), transparent)"
+        : canScrollLeft
+          ? "linear-gradient(to right, transparent, black 20px, black 100%)"
+          : undefined;
+
   const scrollCategoryRail = (delta: number) => {
     tabRailRef.current?.scrollBy({ left: delta, behavior: "smooth" });
   };
@@ -297,6 +315,7 @@ export function ComponentsCatalog() {
               ref={tabRailRef}
               role="tablist"
               aria-label="Filter components by category"
+              style={{ maskImage: railFadeMask, WebkitMaskImage: railFadeMask }}
               className="fx-no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-0.5"
             >
               <button
@@ -305,13 +324,13 @@ export function ComponentsCatalog() {
                 aria-selected={activeCategory === "all"}
                 onClick={() => selectCategory("all")}
                 className={cn(
-                  "flux-press min-h-8 shrink-0 rounded-full px-3 py-1.5 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors sm:min-h-0 sm:py-1",
+                  "flux-press min-h-8 shrink-0 rounded-full px-3 py-1.5 font-mono text-[10px] tracking-[0.06em] uppercase tabular-nums transition-colors sm:min-h-0 sm:py-1",
                   activeCategory === "all"
                     ? "bg-foreground text-stage font-medium"
                     : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
                 )}
               >
-                All ({ALL_LIBRARY_COMPONENTS.length})
+                All ({ALL_LIBRARY_COMPONENTS.length.toLocaleString("en-US")})
               </button>
 
               {LIBRARY_CATEGORIES.map((cat) => {
@@ -356,7 +375,7 @@ export function ComponentsCatalog() {
             No components matched your current filters.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Reset the search query, category, or trigger filter to browse all {ALL_LIBRARY_COMPONENTS.length} items.
+            Reset the search query, category, or trigger filter to browse all {ALL_LIBRARY_COMPONENTS.length.toLocaleString("en-US")} items.
           </p>
           <button
             type="button"

@@ -123,14 +123,14 @@ export function ComponentsBrowserShell({ activeSlug, footer }: ComponentsBrowser
               type="button"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-3 py-2 text-xs font-medium text-foreground"
+              className="flux-press inline-flex min-h-9 items-center gap-2 rounded-lg border border-border-strong bg-surface px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-signal/60"
             >
               <PanelLeft className="h-3.5 w-3.5 text-signal" aria-hidden="true" />
-              <span>Browse {ALL_COMPONENT_META.length}</span>
+              <span className="tabular-nums">Browse {ALL_COMPONENT_META.length.toLocaleString("en-US")}</span>
             </button>
-            <span className="font-mono text-[10px] text-muted-foreground uppercase">
-              {mode === "docs" ? "Docs" : "Grid"}
-            </span>
+              <span className="font-mono text-[10px] text-muted-foreground uppercase">
+                {mode === "docs" ? "Docs" : "Grid"}
+              </span>
           </div>
 
           {mode === "docs" ? (
@@ -140,12 +140,14 @@ export function ComponentsBrowserShell({ activeSlug, footer }: ComponentsBrowser
               <header className="max-w-3xl space-y-2">
                 <h1 className="font-sans text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl md:text-4xl">
                   {validCat === "all"
-                    ? `All ${ALL_COMPONENT_META.length} components`
+                    ? `All ${ALL_COMPONENT_META.length.toLocaleString("en-US")} components`
                     : `${LIBRARY_CATEGORIES.find((c) => c.id === validCat)?.name ?? validCat}`}
                 </h1>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  GPU-composited micro-interactions across {LIBRARY_CATEGORIES.length}{" "}
-                  categories. Click Configure on any card to open the full interactive docs view.
+                  {validCat === "all"
+                    ? `GPU-composited micro-interactions across ${LIBRARY_CATEGORIES.length} categories. Click Configure on any card to open the full interactive docs view.`
+                    : (LIBRARY_CATEGORIES.find((c) => c.id === validCat)?.description ??
+                      "Click Configure on any card to tune props and copy TSX/CSS code.")}
                 </p>
               </header>
               <ComponentsCatalog />
