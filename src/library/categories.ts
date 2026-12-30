@@ -385,4 +385,34 @@ export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
     shortName: "Maps & Geo",
     description: "Route legs, timezone overlap bars, boarding strips, ETA beacons, UV meters, and map clusters.",
   },
+  {
+    id: "auth-security",
+    name: "Auth, Security & Access",
+    shortName: "Security",
+    description: "2FA backup codes, active session rows, masked API keys, passkeys, SSO grids, and RBAC matrices.",
+  },
+  {
+    id: "fintech-ui",
+    name: "Finance, Billing & Checkout",
+    shortName: "Fintech",
+    description: "Masked cards, bill splitters, currency swappers, invoices, spend caps, tips, and payout rails.",
+  },
+  {
+    id: "dev-observability",
+    name: "DevTools & Observability",
+    shortName: "DevOps",
+    description: "Log level filters, endpoint health pills, deploy rails, rate quotas, trace waterfalls, and flags.",
+  },
+  {
+    id: "a11y-controls",
+    name: "Accessibility & Reading",
+    shortName: "A11y",
+    description: "Text scale steppers, WCAG contrast specimens, reading rulers, motion prefs, captions, and ARIA testers.",
+  },
+  {
+    id: "workspace-ops",
+    name: "Docs, Notes & Knowledge",
+    shortName: "Docs UI",
+    description: "TOC scroll spies, slash block menus, footnote chips, reading progress, callouts, and PM install tabs.",
+  },
 ];

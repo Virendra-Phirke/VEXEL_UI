@@ -106,6 +106,11 @@ const LAZY_PACK_LOADERS: Partial<Record<CategoryId, PackLoader>> = {
   "spatial-3d": () => import("@/library/packs-pro/spatial-3d").then((m) => m.SPATIAL_3D_PREVIEWS),
   "media-lab": () => import("@/library/packs-pro/media-lab").then((m) => m.MEDIA_LAB_PREVIEWS),
   "maps-geo": () => import("@/library/packs-pro/maps-geo").then((m) => m.MAPS_GEO_PREVIEWS),
+  "auth-security": () => import("@/library/packs-ux/auth-security").then((m) => m.AUTH_SECURITY_PREVIEWS),
+  "fintech-ui": () => import("@/library/packs-ux/fintech-ui").then((m) => m.FINTECH_UI_PREVIEWS),
+  "dev-observability": () => import("@/library/packs-ux/dev-observability").then((m) => m.DEV_OBS_PREVIEWS),
+  "a11y-controls": () => import("@/library/packs-ux/a11y-controls").then((m) => m.A11Y_CONTROLS_PREVIEWS),
+  "workspace-ops": () => import("@/library/packs-ux/workspace-ops").then((m) => m.WORKSPACE_OPS_PREVIEWS),
 };
 
 // Cache each dynamic pack promise once so switching inside a category triggers zero extra requests.

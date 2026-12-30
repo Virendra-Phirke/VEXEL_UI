@@ -64,7 +64,12 @@ export type CategoryId =
   | "data-ops"
   | "spatial-3d"
   | "media-lab"
-  | "maps-geo";
+  | "maps-geo"
+  | "auth-security"
+  | "fintech-ui"
+  | "dev-observability"
+  | "a11y-controls"
+  | "workspace-ops";
 
 export type EasingId = "ease-out" | "spring" | "ease-in-out" | "linear";
 
