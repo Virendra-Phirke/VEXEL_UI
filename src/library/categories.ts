@@ -415,4 +415,34 @@ export const LIBRARY_CATEGORIES: readonly LibraryCategory[] = [
     shortName: "Docs UI",
     description: "TOC scroll spies, slash block menus, footnote chips, reading progress, callouts, and PM install tabs.",
   },
+  {
+    id: "chat-messaging",
+    name: "Chat & Messaging",
+    shortName: "Chat UI",
+    description: "Typing bubbles, voice note players, reply quotes, read receipts, reactions, threads, and scheduled sends.",
+  },
+  {
+    id: "calendar-time",
+    name: "Calendar & Time Tools",
+    shortName: "Calendar",
+    description: "Week strips, booking slots, focus timers, RSVP bars, repeat rules, countdowns, and world clocks.",
+  },
+  {
+    id: "ecommerce-store",
+    name: "Storefront & Product UI",
+    shortName: "Storefront",
+    description: "Size pickers, finish swatches, cart steppers, promo codes, stock bars, wishlists, and tracking rails.",
+  },
+  {
+    id: "analytics-kpis",
+    name: "Analytics & Reporting",
+    shortName: "Analytics",
+    description: "Period KPIs, funnels, cohort grids, sparklines, goal meters, traffic splits, and anomaly flags.",
+  },
+  {
+    id: "system-states",
+    name: "System Status & Modals",
+    shortName: "System UI",
+    description: "Offline banners, consent strips, update toasts, shortcut chips, storage quotas, and inline confirms.",
+  },
 ];

@@ -69,7 +69,12 @@ export type CategoryId =
   | "fintech-ui"
   | "dev-observability"
   | "a11y-controls"
-  | "workspace-ops";
+  | "workspace-ops"
+  | "chat-messaging"
+  | "calendar-time"
+  | "ecommerce-store"
+  | "analytics-kpis"
+  | "system-states";
 
 export type EasingId = "ease-out" | "spring" | "ease-in-out" | "linear";
 

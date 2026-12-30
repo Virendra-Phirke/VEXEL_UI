@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <img alt="Components" src="https://img.shields.io/badge/components-1%2C540%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Components" src="https://img.shields.io/badge/components-1%2C590%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
   <img alt="BG Engines" src="https://img.shields.io/badge/BG%20engines-15%20distinct-34d399?style=flat-square&labelColor=0e0f14" />
-  <img alt="Categories" src="https://img.shields.io/badge/categories-69-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Categories" src="https://img.shields.io/badge/categories-74-8fa2ff?style=flat-square&labelColor=0e0f14" />
   <img alt="Themes" src="https://img.shields.io/badge/themes-11%20dark%20%2F%20light-e3b261?style=flat-square&labelColor=0e0f14" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-52c48c?style=flat-square&labelColor=0e0f14" />
@@ -21,7 +21,7 @@
 <p align="center">
   <a href="#highlights">Highlights</a> ·
   <a href="#canvas-2d-bg-studio-15-engines">BG Studio</a> ·
-  <a href="#component-catalog-1540-unique-across-69-categories">Component Catalog</a> ·
+  <a href="#component-catalog-1590-unique-across-74-categories">Component Catalog</a> ·
   <a href="#tech-stack">Tech Stack</a> ·
   <a href="#getting-started">Getting Started</a>
 </p>
@@ -30,7 +30,7 @@
 
 ## Overview
 
-**Vexel UI** is a darkroom editorial UI library and generative background studio built for fast, zero-bloat web interfaces. Instead of inflating catalog counts with color-swapped duplicates, **every single one of its 1,540 components (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 1,383 lazy-loaded components across 51 packs) has its own distinct structure, artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
+**Vexel UI** is a darkroom editorial UI library and generative background studio built for fast, zero-bloat web interfaces. Instead of inflating catalog counts with color-swapped duplicates, **every single one of its 1,590 components (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 1,433 lazy-loaded components across 56 packs) has its own distinct structure, artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
 
 ---
 
@@ -88,12 +88,12 @@ Every engine inside `src/engine/` is framework-independent (zero React, Next.js,
 
 ---
 
-## Component Catalog (1,540 Unique Across 69 Categories)
+## Component Catalog (1,590 Unique Across 74 Categories)
 
-All 69 categories are grouped in the Docs sidebar under **Backgrounds & Patterns**, **UI Primitives**, **Extended App UI**, **Magic & Kinetic FX**, **Portfolio & Social**, **Product & App Suites**, **Pro App Systems**, **Enterprise & Docs UI**, and **Hand-Drawn Doodles**. Zero color clones — 51 packs (1,383 components) are code-split via `React.lazy` on demand.
+All 74 categories are grouped in the Docs sidebar under **Backgrounds & Patterns**, **UI Primitives**, **Extended App UI**, **Magic & Kinetic FX**, **Portfolio & Social**, **Product & App Suites**, **Pro App Systems**, **Enterprise & Docs UI**, **Everyday App Flows**, and **Hand-Drawn Doodles**. Zero color clones — 56 packs (1,433 components) are code-split via `React.lazy` on demand.
 
 <details>
-<summary><strong>Expand full 69-category breakdown (1,540 unique components)</strong></summary>
+<summary><strong>Expand full 74-category breakdown (1,590 unique components)</strong></summary>
 
 | Category | Count | Highlights |
 | --- | ---: | --- |
@@ -166,7 +166,12 @@ All 69 categories are grouped in the Docs sidebar under **Backgrounds & Patterns
 | **DevTools & Observability** *(lazy)* | 10 | Log Severity Filter, Endpoint Health Pill, Deploy Stage Rail, Trace Span Waterfall, Feature Flags |
 | **Accessibility & Reading** *(lazy)* | 10 | Text Scale Stepper, WCAG Contrast Card, Focus Reading Ruler, Motion Intensity Switch, Focus Rings |
 | **Docs, Notes & Knowledge** *(lazy)* | 10 | Table of Contents Spy, Slash Block Menu, Footnote Citation Chip, Package Manager Tabs, Backlinks |
-| **Total** | **1,540** | **69 categories · 0 color clones** |
+| **Chat & Messaging** *(lazy)* | 10 | Typing Indicator Pill, Voice Note Player, Quoted Reply Card, Read Receipt Row, Quick Reaction Bar |
+| **Calendar & Time Tools** *(lazy)* | 10 | Mini Week Strip, Time Slot Grid, Focus Timer Pill, Event RSVP Bar, Countdown Unit Tiles, World Clock |
+| **Storefront & Product UI** *(lazy)* | 10 | Size Matrix Picker, Finish Swatch Row, Cart Quantity Control, Promo Code Toggle, Order Tracking Rail |
+| **Analytics & Reporting** *(lazy)* | 10 | Period Compare KPI, Conversion Funnel, Cohort Retention Grid, Interactive Bar Spark, Quarterly Goal |
+| **System Status & Modals** *(lazy)* | 10 | Offline Sync Banner, Mini Consent Strip, App Update Toast, Keybinding Capture Chip, Inline Confirm |
+| **Total** | **1,590** | **74 categories · 0 color clones** |
 
 </details>
 
@@ -212,7 +217,8 @@ All 69 categories are grouped in the Docs sidebar under **Backgrounds & Patterns
 │   │   ├── packs-suite/     # 6 lazy-loaded case-study, workflow, SaaS, studio, scene & mobile packs (39)
 │   │   ├── packs-pro/       # 5 lazy-loaded collab, data-ops, spatial-3d, media-lab & maps-geo packs (50)
 │   │   ├── packs-ux/        # 5 lazy-loaded security, fintech, observability, a11y & docs-ops packs (50)
-│   │   ├── catalog-meta.ts  # Server-safe combined metadata (1,540 entries)
+│   │   ├── packs-craft/     # 5 lazy-loaded chat, calendar, storefront, analytics & system-states packs (50)
+│   │   ├── catalog-meta.ts  # Server-safe combined metadata (1,590 entries)
 │   │   ├── component-profiles.ts # Tailored per-component config & palette profiles
 │   │   ├── codegen.ts       # Parameterized React TSX + CSS snippet generator
 │   │   ├── registry.ts      # Preview registry with cached React.lazy loaders

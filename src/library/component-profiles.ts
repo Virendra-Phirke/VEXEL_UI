@@ -87,8 +87,14 @@ function pickPaletteForComponent(slug: string, category: CategoryId, hash: numbe
   if (category === "auth-security" || category === "workspace-ops") {
     return PALETTES.cobalt[hash % PALETTES.cobalt.length]!;
   }
-  if (category === "fintech-ui" || category === "a11y-controls") {
+  if (category === "fintech-ui" || category === "a11y-controls" || category === "ecommerce-store") {
     return PALETTES.amber[hash % PALETTES.amber.length]!;
+  }
+  if (category === "chat-messaging" || category === "calendar-time") {
+    return PALETTES.cobalt[hash % PALETTES.cobalt.length]!;
+  }
+  if (category === "analytics-kpis" || category === "system-states") {
+    return PALETTES.emerald[hash % PALETTES.emerald.length]!;
   }
   if (category === "saas-ui") {
     return PALETTES.slate[hash % PALETTES.slate.length]!;
@@ -1022,7 +1028,12 @@ function getCategoryExtraProfile(
     case "fintech-ui":
     case "dev-observability":
     case "a11y-controls":
-    case "workspace-ops": {
+    case "workspace-ops":
+    case "chat-messaging":
+    case "calendar-time":
+    case "ecommerce-store":
+    case "analytics-kpis":
+    case "system-states": {
       const h5 = hashSlug(`${item.slug}:next`);
       const secPool = [
         ...PALETTES.cobalt,

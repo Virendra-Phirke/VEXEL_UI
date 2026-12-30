@@ -90,6 +90,10 @@ const SIDEBAR_SECTIONS: readonly { label: string; ids: readonly CategoryId[] }[]
     ids: ["auth-security", "fintech-ui", "dev-observability", "a11y-controls", "workspace-ops"],
   },
   {
+    label: "Everyday App Flows",
+    ids: ["chat-messaging", "calendar-time", "ecommerce-store", "analytics-kpis", "system-states"],
+  },
+  {
     label: "Hand-Drawn Doodles",
     ids: [
       "doodle-arrows",

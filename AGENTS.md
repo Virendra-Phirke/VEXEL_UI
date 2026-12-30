@@ -6,7 +6,7 @@ This file is mandatory reading for every AI agent and engineer working in this r
 
 **Vexel UI** is a darkroom animated UI component library and generative Canvas 2D studio built with Next.js App Router, React, TypeScript (strict mode), Tailwind CSS v4, Zustand, Zod, Drizzle ORM, and Neon PostgreSQL.
 
-- **1,540 structurally distinct UI components, full-bleed shaders, product suites, pro & enterprise app systems, portfolio blocks & large SVG doodles** across **69 categories** (`src/library/`, including 51 lazy-loaded packs).
+- **1,590 structurally distinct UI components, full-bleed shaders, product suites, pro & enterprise app systems, everyday app flows, portfolio blocks & large SVG doodles** across **74 categories** (`src/library/`, including 56 lazy-loaded packs).
 - **Animate-UI-style Docs Workbench** (`/components` and `/components/[slug]`) + paginated Grid View (`/components?view=grid`).
 - **Global Theme Studio** (`src/stores/theme-store.ts`, `src/components/theme-customizer.tsx`).
 - **Canvas 2D Background Studio** (`/studio` & `/presets`, framework-independent `src/engine/`).
@@ -30,7 +30,7 @@ This file is mandatory reading for every AI agent and engineer working in this r
 ## Architecture Map
 
 - `src/app/` — Next.js App Router pages, legal/docs routes, `sitemap.ts`, `robots.ts`, `not-found.tsx`, `error.tsx`, `loading.tsx`, and `/api/health`.
-- `src/library/` — 1,540 unique components across 69 categories (`packs/` core 18 + `packs-ext/` 12 lazy + `packs-doodles/` 8 lazy SVG doodles + `packs-next/` 8 lazy + `packs-extra/` 4 lazy + `packs-portfolio/` 3 lazy social/hero/portfolio packs + `packs-suite/` 6 lazy case-study/workflow/SaaS/studio/scene/mobile packs + `packs-pro/` 5 lazy collab/data-ops/spatial-3d/media-lab/maps-geo packs + `packs-ux/` 5 lazy auth-security/fintech/observability/a11y/docs-ops packs), server-safe metadata, `component-profiles.ts`, `codegen.ts`, and `runtime.css`.
+- `src/library/` — 1,590 unique components across 74 categories (`packs/` core 18 + `packs-ext/` 12 lazy + `packs-doodles/` 8 lazy SVG doodles + `packs-next/` 8 lazy + `packs-extra/` 4 lazy + `packs-portfolio/` 3 lazy social/hero/portfolio packs + `packs-suite/` 6 lazy case-study/workflow/SaaS/studio/scene/mobile packs + `packs-pro/` 5 lazy collab/data-ops/spatial-3d/media-lab/maps-geo packs + `packs-ux/` 5 lazy auth-security/fintech/observability/a11y/docs-ops packs + `packs-craft/` 5 lazy chat/calendar/storefront/analytics/system-states packs), server-safe metadata, `component-profiles.ts`, `codegen.ts`, and `runtime.css`.
 - `src/engine/` — Framework-independent Canvas 2D rendering engine (`flow-field`, `particles`, `waves`), PRNG, scheduler, PNG/JSON export, and standalone codegen.
 - `src/features/` — Feature modules (`library/`, `studio/`, `presets/`).
 - `src/components/` — Shared layout chrome (`site-header`, `site-footer`, `legal-page-shell`, `theme-customizer`, `viewport-stage`, `scroll-progress-rail`, `scroll-reveal`, `canvas-preview`).

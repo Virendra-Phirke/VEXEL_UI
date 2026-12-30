@@ -111,6 +111,11 @@ const LAZY_PACK_LOADERS: Partial<Record<CategoryId, PackLoader>> = {
   "dev-observability": () => import("@/library/packs-ux/dev-observability").then((m) => m.DEV_OBS_PREVIEWS),
   "a11y-controls": () => import("@/library/packs-ux/a11y-controls").then((m) => m.A11Y_CONTROLS_PREVIEWS),
   "workspace-ops": () => import("@/library/packs-ux/workspace-ops").then((m) => m.WORKSPACE_OPS_PREVIEWS),
+  "chat-messaging": () => import("@/library/packs-craft/chat-messaging").then((m) => m.CHAT_MESSAGING_PREVIEWS),
+  "calendar-time": () => import("@/library/packs-craft/calendar-time").then((m) => m.CALENDAR_TIME_PREVIEWS),
+  "ecommerce-store": () => import("@/library/packs-craft/ecommerce-store").then((m) => m.ECOMMERCE_STORE_PREVIEWS),
+  "analytics-kpis": () => import("@/library/packs-craft/analytics-kpis").then((m) => m.ANALYTICS_KPI_PREVIEWS),
+  "system-states": () => import("@/library/packs-craft/system-states").then((m) => m.SYSTEM_STATES_PREVIEWS),
 };
 
 // Cache each dynamic pack promise once so switching inside a category triggers zero extra requests.
