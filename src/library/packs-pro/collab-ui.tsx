@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Clock, Link2, Lock, Mic, MicOff, MousePointer2, Pin, Unlock, Users } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { contrastInk, nextAccent, nextSecondary, type PreviewMap } from "@/library/packs-next/next-shared";
+import { copyTextSafe } from "@/lib/utils";
 
 function LiveCursorTrail({ config }: ComponentPreviewProps) {
   const [follow, setFollow] = useState(true);
@@ -115,9 +116,13 @@ function InviteLinkScopes({ config }: ComponentPreviewProps) {
       </div>
       <button
         type="button"
+        aria-live="polite"
         onClick={() => {
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1200);
+          void copyTextSafe(`https://vexel.app/s/${scope}/9k2x`).then((ok) => {
+            if (!ok) return;
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1200);
+          });
         }}
         className="flex w-full items-center justify-between rounded-md border border-border bg-stage px-2.5 py-1.5 font-mono text-[9px] text-foreground"
       >

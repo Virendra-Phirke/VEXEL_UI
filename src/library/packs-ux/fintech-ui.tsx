@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowLeftRight, Check, ChevronDown, Copy, CreditCard, Receipt, Users } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { contrastInk, nextAccent, nextSecondary, type PreviewMap } from "@/library/packs-next/next-shared";
+import { copyTextSafe } from "@/lib/utils";
 
 function CardNumberMask({ config }: ComponentPreviewProps) {
   const [reveal, setReveal] = useState(false);
@@ -129,9 +130,13 @@ function InvoiceStatusRow({ config }: ComponentPreviewProps) {
         </button>
         <button
           type="button"
+          aria-live="polite"
           onClick={() => {
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1200);
+            void copyTextSafe("INV-2048").then((ok) => {
+              if (!ok) return;
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 1200);
+            });
           }}
           aria-label="Copy invoice ID"
           className="flux-press flex h-6 w-6 items-center justify-center rounded-full border border-border-strong bg-stage text-foreground"
@@ -217,9 +222,13 @@ function IbanCopyPill() {
       <span className="truncate font-mono text-[9px] text-foreground tabular-nums">DE89 3704 0044 0532</span>
       <button
         type="button"
+        aria-live="polite"
         onClick={() => {
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1200);
+          void copyTextSafe("DE89 3704 0044 0532").then((ok) => {
+            if (!ok) return;
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1200);
+          });
         }}
         aria-label="Copy IBAN"
         className="flux-press inline-flex shrink-0 items-center gap-1 rounded-full border border-border-strong bg-stage px-2 py-0.5 font-mono text-[8px] text-foreground uppercase"

@@ -284,7 +284,7 @@ export function ComponentsSidebar({
                 className="inline-flex items-center justify-center gap-1.5 rounded-full py-2 text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>All {ALL_COMPONENT_META.length}</span>
+                <span>All {ALL_COMPONENT_META.length.toLocaleString("en-US")}</span>
               </Link>
             </>
           )}
@@ -301,7 +301,7 @@ export function ComponentsSidebar({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${ALL_COMPONENT_META.length} components…`}
+            placeholder={`Search ${ALL_COMPONENT_META.length.toLocaleString("en-US")} components…`}
             aria-label="Filter component sidebar"
             className="h-9 w-full rounded-lg border border-border-strong bg-surface pl-8 pr-8 text-[13px] text-foreground placeholder:text-muted-foreground/80 focus:border-signal focus:outline-none"
           />
@@ -349,7 +349,7 @@ export function ComponentsSidebar({
             )}
           >
             <span>All Components</span>
-            <span className="font-mono text-[12px] tabular-nums">{ALL_COMPONENT_META.length}</span>
+            <span className="font-mono text-[12px] tabular-nums">{ALL_COMPONENT_META.length.toLocaleString("en-US")}</span>
           </button>
         )}
 
@@ -472,7 +472,7 @@ export function ComponentsSidebar({
 
       {/* Quiet footer count */}
       <div className="shrink-0 border-t border-border px-4 py-3 font-mono text-[11.5px] text-muted-foreground">
-        <span>{totalMatches} shown</span>
+        <span>{totalMatches.toLocaleString("en-US")} shown</span>
         <span className="mx-1.5 text-border-strong">·</span>
         <span>{LIBRARY_CATEGORIES.length} packs</span>
       </div>

@@ -100,8 +100,12 @@ function CohortRetentionRow({ config }: ComponentPreviewProps) {
             type="button"
             onClick={() => setPicked(idx)}
             aria-pressed={picked === idx}
-            style={{ backgroundColor: a, opacity: Math.max(0.28, val / 100), color: contrastInk(a) }}
-            className="flux-press rounded-md py-1.5 font-mono text-[8.5px] font-semibold tabular-nums"
+            style={{
+              backgroundColor: `color-mix(in srgb, ${a} ${val}%, var(--stage))`,
+              color: val >= 65 ? contrastInk(a) : "var(--foreground)",
+              borderColor: picked === idx ? a : "var(--border)",
+            }}
+            className="flux-press rounded-md border py-1.5 font-mono text-[8.5px] font-semibold tabular-nums"
           >
             {val}%
           </button>

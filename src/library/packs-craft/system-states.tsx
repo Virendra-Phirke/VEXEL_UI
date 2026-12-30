@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Clipboard, HardDrive, RefreshCw, Star, Trash2, Undo2, Wifi, WifiOff } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { contrastInk, nextAccent, type PreviewMap } from "@/library/packs-next/next-shared";
+import { copyTextSafe } from "@/lib/utils";
 
 function OfflineSyncBanner({ config }: ComponentPreviewProps) {
   const [offline, setOffline] = useState(false);
@@ -207,7 +208,14 @@ function ClipboardStatusBar({ config }: ComponentPreviewProps) {
   return (
     <button
       type="button"
-      onClick={() => setState((s) => (s === "Ready" ? "Copied" : "Ready"))}
+      aria-live="polite"
+      onClick={() => {
+        void copyTextSafe("#8FA2FF").then((ok) => {
+          if (!ok) return;
+          setState("Copied");
+          window.setTimeout(() => setState("Ready"), 1400);
+        });
+      }}
       className="flux-press flex w-64 items-center justify-between rounded-full border border-border-strong bg-surface px-3.5 py-2 font-mono text-[9.5px] text-foreground"
     >
       <span className="inline-flex items-center gap-1.5">

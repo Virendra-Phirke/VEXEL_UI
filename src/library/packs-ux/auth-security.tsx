@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { contrastInk, nextAccent, nextSecondary, type PreviewMap } from "@/library/packs-next/next-shared";
+import { copyTextSafe } from "@/lib/utils";
 
 const RECOVERY_CODES = ["VX4A-91KM", "Q8L2-77RP", "N3D5-44TW", "H6J9-28ZB"] as const;
 
@@ -42,9 +43,13 @@ function RecoveryCodesGrid({ config }: ComponentPreviewProps) {
           </button>
           <button
             type="button"
+            aria-live="polite"
             onClick={() => {
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 1200);
+              void copyTextSafe(RECOVERY_CODES.join("\n")).then((ok) => {
+                if (!ok) return;
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1200);
+              });
             }}
             aria-label="Copy backup codes"
             className="flux-press inline-flex h-6 w-6 items-center justify-center rounded border border-border-strong bg-stage text-foreground"
@@ -127,9 +132,13 @@ function ScopedApiKeyReveal({ config }: ComponentPreviewProps) {
         </button>
         <button
           type="button"
+          aria-live="polite"
           onClick={() => {
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1200);
+            void copyTextSafe(fullKey).then((ok) => {
+              if (!ok) return;
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 1200);
+            });
           }}
           aria-label="Copy API key"
           className="flux-press flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-strong bg-stage text-foreground"

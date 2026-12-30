@@ -87,7 +87,12 @@ export function StudioCanvasStage({
       </button>
 
       {/* Aspect-ratio constrained artwork frame with optical registration marks */}
-      <div className="relative flex max-h-full max-w-full items-center justify-center">
+      <div
+        style={{
+          width: `min(100%, 980px, calc((100svh - 12.5rem) * ${(config.canvas.width / config.canvas.height).toFixed(4)}))`,
+        }}
+        className="relative flex max-h-full items-center justify-center"
+      >
         <span aria-hidden="true" className="pointer-events-none absolute -top-2.5 -left-2.5 h-3 w-3 border-t border-l border-border-strong" />
         <span aria-hidden="true" className="pointer-events-none absolute -top-2.5 -right-2.5 h-3 w-3 border-t border-r border-border-strong" />
         <span aria-hidden="true" className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-3 w-3 border-b border-l border-border-strong" />
@@ -98,7 +103,7 @@ export function StudioCanvasStage({
             aspectRatio,
             backgroundColor: config.canvas.background,
           }}
-          className="relative h-auto max-h-[calc(100svh-12rem)] w-auto max-w-[min(calc(100vw-3rem),960px)] overflow-hidden shadow-2xl ring-1 ring-border lg:max-w-[min(calc(100vw-39rem),1040px)]"
+          className="relative w-full overflow-hidden shadow-2xl ring-1 ring-border"
         >
           <canvas
             ref={canvasRef}

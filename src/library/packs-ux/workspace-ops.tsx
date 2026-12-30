@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BookOpen, Check, ChevronDown, Copy, Link2, ThumbsDown, ThumbsUp } from "lucide-react";
 import type { ComponentPreviewProps } from "@/library/types";
 import { contrastInk, nextAccent, type PreviewMap } from "@/library/packs-next/next-shared";
+import { copyTextSafe } from "@/lib/utils";
 
 const TOC_SECTIONS = ["Overview", "Tokens", "Accessibility", "Examples"] as const;
 
@@ -206,9 +207,13 @@ function MultiPmInstallTabs({ config }: ComponentPreviewProps) {
         </div>
         <button
           type="button"
+          aria-live="polite"
           onClick={() => {
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1200);
+            void copyTextSafe(PM_CMDS[pm]).then((ok) => {
+              if (!ok) return;
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 1200);
+            });
           }}
           aria-label="Copy install command"
           className="flux-press text-foreground"
