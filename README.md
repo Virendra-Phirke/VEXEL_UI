@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <img alt="Components" src="https://img.shields.io/badge/components-1%2C440%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Components" src="https://img.shields.io/badge/components-1%2C490%20unique-8fa2ff?style=flat-square&labelColor=0e0f14" />
   <img alt="BG Engines" src="https://img.shields.io/badge/BG%20engines-15%20distinct-34d399?style=flat-square&labelColor=0e0f14" />
-  <img alt="Categories" src="https://img.shields.io/badge/categories-59-8fa2ff?style=flat-square&labelColor=0e0f14" />
+  <img alt="Categories" src="https://img.shields.io/badge/categories-64-8fa2ff?style=flat-square&labelColor=0e0f14" />
   <img alt="Themes" src="https://img.shields.io/badge/themes-11%20dark%20%2F%20light-e3b261?style=flat-square&labelColor=0e0f14" />
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16.5-f2f0ec?style=flat-square&labelColor=0e0f14" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-52c48c?style=flat-square&labelColor=0e0f14" />
@@ -21,7 +21,7 @@
 <p align="center">
   <a href="#highlights">Highlights</a> ·
   <a href="#canvas-2d-bg-studio-15-engines">BG Studio</a> ·
-  <a href="#component-catalog-1440-unique-across-59-categories">Component Catalog</a> ·
+  <a href="#component-catalog-1490-unique-across-64-categories">Component Catalog</a> ·
   <a href="#tech-stack">Tech Stack</a> ·
   <a href="#getting-started">Getting Started</a>
 </p>
@@ -30,7 +30,7 @@
 
 ## Overview
 
-**Vexel UI** is a darkroom editorial UI library and generative background studio built for fast, zero-bloat web interfaces. Instead of inflating catalog counts with color-swapped duplicates, **every single one of its 1,440 components (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 463 lazy-loaded primitives) has its own distinct structure, artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
+**Vexel UI** is a darkroom editorial UI library and generative background studio built for fast, zero-bloat web interfaces. Instead of inflating catalog counts with color-swapped duplicates, **every single one of its 1,490 components (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 1,333 lazy-loaded components across 46 packs) has its own distinct structure, artwork, or interaction**. Colors, durations, easing curves, corner radii, and labels live where they belong — inside the live **Configurator** and global **Theme Studio**.
 
 ---
 
@@ -88,12 +88,12 @@ Every engine inside `src/engine/` is framework-independent (zero React, Next.js,
 
 ---
 
-## Component Catalog (1,440 Unique Across 59 Categories)
+## Component Catalog (1,490 Unique Across 64 Categories)
 
-All 59 categories are grouped in the Docs sidebar under **Backgrounds & Patterns**, **UI Primitives**, **Extended App UI**, **Magic & Kinetic FX**, **Portfolio & Social**, **Product & App Suites**, and **Hand-Drawn Doodles**. Zero color clones — 463 components are code-split via `React.lazy` on demand.
+All 64 categories are grouped in the Docs sidebar under **Backgrounds & Patterns**, **UI Primitives**, **Extended App UI**, **Magic & Kinetic FX**, **Portfolio & Social**, **Product & App Suites**, **Pro App Systems**, and **Hand-Drawn Doodles**. Zero color clones — 46 packs (1,333 components) are code-split via `React.lazy` on demand.
 
 <details>
-<summary><strong>Expand full 59-category breakdown (1,440 unique components)</strong></summary>
+<summary><strong>Expand full 64-category breakdown (1,490 unique components)</strong></summary>
 
 | Category | Count | Highlights |
 | --- | ---: | --- |
@@ -156,7 +156,12 @@ All 59 categories are grouped in the Docs sidebar under **Backgrounds & Patterns
 | **Creative Dev Tools** *(lazy)* | 6 | Bezier Curve Pad, Shadow Glow Builder, Gradient Stop Bar, SVG Path Scrubber, Motion Graph |
 | **Illustrated Scene Doodles** *(lazy)* | 8 | 404 Astronaut, Empty Inbox, Search Empty, Coffee Break, Shipped Rocket, Offline Plug |
 | **Mobile & Gestures** *(lazy)* | 6 | Snap Bottom Sheet, Swipe Archive Row, Pull Refresh Arc, FAB Speed Dial, Story Bar, Tabs |
-| **Total** | **1,440** | **59 categories · 0 color clones** |
+| **Realtime & Collaboration** *(lazy)* | 10 | Live Cursor Trail, Huddle Voice Bar, Document Lock Banner, Invite Link Scopes, Conflict Merge Card |
+| **Forms, Data & Filters** *(lazy)* | 10 | Query Condition Builder, CSV Column Mapper, Bulk Rename Input, Histogram Range Filter, Cron Picker |
+| **Glass, Depth & Spatial UI** *(lazy)* | 10 | Gyro Perspective Badge, Layered Depth Stack, Glass Dock Pill, Isometric Device Plate, Brushed Alloy |
+| **Video, Image & Creative FX** *(lazy)* | 10 | Filmstrip Trim Bar, Aspect Crop Switcher, LUT Preset Strip, Split Compare Curtain, Keyframe Track |
+| **Travel, Location & Scheduling** *(lazy)* | 10 | Route Leg Connector, Timezone Overlap Bar, Gate Boarding Strip, Live ETA Beacon, Compass Bearing |
+| **Total** | **1,490** | **64 categories · 0 color clones** |
 
 </details>
 
@@ -200,7 +205,8 @@ All 59 categories are grouped in the Docs sidebar under **Backgrounds & Patterns
 │   │   ├── packs-extra/     # 4 lazy-loaded shader, AI, widget & motion packs (120)
 │   │   ├── packs-portfolio/ # 3 lazy-loaded social doodle, hero doodle & portfolio packs (64)
 │   │   ├── packs-suite/     # 6 lazy-loaded case-study, workflow, SaaS, studio, scene & mobile packs (39)
-│   │   ├── catalog-meta.ts  # Server-safe combined metadata (1,440 entries)
+│   │   ├── packs-pro/       # 5 lazy-loaded collab, data-ops, spatial-3d, media-lab & maps-geo packs (50)
+│   │   ├── catalog-meta.ts  # Server-safe combined metadata (1,490 entries)
 │   │   ├── component-profiles.ts # Tailored per-component config & palette profiles
 │   │   ├── codegen.ts       # Parameterized React TSX + CSS snippet generator
 │   │   ├── registry.ts      # Preview registry with cached React.lazy loaders

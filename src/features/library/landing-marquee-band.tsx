@@ -11,7 +11,7 @@ interface SpecimenItem {
   readonly render: () => ReactNode;
 }
 
-// Lightweight inline specimens so `/` renders 12 rich diverse previews without downloading 59 packs.
+// Lightweight inline specimens so `/` renders 12 rich diverse previews without downloading 64 packs.
 const ROW_ONE: readonly SpecimenItem[] = [
   {
     slug: "aurora-bg",

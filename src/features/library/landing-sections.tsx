@@ -203,7 +203,7 @@ export function LandingFaqSection({
   const faqs = [
     {
       q: "Are there repeated color clones inflating the component count?",
-      a: `No. Every single one of the ${componentCount.toLocaleString()} components (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 463 lazy-loaded primitives) has its own distinct structure, artwork, or interaction.`,
+      a: `No. Every single one of the ${componentCount.toLocaleString()} components (including 372 hand-drawn SVG doodles, 66 full-bleed background/shader surfaces, and 1,333 lazy-loaded components across 46 packs) has its own distinct structure, artwork, or interaction.`,
     },
     {
       q: "Do I need to install a Vexel UI npm package?",
