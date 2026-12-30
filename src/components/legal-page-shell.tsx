@@ -37,7 +37,7 @@ export function LegalPageShell({
         <header className="mb-10 border-b border-border pb-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground"
+            className="inline-flex min-h-8 items-center gap-1.5 py-1 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Vexel UI</span>

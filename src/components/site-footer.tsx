@@ -35,7 +35,7 @@ const FOOTER_GROUPS = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
+      <div className="mx-auto max-w-[1440px] px-5 pt-12 pb-[max(3rem,env(safe-area-inset-bottom))] md:px-10 md:py-16">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="space-y-3">
             <Link href="/" className="inline-flex items-baseline gap-2.5 text-foreground">

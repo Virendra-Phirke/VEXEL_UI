@@ -276,8 +276,8 @@ export function StudioWorkspace() {
   return (
     <div className="flex h-[100svh] w-full flex-col overflow-hidden bg-background text-foreground">
       {/* Top Toolbar */}
-      <header className="z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 md:px-4">
-        <div className="flex min-w-0 items-center gap-2">
+      <header className="z-20 flex h-12 shrink-0 items-center justify-between gap-1.5 border-b border-border bg-surface px-2.5 sm:gap-2 sm:px-3 md:px-4">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <Link
             href="/"
             className="flux-press shrink-0 rounded px-1.5 py-1 font-serif text-xl tracking-[-0.02em] text-foreground hover:text-signal"
@@ -285,7 +285,7 @@ export function StudioWorkspace() {
           >
             Vexel
           </Link>
-          <span aria-hidden="true" className="text-border-strong">
+          <span aria-hidden="true" className="hidden text-border-strong sm:inline">
             /
           </span>
 
@@ -309,7 +309,7 @@ export function StudioWorkspace() {
             value={title}
             maxLength={120}
             onChange={(event) => setTitle(event.target.value)}
-            className="h-8 min-w-0 w-32 rounded border border-transparent bg-transparent px-2 text-sm font-medium text-foreground transition-colors hover:border-border focus:border-signal focus:bg-stage focus:outline-none sm:w-52"
+            className="hidden h-8 min-w-0 w-44 rounded border border-transparent bg-transparent px-2 text-sm font-medium text-foreground transition-colors hover:border-border focus:border-signal focus:bg-stage focus:outline-none sm:block md:w-52"
           />
 
           <span
@@ -458,6 +458,45 @@ export function StudioWorkspace() {
         </div>
       </header>
 
+      {/* Mobile compact composition title & save status strip */}
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface/75 px-3 sm:hidden">
+        <label htmlFor="studio-title-mobile" className="sr-only">
+          Composition name
+        </label>
+        <input
+          id="studio-title-mobile"
+          type="text"
+          value={title}
+          maxLength={120}
+          onChange={(event) => setTitle(event.target.value)}
+          className="h-7 min-w-0 flex-1 rounded border border-transparent bg-transparent px-1.5 text-xs font-medium text-foreground focus:border-signal focus:bg-stage focus:outline-none"
+        />
+        <span
+          aria-live="polite"
+          className={cn(
+            "inline-flex shrink-0 items-center gap-1.5 font-mono text-[9.5px] tracking-[0.08em] uppercase",
+            saveState === "saved"
+              ? "text-success"
+              : saveState === "error"
+                ? "text-danger"
+                : "text-muted-foreground",
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "h-1.5 w-1.5 rounded-full",
+              saveState === "saved"
+                ? "bg-success"
+                : saveState === "error"
+                  ? "bg-danger"
+                  : "bg-muted-foreground/70",
+            )}
+          />
+          {saveState === "saved" ? "Saved" : saveState === "error" ? "Error" : "Unsaved"}
+        </span>
+      </div>
+
       {/* Inline import or save error alert */}
       {(importError || (saveState === "error" && saveMessage)) && (
         <div
@@ -548,14 +587,14 @@ export function StudioWorkspace() {
       </div>
 
       {/* Bottom Transport & Telemetry Bar */}
-      <footer className="flex h-11 shrink-0 items-center justify-between gap-3 border-t border-border bg-surface px-3 font-mono text-[11px] md:px-4">
+      <footer className="flex min-h-12 shrink-0 items-center justify-between gap-3 border-t border-border bg-surface px-3 pb-[env(safe-area-inset-bottom)] font-mono text-[11px] md:px-4">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleTogglePlay}
             aria-label={isPlaying ? "Pause rendering (Space)" : "Resume rendering (Space)"}
             title="Play / Pause (Space)"
-            className="flux-press inline-flex h-7 items-center gap-1.5 rounded border border-border-strong bg-surface-elevated px-2.5 text-foreground hover:border-signal/60"
+            className="flux-press inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded border border-border-strong bg-surface-elevated px-2.5 text-foreground hover:border-signal/60"
           >
             {isPlaying ? (
               <Pause className="h-3.5 w-3.5" aria-hidden="true" />
@@ -570,7 +609,7 @@ export function StudioWorkspace() {
             onClick={handleStep}
             aria-label="Advance one frame"
             title="Step 1 frame"
-            className="flux-press inline-flex h-7 w-7 items-center justify-center rounded border border-border text-muted-foreground hover:border-border-strong hover:text-foreground"
+            className="flux-press inline-flex h-8 w-8 items-center justify-center rounded border border-border text-muted-foreground hover:border-border-strong hover:text-foreground"
           >
             <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -580,7 +619,7 @@ export function StudioWorkspace() {
             onClick={handleReset}
             aria-label="Reset composition to initial frame"
             title="Reset"
-            className="flux-press inline-flex h-7 w-7 items-center justify-center rounded border border-border text-muted-foreground hover:border-border-strong hover:text-foreground"
+            className="flux-press inline-flex h-8 w-8 items-center justify-center rounded border border-border text-muted-foreground hover:border-border-strong hover:text-foreground"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

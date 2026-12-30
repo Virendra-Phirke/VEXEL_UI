@@ -24,7 +24,7 @@ export function PresetsGallery() {
       <div
         role="tablist"
         aria-label="Filter presets by algorithm"
-        className="flex flex-wrap items-center gap-2 border-b border-border pb-5"
+        className="fx-no-scrollbar -mx-5 flex flex-nowrap items-center gap-2 overflow-x-auto border-b border-border px-5 pb-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-5"
       >
         <button
           type="button"
@@ -32,7 +32,7 @@ export function PresetsGallery() {
           aria-selected={filter === "all"}
           onClick={() => setFilter("all")}
           className={cn(
-            "flux-press rounded-full px-4 py-1.5 font-mono text-xs tracking-[0.06em] uppercase transition-colors",
+            "flux-press shrink-0 rounded-full px-4 py-1.5 font-mono text-xs tracking-[0.06em] whitespace-nowrap uppercase transition-colors",
             filter === "all"
               ? "bg-foreground text-stage"
               : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
@@ -51,7 +51,7 @@ export function PresetsGallery() {
               aria-selected={active}
               onClick={() => setFilter(algo.id)}
               className={cn(
-                "flux-press rounded-full px-4 py-1.5 font-mono text-xs tracking-[0.06em] uppercase transition-colors",
+                "flux-press shrink-0 rounded-full px-4 py-1.5 font-mono text-xs tracking-[0.06em] whitespace-nowrap uppercase transition-colors",
                 active
                   ? "bg-foreground text-stage"
                   : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",

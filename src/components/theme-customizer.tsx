@@ -352,7 +352,7 @@ export function ThemeCustomizer() {
         </div>
 
         {/* Footer actions */}
-        <div className="flex items-center gap-2 border-t border-border bg-surface px-5 py-3.5">
+        <div className="flex items-center gap-2 border-t border-border bg-surface px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={resetTheme}

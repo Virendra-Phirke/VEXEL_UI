@@ -305,7 +305,7 @@ export function ComponentsCatalog() {
                 aria-selected={activeCategory === "all"}
                 onClick={() => selectCategory("all")}
                 className={cn(
-                  "flux-press shrink-0 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors",
+                  "flux-press min-h-8 shrink-0 rounded-full px-3 py-1.5 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors sm:min-h-0 sm:py-1",
                   activeCategory === "all"
                     ? "bg-foreground text-stage font-medium"
                     : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
@@ -324,7 +324,7 @@ export function ComponentsCatalog() {
                     aria-selected={active}
                     onClick={() => selectCategory(cat.id)}
                     className={cn(
-                      "flux-press shrink-0 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors",
+                      "flux-press min-h-8 shrink-0 rounded-full px-3 py-1.5 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors sm:min-h-0 sm:py-1",
                       active
                         ? "bg-foreground text-stage font-medium"
                         : "border border-border text-muted-foreground hover:border-border-strong hover:text-foreground",

@@ -88,7 +88,7 @@ function CodeDialogContent({
 
   return (
     <div
-      className="vx-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      className="vx-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-xs sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -98,9 +98,9 @@ function CodeDialogContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="code-dialog-title"
-        className="vx-dialog-in flex max-h-[90svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
+        className="vx-dialog-in flex max-h-[92svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-4">
           <div>
             <h2 id="code-dialog-title" className="font-serif text-2xl font-normal text-foreground">
               Copy background code

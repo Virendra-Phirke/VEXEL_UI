@@ -530,7 +530,12 @@ export function LandingWorkbenchPreview() {
         <div className="overflow-hidden rounded-2xl border border-border-strong bg-stage">
           <div
             key={activeId}
-            className="vx-stage-swap relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-[2/1]"
+            className={cn(
+              "vx-stage-swap relative w-full overflow-hidden",
+              current.isCanvas
+                ? "aspect-[4/3] sm:aspect-[16/9] lg:aspect-[2/1]"
+                : "min-h-[300px] sm:aspect-[16/9] lg:aspect-[2/1]",
+            )}
           >
             {current.isCanvas ? (
               <LiveCanvasStage

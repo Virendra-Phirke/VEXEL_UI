@@ -37,7 +37,7 @@ export function ComponentCodePanel({
 
   return (
     <div className="border-t border-border bg-[var(--code-bg)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-3 py-2.5 sm:px-4">
         <div className="flex flex-wrap items-center gap-3">
           <div
             role="tablist"

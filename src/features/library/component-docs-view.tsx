@@ -107,6 +107,13 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
   const copyMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (window.innerWidth >= 640 || !def || def.category.startsWith("doodle-")) return;
+    queueMicrotask(() => {
+      setZoom((cur) => (cur > 1.25 ? 1.25 : cur));
+    });
+  }, [def]);
+
+  useEffect(() => {
     const onOutside = (event: MouseEvent) => {
       if (copyMenuRef.current && !copyMenuRef.current.contains(event.target as Node)) {
         setCopyMenuOpen(false);
@@ -269,7 +276,7 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
           <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">
             <Link
               href={`/components?view=grid&category=${def.category}`}
-              className="hover:text-foreground"
+              className="inline-flex min-h-7 items-center py-1 hover:text-foreground"
             >
               {def.category}
             </Link>
@@ -414,10 +421,10 @@ export function ComponentDocsView({ slug }: ComponentDocsViewProps) {
         <div
           className={cn(
             "relative flex items-center justify-center overflow-hidden transition-colors duration-200",
-            isFullBleed ? "p-0" : "p-6 sm:p-10 lg:p-12",
+            isFullBleed ? "p-0" : "p-5 sm:p-10 lg:p-12",
             zenMode
-              ? "fixed inset-4 z-50 rounded-2xl border border-border-strong shadow-2xl"
-              : "min-h-[340px] sm:min-h-[420px] xl:min-h-[460px]",
+              ? "fixed inset-2 z-50 rounded-2xl border border-border-strong shadow-2xl sm:inset-4"
+              : "min-h-[300px] sm:min-h-[420px] xl:min-h-[460px]",
             activeStage.className,
           )}
         >
